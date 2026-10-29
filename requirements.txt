@@ -6,3 +6,7 @@ pytest>=8.0.0
 
 # Scientific Visualization & Graph Generation
 matplotlib>=3.8.0
+
+# IoT Telemetry & Network Messaging
+paho-mqtt>=2.0.0
+

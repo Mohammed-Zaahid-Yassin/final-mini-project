@@ -1,0 +1,146 @@
+"""
+Bounded Baby-Step Giant-Step (BSGS) algorithm for NIST P-256.
+Implements flash-resident compatible sorted table generation, 64-bit truncated
+SHA-256 X-coordinate fingerprints, and rigorous Weierstrass +-Y symmetry resolution.
+"""
+
+import bisect
+import hashlib
+import math
+from typing import List, Tuple, Optional
+from fastecdsa.point import Point
+from src.config import G, P256_CURVE
+from src.elgamal import is_infinity, point_to_bytes, get_infinity_point
+
+
+def compute_x_fingerprint(pt: Point) -> bytes:
+    """
+    Derives an 8-byte (64-bit) fingerprint from the affine X-coordinate of a curve point.
+
+    Algorithm:
+        1. Extract affine X coordinate.
+        2. Serialize as 32-byte big-endian integer.
+        3. Compute SHA-256 hash.
+        4. Truncate to first 8 bytes (64 bits).
+
+    Collision Probability:
+        For a table of m = 208,333 entries, the birthday collision probability across 64 bits is:
+        P_collision approx m^2 / (2 * 2^64) approx (4.34 * 10^10) / (3.68 * 10^19) approx 1.17 * 10^-9.
+        Any potential fingerprint collision is backstopped by full elliptic curve point verification.
+    """
+    if is_infinity(pt):
+        return b"\x00" * 8
+    x_bytes = pt.x.to_bytes(32, byteorder="big")
+    return hashlib.sha256(x_bytes).digest()[:8]
+
+
+def build_baby_step_table(m: int, curve=P256_CURVE) -> List[Tuple[bytes, int]]:
+    """
+    Constructs and sorts the baby-step table for j in [0, m - 1].
+
+    Entries:
+        List of (fingerprint: 8 bytes, j: int), sorted lexicographically by fingerprint
+        to enable O(log m) binary search in RAM or mapped Flash.
+
+    Complexity:
+        Time: O(m) point additions + O(m log m) sorting.
+        Space: 12 bytes per record in packed binary representation.
+    """
+    table: List[Tuple[bytes, int]] = []
+    current_pt = get_infinity_point()
+
+    # Pre-allocate / generate sequentially using point addition
+    for j in range(m):
+        if j == 0:
+            current_pt = get_infinity_point()
+            fp = compute_x_fingerprint(current_pt)
+        elif j == 1:
+            current_pt = G
+            fp = compute_x_fingerprint(current_pt)
+        else:
+            current_pt = current_pt + G
+            fp = compute_x_fingerprint(current_pt)
+
+        table.append((fp, j))
+
+    # Sort in-place by fingerprint for binary search
+    table.sort(key=lambda item: item[0])
+    return table
+
+
+def solve_bsgs(
+    target_point: Point,
+    search_width: int,
+    baby_step_table: Optional[List[Tuple[bytes, int]]] = None,
+    m_steps: Optional[int] = None,
+) -> Optional[int]:
+    """
+    Recovers the discrete logarithm x such that target_point == x * G for x in [0, search_width - 1].
+
+    Mathematical Formulation:
+        Let m = ceil(sqrt(W)).
+        Any x in [0, W - 1] can be represented as: x = i * m + j (or i * m - j)
+        where i, j in [0, m].
+        Target equation: P = (i * m +- j) * G
+        Rearranging: P - i * (m * G) = +- (j * G)
+
+    Handling Weierstrass +-Y Symmetry:
+        Because x(P) == x(-P) on short-Weierstrass curves, searching only by X-fingerprint
+        yields candidate matches for both +jG and -jG.
+        Candidates k = i*m + j and k = i*m - j are tested against the full curve point P.
+
+    Returns:
+        The recovered integer scalar x in [0, search_width - 1], or None if not found.
+    """
+    # 1. Check for Point at Infinity (x = 0)
+    if is_infinity(target_point):
+        return 0
+
+    m = m_steps if m_steps is not None else math.ceil(math.sqrt(search_width))
+    if m < 1:
+        m = 1
+
+    # 2. Build or reuse baby-step table
+    table = baby_step_table if baby_step_table is not None else build_baby_step_table(m)
+
+    # Fast extraction of keys for bisect
+    table_keys = [entry[0] for entry in table]
+
+    # 3. Precompute Giant-Step Stride: M_stride = m * G
+    m_stride = m * G
+
+    # 4. Giant-Step Search loop
+    # Q_i = target_point - i * M_stride
+    current_q = target_point
+    negative_stride = Point(m_stride.x, (-m_stride.y) % P256_CURVE.p, curve=P256_CURVE)
+
+    for i in range(m + 1):
+        q_fp = compute_x_fingerprint(current_q)
+
+        # Binary search for q_fp in table
+        idx = bisect.bisect_left(table_keys, q_fp)
+        # Check all adjacent matches with identical 8-byte fingerprint
+        while idx < len(table) and table[idx][0] == q_fp:
+            j = table[idx][1]
+
+            # Candidate 1: x = i * m + j
+            cand1 = i * m + j
+            if 0 <= cand1 < search_width:
+                if (cand1 * G) == target_point:
+                    return cand1
+
+            # Candidate 2: x = i * m - j (Weierstrass -Y symmetry)
+            cand2 = i * m - j
+            if 0 <= cand2 < search_width:
+                if (cand2 * G) == target_point:
+                    return cand2
+
+            idx += 1
+
+        # Advance giant step: Q_{i+1} = Q_i - M_stride
+        if is_infinity(current_q):
+            current_q = negative_stride
+        else:
+            current_q = current_q + negative_stride
+
+    return None

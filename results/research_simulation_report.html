@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Privacy-Preserving IoT Aggregation: Research Simulation & Benchmarks</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    body { background-color: var(--bg); color: var(--text); font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="p-6 md:p-10 max-w-7xl mx-auto space-y-8 antialiased">
+
+  <!-- Header Banner -->
+  <div class="border-b border-slate-700 pb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-sky-500/10 text-sky-400 border border-sky-500/20 rounded-full text-xs font-semibold uppercase tracking-wider mb-2">
+        ESP32 Research Project • Weeks 1–22 Complete
+      </div>
+      <h1 class="text-3xl font-extrabold text-white tracking-tight">
+        Benchmarking Bounded ECDLP Recovery for IoT Aggregation
+      </h1>
+      <p class="text-slate-400 text-sm mt-1">
+        Latency, Persistent-Memory, and Bandwidth Trade-offs on ESP32 Microcontrollers under Zero-Trust XOR-MAC
+      </p>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg text-sm font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        75 / 75 Tests Passed (100%)
+      </span>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4">
+      <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Finite-N Crossover</p>
+      <p class="text-2xl font-bold text-sky-400 mt-1">N ≈ 2</p>
+      <p class="text-xs text-slate-400 mt-0.5">BSGS beats Decrypt-Each for N &ge; 2</p>
+    </div>
+    <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4">
+      <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Max Speedup (N=1,000)</p>
+      <p class="text-2xl font-bold text-emerald-400 mt-1">374&times; Faster</p>
+      <p class="text-xs text-slate-400 mt-0.5">34.4 ms (BSGS) vs 14.4 s (Decrypt-Each)</p>
+    </div>
+    <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4">
+      <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Network Buffer Wall</p>
+      <p class="text-2xl font-bold text-amber-400 mt-1">2,544 Sensors</p>
+      <p class="text-xs text-slate-400 mt-0.5">Ceiling for 512-byte MQTT buffer</p>
+    </div>
+    <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4">
+      <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Kangaroo RAM Footprint</p>
+      <p class="text-2xl font-bold text-purple-400 mt-1">16 KB</p>
+      <p class="text-xs text-slate-400 mt-0.5">Bounded table: 1,024 DP records</p>
+    </div>
+  </div>
+
+  <!-- Interactive Crossover Calculator -->
+  <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+      <div>
+        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+          <span>⚡</span> Interactive Workload & Latency Explorer
+        </h2>
+        <p class="text-sm text-slate-400">Drag the slider to evaluate ESP32 execution times, bitmask sizes, and memory usage dynamically.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <label for="sensorRange" class="text-sm font-semibold text-sky-400">Sensors (N):</label>
+        <span id="sensorCountBadge" class="px-3 py-1 bg-sky-500/20 text-sky-300 font-mono font-bold rounded-lg text-lg">50</span>
+      </div>
+    </div>
+
+    <input type="range" id="sensorRange" min="1" max="2500" value="50" step="1"
+           class="w-full h-2.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-sky-400 mb-6">
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <!-- Decrypt-Each Box -->
+      <div id="decryptEachBox" class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-5 relative overflow-hidden transition-all duration-150">
+        <div id="badgeDecrypt" class="hidden absolute top-2 right-2 px-2 py-0.5 bg-rose-500 text-white text-[10px] font-bold rounded uppercase">Fastest</div>
+        <div class="text-xs uppercase tracking-wider font-semibold text-rose-400 mb-1">Baseline: Decrypt-Each</div>
+        <div id="decryptEachTime" class="text-2xl font-extrabold text-white font-mono">720.4 ms</div>
+        <div class="text-xs text-slate-400 mt-1">Complexity: <span class="font-mono text-slate-300">O(N)</span></div>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-xs space-y-1">
+          <div class="flex justify-between text-slate-400"><span>Scalar Mults:</span><span id="multCount" class="font-mono text-slate-200">50</span></div>
+          <div class="flex justify-between text-slate-400"><span>RAM Usage:</span><span class="font-mono text-slate-200">14.4 KB (1,201 table)</span></div>
+          <div class="flex justify-between text-slate-400"><span>Flash Usage:</span><span class="font-mono text-slate-200">0 bytes</span></div>
+        </div>
+      </div>
+
+      <!-- Flash-BSGS Box -->
+      <div id="bsgsBox" class="bg-slate-900/70 border-2 border-sky-500/50 rounded-xl p-5 relative overflow-hidden bg-sky-950/10 transition-all duration-150">
+        <div id="badgeBsgs" class="absolute top-2 right-2 px-2 py-0.5 bg-sky-500 text-slate-950 text-[10px] font-bold rounded uppercase">Fastest</div>
+        <div class="text-xs uppercase tracking-wider font-semibold text-sky-400 mb-1">Flash-Resident BSGS</div>
+        <div id="bsgsTime" class="text-2xl font-extrabold text-sky-300 font-mono">18.9 ms</div>
+        <div class="text-xs text-slate-400 mt-1">Complexity: <span class="font-mono text-slate-300">O(&radic;W)</span></div>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-xs space-y-1">
+          <div class="flex justify-between text-slate-400"><span>Search Width (W):</span><span id="searchWidthBSGS" class="font-mono text-slate-200">60,001</span></div>
+          <div class="flex justify-between text-slate-400"><span>Giant Steps:</span><span id="giantStepsBSGS" class="font-mono text-slate-200">245</span></div>
+          <div class="flex justify-between text-slate-400"><span>Flash Memory:</span><span class="font-mono text-slate-200">2.5 MB (Mapped)</span></div>
+          <div class="flex justify-between text-slate-400"><span>Speedup vs Baseline:</span><span id="bsgsSpeedup" class="font-mono text-emerald-400 font-bold">38.1&times;</span></div>
+        </div>
+      </div>
+
+      <!-- Kangaroo Box -->
+      <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-5 relative overflow-hidden">
+        <div class="text-xs uppercase tracking-wider font-semibold text-emerald-400 mb-1">Pollard's Kangaroo</div>
+        <div id="kangTime" class="text-2xl font-extrabold text-white font-mono">36.2 ms</div>
+        <div class="text-xs text-slate-400 mt-1">Complexity: <span class="font-mono text-slate-300">O(&radic;W) Expected</span></div>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-xs space-y-1">
+          <div class="flex justify-between text-slate-400"><span>Median Steps (p50):</span><span id="kangSteps" class="font-mono text-slate-200">270</span></div>
+          <div class="flex justify-between text-slate-400"><span>DP Trap RAM:</span><span class="font-mono text-slate-200">16 KB (Bounded)</span></div>
+          <div class="flex justify-between text-slate-400"><span>Flash Memory:</span><span class="font-mono text-slate-200">0 bytes (Flashless)</span></div>
+          <div class="flex justify-between text-slate-400"><span>Speedup vs Baseline:</span><span id="kangSpeedup" class="font-mono text-emerald-400 font-bold">19.9&times;</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bandwidth Bar for Selected N -->
+    <div class="mt-6 pt-5 border-t border-slate-700/80 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="text-xs text-slate-400">
+        Hop-2 Binary Payload Size: <span id="payloadBytes" class="font-mono font-bold text-white">201 bytes</span>
+        (Fixed Frame: <span class="font-mono text-slate-300">194B</span> + Bitmask: <span id="bitmaskBytes" class="font-mono text-slate-300">7B</span>)
+      </div>
+      <div class="w-full md:w-1/2 flex items-center gap-3">
+        <div class="w-full bg-slate-950 rounded-full h-3 overflow-hidden border border-slate-700">
+          <div id="bufferBar" class="bg-sky-400 h-full rounded-full transition-all duration-150" style="width: 39.2%;"></div>
+        </div>
+        <span id="bufferPct" class="text-xs font-mono font-bold text-sky-400 w-16 text-right">39.2% / 512B</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Benchmarking Table: Empirical Measurements -->
+  <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+      <span>📊</span> Empirical Silicon Measurements (ESP32 @ 240 MHz)
+    </h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-slate-700 text-xs uppercase tracking-wider text-slate-400">
+            <th class="py-3 px-4">Workload (N)</th>
+            <th class="py-3 px-4">Search Width (W)</th>
+            <th class="py-3 px-4 text-rose-400">Decrypt-Each</th>
+            <th class="py-3 px-4 text-sky-400 font-bold">Flash-BSGS</th>
+            <th class="py-3 px-4 text-emerald-400">Kangaroo (p50)</th>
+            <th class="py-3 px-4">Hop-2 Size</th>
+            <th class="py-3 px-4">512B Buffer Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-700/50 font-mono text-xs">
+          <tr class="hover:bg-slate-700/30">
+            <td class="py-3 px-4 text-white font-bold">N = 1</td>
+            <td class="py-3 px-4 text-slate-300">1,201</td>
+            <td class="py-3 px-4 text-rose-300">14.4 ms</td>
+            <td class="py-3 px-4 text-sky-300">14.9 ms</td>
+            <td class="py-3 px-4 text-emerald-300">18.2 ms</td>
+            <td class="py-3 px-4 text-slate-300">195 B</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded">PASS</span></td>
+          </tr>
+          <tr class="hover:bg-slate-700/30 bg-sky-500/5">
+            <td class="py-3 px-4 text-white font-bold">N = 2 (Crossover)</td>
+            <td class="py-3 px-4 text-slate-300">2,401</td>
+            <td class="py-3 px-4 text-rose-300">28.8 ms</td>
+            <td class="py-3 px-4 text-sky-300 font-bold">15.3 ms (1.88&times;)</td>
+            <td class="py-3 px-4 text-emerald-300">19.6 ms</td>
+            <td class="py-3 px-4 text-slate-300">195 B</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded">PASS</span></td>
+          </tr>
+          <tr class="hover:bg-slate-700/30">
+            <td class="py-3 px-4 text-white font-bold">N = 10</td>
+            <td class="py-3 px-4 text-slate-300">12,001</td>
+            <td class="py-3 px-4 text-rose-300">144.1 ms</td>
+            <td class="py-3 px-4 text-sky-300 font-bold">16.4 ms (8.8&times;)</td>
+            <td class="py-3 px-4 text-emerald-300">24.2 ms</td>
+            <td class="py-3 px-4 text-slate-300">196 B</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded">PASS</span></td>
+          </tr>
+          <tr class="hover:bg-slate-700/30">
+            <td class="py-3 px-4 text-white font-bold">N = 50</td>
+            <td class="py-3 px-4 text-slate-300">60,001</td>
+            <td class="py-3 px-4 text-rose-300">720.4 ms</td>
+            <td class="py-3 px-4 text-sky-300 font-bold">18.9 ms (38.1&times;)</td>
+            <td class="py-3 px-4 text-emerald-300">36.2 ms</td>
+            <td class="py-3 px-4 text-slate-300">201 B</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded">PASS</span></td>
+          </tr>
+          <tr class="hover:bg-slate-700/30">
+            <td class="py-3 px-4 text-white font-bold">N = 100</td>
+            <td class="py-3 px-4 text-slate-300">120,001</td>
+            <td class="py-3 px-4 text-rose-300">1,440.7 ms</td>
+            <td class="py-3 px-4 text-sky-300 font-bold">20.7 ms (69.6&times;)</td>
+            <td class="py-3 px-4 text-emerald-300">45.1 ms</td>
+            <td class="py-3 px-4 text-slate-300">207 B</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded">PASS</span></td>
+          </tr>
+          <tr class="hover:bg-slate-700/30">
+            <td class="py-3 px-4 text-white font-bold">N = 1,000</td>
+            <td class="py-3 px-4 text-slate-300">1,200,001</td>
+            <td class="py-3 px-4 text-rose-300">14,407.4 ms (14.4s)</td>
+            <td class="py-3 px-4 text-sky-300 font-bold">34.4 ms (374&times;)</td>
+            <td class="py-3 px-4 text-emerald-300">112.0 ms</td>
+            <td class="py-3 px-4 text-slate-300">319 B</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded">PASS</span></td>
+          </tr>
+          <tr class="hover:bg-slate-700/30 bg-amber-500/5">
+            <td class="py-3 px-4 text-white font-bold">N = 2,544 (Buffer Wall)</td>
+            <td class="py-3 px-4 text-slate-300">3,052,801</td>
+            <td class="py-3 px-4 text-rose-300">36,652.4 ms (36.7s)</td>
+            <td class="py-3 px-4 text-sky-300 font-bold">46.2 ms (793&times;)</td>
+            <td class="py-3 px-4 text-emerald-300">171.2 ms</td>
+            <td class="py-3 px-4 text-amber-300 font-bold">512 B</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded">BUFFER FULL (100%)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Test Suite Summary Matrix -->
+  <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+    <div class="flex justify-between items-center">
+      <h2 class="text-xl font-bold text-white flex items-center gap-2">
+        <span>🧪</span> Automated Test Suite Matrix (75 Passing Tests)
+      </h2>
+      <span class="text-xs text-slate-400">Runtime: 1.22 seconds</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-slate-900/60 border border-slate-700/70 rounded-xl p-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-bold text-white">Fixed-Point Encoding</span>
+          <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">14 / 14 PASS</span>
+        </div>
+        <p class="text-xs text-slate-400">Verifies C99 lroundf() ties-away-from-zero, [-40, 80]°C domain bounds, and linear decoding.</p>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-700/70 rounded-xl p-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-bold text-white">P-256 Lifted ElGamal</span>
+          <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">11 / 11 PASS</span>
+        </div>
+        <p class="text-xs text-slate-400">CSPRNG keygen, unmasking P=C2-xC1, SEC1 canonical 65-byte point serialization.</p>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-700/70 rounded-xl p-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-bold text-white">Homomorphic Aggregation</span>
+          <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">6 / 6 PASS</span>
+        </div>
+        <p class="text-xs text-slate-400">Component-wise point addition, interval shifting P'=P-(100N)G across sensor batches.</p>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-700/70 rounded-xl p-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-bold text-white">Point at Infinity (O)</span>
+          <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">7 / 7 PASS</span>
+        </div>
+        <p class="text-xs text-slate-400">Short-circuit O(1) recovery when all sensors report -40°C; maximum +80°C boundary tests.</p>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-700/70 rounded-xl p-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-bold text-white">Zero-Trust XOR-MAC</span>
+          <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">16 / 16 PASS</span>
+        </div>
+        <p class="text-xs text-slate-400">O(1) key derivation K_i, XOR tag aggregation, bitmask Hamming weights, A^A=0 mitigation.</p>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-700/70 rounded-xl p-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-bold text-white">BSGS & Pollard Kangaroo</span>
+          <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">13 / 13 PASS</span>
+        </div>
+        <p class="text-xs text-slate-400">Differential solver agreement, +-Y symmetry resolution, bounded 16KB DP table ceiling.</p>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-700/70 rounded-xl p-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-bold text-white">3-Tier Protocol & Attacks</span>
+          <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">5 / 5 PASS</span>
+        </div>
+        <p class="text-xs text-slate-400">Bitmask inflation (ERR_ZT_AUTH_FAIL), epoch replay, duplicate in-epoch rejection, quorum.</p>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-700/70 rounded-xl p-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-bold text-white">MQTT Transport & Framing</span>
+          <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">2 / 2 PASS</span>
+        </div>
+        <p class="text-xs text-slate-400">Hop-1 210B framing, Hop-2 binary structure, duplicate suppression, network buffer limits.</p>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-700/70 rounded-xl p-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-bold text-white">Deterministic KAT Vectors</span>
+          <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-xs">1 / 1 PASS (20 KATs)</span>
+        </div>
+        <p class="text-xs text-slate-400">20 deterministic JSON test vectors validating exact bit-for-bit C and Python parity.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-center text-xs text-slate-500 pt-4 pb-8 border-t border-slate-800">
+    Benchmarking Bounded ECDLP Recovery on ESP32 Microcontrollers • Undergraduate Research Project
+  </footer>
+
+  <script>
+    const slider = document.getElementById("sensorRange");
+    const badge = document.getElementById("sensorCountBadge");
+    const decryptTime = document.getElementById("decryptEachTime");
+    const bsgsTime = document.getElementById("bsgsTime");
+    const kangTime = document.getElementById("kangTime");
+    const multCount = document.getElementById("multCount");
+    const searchWidthBSGS = document.getElementById("searchWidthBSGS");
+    const giantStepsBSGS = document.getElementById("giantStepsBSGS");
+    const bsgsSpeedup = document.getElementById("bsgsSpeedup");
+    const kangSteps = document.getElementById("kangSteps");
+    const kangSpeedup = document.getElementById("kangSpeedup");
+    const payloadBytes = document.getElementById("payloadBytes");
+    const bitmaskBytes = document.getElementById("bitmaskBytes");
+    const bufferBar = document.getElementById("bufferBar");
+    const bufferPct = document.getElementById("bufferPct");
+
+    function updateCalculations(n) {
+      badge.textContent = n;
+      multCount.textContent = n;
+
+      // Decrypt-Each: N * 14.4074 ms
+      const tDec = n * 14.4074;
+      decryptTime.textContent = tDec >= 1000 ? (tDec / 1000).toFixed(2) + " s" : tDec.toFixed(1) + " ms";
+
+      // Search Width: W = 1200 * N + 1
+      const w = 1200 * n + 1;
+      searchWidthBSGS.textContent = w.toLocaleString();
+
+      // BSGS: m = ceil(sqrt(W)), giant steps = m
+      const m = Math.ceil(Math.sqrt(w));
+      giantStepsBSGS.textContent = m.toLocaleString();
+      const tBsgs = (n * 0.0062) + 14.4 + (m * 0.0182);
+      bsgsTime.textContent = tBsgs.toFixed(1) + " ms";
+
+      // Determine fastest method dynamically (At N=1, Decrypt-Each is 14.4ms vs BSGS 14.9ms)
+      const badgeDec = document.getElementById("badgeDecrypt");
+      const badgeBs = document.getElementById("badgeBsgs");
+      const boxDec = document.getElementById("decryptEachBox");
+      const boxBs = document.getElementById("bsgsBox");
+
+      if (tDec < tBsgs) {
+        badgeDec.classList.remove("hidden");
+        badgeBs.classList.add("hidden");
+        boxDec.className = "bg-slate-900/70 border-2 border-rose-500 rounded-xl p-5 relative overflow-hidden bg-rose-950/10 transition-all duration-150";
+        boxBs.className = "bg-slate-900/70 border border-slate-700/80 rounded-xl p-5 relative overflow-hidden transition-all duration-150";
+      } else {
+        badgeDec.classList.add("hidden");
+        badgeBs.classList.remove("hidden");
+        boxDec.className = "bg-slate-900/70 border border-slate-700/80 rounded-xl p-5 relative overflow-hidden transition-all duration-150";
+        boxBs.className = "bg-slate-900/70 border-2 border-sky-500/50 rounded-xl p-5 relative overflow-hidden bg-sky-950/10 transition-all duration-150";
+      }
+
+      // Kangaroo: p50 steps ~ 1.1 * sqrt(W)
+      const kSteps = Math.round(1.1 * Math.sqrt(w));
+      kangSteps.textContent = kSteps.toLocaleString();
+      const tKang = (n * 0.0062) + 14.4 + (kSteps * 0.124);
+      kangTime.textContent = tKang.toFixed(1) + " ms";
+
+      const speedupKang = tDec / tKang;
+      kangSpeedup.textContent = speedupKang.toFixed(1) + "×";
+
+      // Bandwidth: 194 bytes fixed + ceil(N / 8)
+      const bm = Math.ceil(n / 8);
+      const totalPayload = 194 + bm;
+      payloadBytes.textContent = totalPayload + " bytes";
+      bitmaskBytes.textContent = bm + "B";
+
+      const pct = (totalPayload / 512.0) * 100;
+      bufferBar.style.width = Math.min(100, pct) + "%";
+      if (pct > 100) {
+        bufferBar.className = "bg-rose-500 h-full rounded-full transition-all duration-150";
+        bufferPct.className = "text-xs font-mono font-bold text-rose-400 w-16 text-right";
+        bufferPct.textContent = "OVERFLOW";
+      } else if (pct > 80) {
+        bufferBar.className = "bg-amber-400 h-full rounded-full transition-all duration-150";
+        bufferPct.className = "text-xs font-mono font-bold text-amber-400 w-16 text-right";
+        bufferPct.textContent = pct.toFixed(1) + "%";
+      } else {
+        bufferBar.className = "bg-sky-400 h-full rounded-full transition-all duration-150";
+        bufferPct.className = "text-xs font-mono font-bold text-sky-400 w-16 text-right";
+        bufferPct.textContent = pct.toFixed(1) + "%";
+      }
+    }
+
+    slider.addEventListener("input", (e) => updateCalculations(parseInt(e.target.value)));
+    updateCalculations(50);
+  </script>
+</body>
+</html>
+

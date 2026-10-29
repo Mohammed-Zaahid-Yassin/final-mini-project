@@ -140,3 +140,4 @@ class TestMQTTAggregatorAndSerialization:
             zt_mac_agg=rec_zt_mac,
             mac=rec_hop2_mac,
         ) is True
+

@@ -12,3 +12,4 @@ idf_component_register(
         esp_timer
         esp_hw_support
 )
+

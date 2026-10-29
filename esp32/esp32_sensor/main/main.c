@@ -110,3 +110,4 @@ static void sensor_telemetry_loop(void *pvParameters) {
 void app_main(void) {
     xTaskCreate(sensor_telemetry_loop, "sensor_task", 8192, NULL, 5, NULL);
 }
+

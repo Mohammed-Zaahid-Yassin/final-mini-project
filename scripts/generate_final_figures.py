@@ -147,3 +147,4 @@ def generate_figures(output_dir: str = "benchmarks/figures"):
 
 if __name__ == "__main__":
     generate_figures()
+

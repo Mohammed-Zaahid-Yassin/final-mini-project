@@ -36,3 +36,4 @@ dht22_reading_t dht22_read(gpio_num_t pin);
 #endif
 
 #endif /* DHT22_H */
+

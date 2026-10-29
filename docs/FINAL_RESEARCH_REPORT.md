@@ -196,3 +196,4 @@ This research proves that bounded ECDLP plaintext recovery is not merely an acad
 2. **Memory Feasibility:** Flash-Resident BSGS executes zero-copy searches in external SPI flash without consuming internal DRAM, while Pollard's Kangaroo provides a flashless alternative within a strictly bounded 16 KB SRAM footprint.
 3. **Zero-Trust Guarantees:** The Two-Layer XOR-Homomorphic MAC prevents untrusted aggregators from fabricating participant counts in $O(1)$ Decryptor RAM with zero network expansion.
 4. **Hardware Realism:** Physical network buffering boundaries ($N_{\text{network}} = 2,544$) dictate real-world deployment scale, establishing a concrete empirical baseline for privacy-preserving embedded systems.
+

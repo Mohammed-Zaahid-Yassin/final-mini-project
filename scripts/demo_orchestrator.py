@@ -161,3 +161,4 @@ if __name__ == "__main__":
     parser.add_argument("--attack", choices=["none", "bitmask_inflation", "epoch_replay", "dos_flood"], default="none")
     args = parser.parse_args()
     run_live_demonstration(num_sensors=args.sensors, attack_mode=args.attack)
+

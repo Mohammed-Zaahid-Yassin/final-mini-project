@@ -165,3 +165,4 @@ ppa_status_t decrypt_each_batch(
     *out_avg_temp = ((float)total_m / (10.0f * (float)count)) - 50.0f;
     return PPA_SUCCESS;
 }
+

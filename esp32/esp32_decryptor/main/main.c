@@ -171,3 +171,4 @@ void app_main(void) {
         1 /* Core 1 */
     );
 }
+

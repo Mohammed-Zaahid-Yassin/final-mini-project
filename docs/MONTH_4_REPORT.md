@@ -62,3 +62,4 @@ storage,      data, spiffs,  0x390000, 0x60000,
 ## 5. Git Milestone Commit
 - **Commit Message:** `week12-16: ESP32 Cryptographic Primitives and Flash`
 - **Target Remote:** `private-repo: https://github.com/Mohammed-Zaahid-Yassin/final-mini-project.git` (branch `main`)
+

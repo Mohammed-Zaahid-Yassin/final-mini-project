@@ -110,3 +110,4 @@ ppa_status_t zt_verify_aggregate_mac(
 
     return (diff == 0) ? PPA_SUCCESS : PPA_ERR_ZT_AUTH_FAIL;
 }
+

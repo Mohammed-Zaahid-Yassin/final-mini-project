@@ -37,3 +37,4 @@ ppa_status_t kangaroo_solve(
 #endif
 
 #endif /* KANGAROO_H */
+

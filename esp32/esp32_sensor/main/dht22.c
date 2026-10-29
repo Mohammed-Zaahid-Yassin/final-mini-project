@@ -76,3 +76,4 @@ dht22_reading_t dht22_read(gpio_num_t pin) {
     reading.is_valid = true;
     return reading;
 }
+

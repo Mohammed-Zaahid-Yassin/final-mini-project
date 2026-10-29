@@ -1,12 +1,21 @@
 """
-Three-tier privacy-preserving protocol simulation module.
-Coordinates SensorNode, Untrusted Aggregator, and Decryptor roles.
+Three-tier privacy-preserving protocol coordinator.
+Coordinates SensorNode, Untrusted Aggregator, and Zero-Trust Decryptor roles.
 """
 
 import math
-from typing import Dict, List, Tuple, Optional, Any, Sequence
+from typing import Dict, List, Tuple, Optional, Any, Sequence, Union
 from fastecdsa.point import Point
-from src.config import G
+from src.config import (
+    G,
+    MIN_QUORUM,
+    MAX_SENSORS,
+    ERR_ZT_AUTH_FAIL,
+    ERR_N_OUT_OF_BOUNDS,
+    ERR_EPOCH_REPLAY,
+    ERR_HOP1_AUTH_FAIL,
+    ERR_HOP2_AUTH_FAIL,
+)
 from src.encoding import (
     encode_temperature,
     decode_temperature_sum,
@@ -27,6 +36,10 @@ from src.aggregation import (
 from src.authentication import (
     SensorPacket,
     AggregatePacket,
+    derive_sensor_key,
+    compute_zt_tag,
+    xor_tags,
+    verify_zt_mac,
     compute_hop1_mac,
     verify_hop1_mac,
     compute_hop2_mac,
@@ -42,14 +55,14 @@ class SensorNode:
     Simulates an IoT sensor node (e.g., ESP32 with DHT22 temperature sensor).
 
     Responsibilities:
-        1. Measures physical temperature and applies fixed-point encoding M = round((T+50)*10).
-        2. Encrypts M under Decryptor public key Y using Lifted ElGamal with fresh ephemeral r.
-        3. Maintains a strictly monotonic sequence counter Seq.
-        4. Computes Hop-1 HMAC-SHA256 authentication tag binding SensorID, C1, C2, Seq, Epoch.
+        1. Encodes physical temperature M = round((T + 50) * 10).
+        2. Encrypts M under Decryptor public key Y using fresh ephemeral scalar r.
+        3. Computes 32-byte Zero-Trust participation tag T_i bound to epoch.
+        4. Computes Hop-1 ciphertext integrity MAC M_i covering (C1, C2, Seq, T_i).
         5. Transmits authenticated SensorPacket to Aggregator.
     """
 
-    def __init__(self, sensor_id: str, auth_key: bytes, public_key: Point):
+    def __init__(self, sensor_id: Union[int, str], auth_key: bytes, public_key: Point):
         self.sensor_id = sensor_id
         self.auth_key = auth_key
         self.public_key = public_key
@@ -58,27 +71,28 @@ class SensorNode:
     def generate_reading(self, temperature: float, epoch: int) -> SensorPacket:
         """
         Creates an authenticated sensor telemetry packet.
-
-        Args:
-            temperature: Reading in degrees Celsius [-40.0, 80.0].
-            epoch: Current network time epoch.
-
-        Returns:
-            SensorPacket containing encrypted reading, sequence number, and Hop-1 MAC.
         """
         encoded_m = encode_temperature(temperature)
         ct = encrypt(encoded_m, self.public_key)
 
-        # Monotonically increment sequence number
         self.seq += 1
 
-        mac = compute_hop1_mac(
+        # Layer 1: Zero-Trust participation tag
+        zt_tag = compute_zt_tag(
+            sensor_key=self.auth_key,
+            sensor_id=self.sensor_id,
+            epoch=epoch,
+        )
+
+        # Layer 2 (Hop-1): Ciphertext integrity tag
+        hop1_mac = compute_hop1_mac(
             sensor_key=self.auth_key,
             sensor_id=self.sensor_id,
             c1=ct.c1,
             c2=ct.c2,
             seq=self.seq,
             epoch=epoch,
+            zt_tag=zt_tag,
         )
 
         return SensorPacket(
@@ -87,65 +101,55 @@ class SensorNode:
             c2=ct.c2,
             seq=self.seq,
             epoch=epoch,
-            mac=mac,
+            zt_tag=zt_tag,
+            mac=hop1_mac,
         )
 
 
 class Aggregator:
     """
-    Simulates the Untrusted Aggregator (e.g., intermediate gateway, edge server, or MQTT broker).
+    Simulates the Untrusted Aggregator (e.g., intermediate edge broker / gateway).
 
     Security Posture:
-        - UNTRUSTED with respect to confidentiality: The aggregator NEVER holds the decryption
-          private key and cannot decrypt individual ciphertexts.
-        - Semihonest or untrusted execution: The aggregator might drop packets, fail to aggregate,
-          or attempt to forge metadata. Hop-2 MAC ensures the Decryptor knows who routed the packet,
-          though HMAC alone cannot guarantee mathematical correctness of the EC point addition.
+        - UNTRUSTED with respect to confidentiality (never holds decryption private key x).
+        - ZERO-TRUST with respect to participation (cannot forge participation count N or tags).
 
     Responsibilities:
-        1. Validates Hop-1 MAC for incoming sensor packets using per-sensor secret keys.
-        2. Enforces monotonic sequence numbers per sensor to reject replay attacks.
-        3. Enforces matching epoch identifiers to prevent stale cross-epoch packet injection.
-        4. Homomorphically aggregates valid ciphertexts: C1_agg = sum(C1), C2_agg = sum(C2).
-        5. Constructs participation bitmask over the known sensor universe.
-        6. Computes Hop-2 HMAC-SHA256 authentication tag using decryptor_auth_key.
-        7. Transmits AggregatePacket to Decryptor.
+        1. Validates Hop-1 MAC on incoming packets.
+        2. Enforces monotonic sequence numbers per sensor to reject replays.
+        3. Enforces matching epoch identifiers.
+        4. Mitigates XOR self-cancellation by dropping duplicate packets in the same epoch.
+        5. Homomorphically aggregates valid ciphertexts: C1_agg = sum(C1), C2_agg = sum(C2).
+        6. Combines participation tags via bitwise XOR into MAC_agg = big_oplus T_i.
+        7. Constructs participation bitmask over the known sensor universe.
+        8. Signs Hop-2 packet with decryptor_auth_key.
     """
 
     def __init__(
         self,
         decryptor_auth_key: bytes,
-        sensor_keys: Dict[str, bytes],
-        sensor_universe: List[str],
+        sensor_keys: Dict[Union[int, str], bytes],
+        sensor_universe: Sequence[Union[int, str]],
     ):
         self.decryptor_auth_key = decryptor_auth_key
-        self.sensor_keys = sensor_keys
+        self.sensor_keys = {str(k): v for k, v in sensor_keys.items()}
         self.sensor_universe = list(sensor_universe)
-        # Track highest accepted sequence number per sensor to reject replays
-        self.last_seq: Dict[str, int] = {sid: 0 for sid in sensor_universe}
+        self.last_seq: Dict[str, int] = {str(sid): 0 for sid in sensor_universe}
 
     def verify_sensor_packet(self, packet: SensorPacket, current_epoch: int) -> Tuple[bool, str]:
-        """
-        Validates an incoming sensor packet against authenticity, freshness, and replay policies.
-
-        Returns:
-            Tuple of (is_valid: bool, reason: str).
-        """
-        # 1. Check known sensor enrollment
-        if packet.sensor_id not in self.sensor_keys:
+        """Validates incoming packet authenticity, freshness, and replay policy."""
+        sid_str = str(packet.sensor_id)
+        if sid_str not in self.sensor_keys:
             return False, f"REJECT_UNKNOWN_SENSOR: Sensor '{packet.sensor_id}' not enrolled"
 
-        # 2. Check epoch freshness
         if packet.epoch != current_epoch:
-            return False, f"REJECT_STALE_EPOCH: Packet epoch {packet.epoch} does not match active epoch {current_epoch}"
+            return False, f"REJECT_STALE_EPOCH: Packet epoch {packet.epoch} != active epoch {current_epoch}"
 
-        # 3. Check sequence number policy: strictly monotonic (seq > last_seq)
-        last = self.last_seq.get(packet.sensor_id, 0)
+        last = self.last_seq.get(sid_str, 0)
         if packet.seq <= last:
             return False, f"REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq {packet.seq} <= last seen {last}"
 
-        # 4. Check Hop-1 MAC authenticity
-        key = self.sensor_keys[packet.sensor_id]
+        key = self.sensor_keys[sid_str]
         if not verify_hop1_mac(
             sensor_key=key,
             sensor_id=packet.sensor_id,
@@ -153,40 +157,38 @@ class Aggregator:
             c2=packet.c2,
             seq=packet.seq,
             epoch=packet.epoch,
+            zt_tag=packet.zt_tag,
             mac=packet.mac,
         ):
-            return False, f"REJECT_INVALID_HOP1_MAC: Cryptographic checksum verification failed"
+            return False, ERR_HOP1_AUTH_FAIL
 
-        # Packet is authenticated and fresh
         return True, "ACCEPTED"
 
     def aggregate_epoch(
         self,
         packets: Sequence[SensorPacket],
         current_epoch: int,
-    ) -> Tuple[Optional[AggregatePacket], List[str], List[Tuple[SensorPacket, str]]]:
+    ) -> Tuple[Optional[AggregatePacket], List[Union[int, str]], List[Tuple[SensorPacket, str]]]:
         """
-        Processes an epoch collection of sensor packets, filtering invalid packets
-        and producing an authenticated AggregatePacket.
-
-        Returns:
-            Tuple of (aggregate_packet, accepted_sensor_ids, rejected_log).
+        Processes an epoch collection of sensor packets, filtering invalid or duplicate
+        packets, and producing an authenticated AggregatePacket.
         """
         accepted_packets: List[SensorPacket] = []
-        accepted_ids: List[str] = []
+        accepted_ids: List[Union[int, str]] = []
         seen_in_this_epoch: set = set()
         rejections: List[Tuple[SensorPacket, str]] = []
 
         for pkt in packets:
-            # Prevent duplicate submissions by the same sensor within one epoch
-            if pkt.sensor_id in seen_in_this_epoch:
+            sid_str = str(pkt.sensor_id)
+            # Crucial: Prevent XOR self-cancellation (A ^ A = 0)
+            if sid_str in seen_in_this_epoch:
                 rejections.append((pkt, "REJECT_DUPLICATE_IN_EPOCH"))
                 continue
 
             valid, reason = self.verify_sensor_packet(pkt, current_epoch)
             if valid:
-                self.last_seq[pkt.sensor_id] = pkt.seq
-                seen_in_this_epoch.add(pkt.sensor_id)
+                self.last_seq[sid_str] = pkt.seq
+                seen_in_this_epoch.add(sid_str)
                 accepted_packets.append(pkt)
                 accepted_ids.append(pkt.sensor_id)
             else:
@@ -195,15 +197,18 @@ class Aggregator:
         if not accepted_packets:
             return None, [], rejections
 
-        # Homomorphically add ciphertexts
+        # 1. Homomorphically aggregate curve points
         ciphertexts = [pkt.ciphertext() for pkt in accepted_packets]
         agg_ct = aggregate_ciphertexts(ciphertexts)
 
-        # Construct participation bitmask
+        # 2. XOR-homomorphic participation MAC aggregation
+        zt_mac_agg = xor_tags([pkt.zt_tag for pkt in accepted_packets])
+
+        # 3. Construct participation bitmask
         bitmask = build_bitmask(accepted_ids, self.sensor_universe)
         n_count = len(accepted_packets)
 
-        # Sign with Hop-2 MAC
+        # 4. Sign Hop-2 transport container
         hop2_mac = compute_hop2_mac(
             decryptor_key=self.decryptor_auth_key,
             c1_agg=agg_ct.c1,
@@ -211,6 +216,7 @@ class Aggregator:
             n_count=n_count,
             epoch=current_epoch,
             bitmask=bitmask,
+            zt_mac_agg=zt_mac_agg,
         )
 
         agg_packet = AggregatePacket(
@@ -219,6 +225,7 @@ class Aggregator:
             count=n_count,
             epoch=current_epoch,
             bitmask=bitmask,
+            zt_mac_agg=zt_mac_agg,
             mac=hop2_mac,
         )
 
@@ -227,36 +234,32 @@ class Aggregator:
 
 class Decryptor:
     """
-    Simulates the Trusted Decryptor node (e.g., institutional sink or authorized controller).
+    Simulates the Trusted Decryptor node (ESP32 institutional sink / authorized gateway).
 
     Security Posture:
         - Holds the master private key x.
-        - Holds the shared Hop-2 symmetric authentication key.
-        - Validates aggregate provenance, metadata integrity, and quorum constraints before decryption.
-
-    Responsibilities:
-        1. Validates Hop-2 MAC tag over (C1_agg, C2_agg, N, Epoch, Bitmask).
-        2. Validates epoch monotonicity (epoch >= last_seen_epoch).
-        3. Validates bitmask structure and verifies HammingWeight(bitmask) == N.
-        4. Computes decrypted point P = C2_agg - (x * C1_agg).
-        5. Computes shifted point P_shifted = P - (100 * N) * G.
-        6. Explicitly detects and handles Point at Infinity edge case (all -40°C readings).
-        7. Supports known-candidate verification for research testing (Weeks 1–4).
+        - Holds master symmetric key K_master (O(1) storage for deriving all K_i).
+        - Holds Hop-2 authentication key.
+        - Enforces Zero-Trust participation verification before running curve operations.
     """
 
     def __init__(
         self,
+        master_key: bytes,
         private_key: int,
         public_key: Point,
         decryptor_auth_key: bytes,
-        sensor_universe: List[str],
-        min_quorum: int = 1,
+        sensor_universe: Sequence[Union[int, str]],
+        min_quorum: int = MIN_QUORUM,
+        max_sensors: int = MAX_SENSORS,
     ):
+        self.master_key = master_key
         self.private_key = private_key
         self.public_key = public_key
         self.decryptor_auth_key = decryptor_auth_key
         self.sensor_universe = list(sensor_universe)
         self.min_quorum = min_quorum
+        self.max_sensors = max_sensors
         self.last_seen_epoch: int = 0
 
     def process_aggregate(
@@ -265,11 +268,8 @@ class Decryptor:
         candidate_m_sum: Optional[int] = None,
     ) -> Tuple[bool, str, Dict[str, Any]]:
         """
-        Validates aggregate metadata, decrypts the curve point, applies interval shifting,
-        and optionally verifies against a known candidate sum.
-
-        Returns:
-            Tuple of (success: bool, status_message: str, details_dict: Dict).
+        Validates aggregate metadata, Zero-Trust XOR-MAC, decrypts the curve point,
+        applies interval shifting, and checks the Point at Infinity lower bound.
         """
         result: Dict[str, Any] = {
             "epoch": packet.epoch,
@@ -288,50 +288,49 @@ class Decryptor:
             n_count=packet.count,
             epoch=packet.epoch,
             bitmask=packet.bitmask,
+            zt_mac_agg=packet.zt_mac_agg,
             mac=packet.mac,
         ):
-            return False, "REJECT_INVALID_HOP2_MAC: Decryptor MAC tag mismatch", result
+            return False, ERR_HOP2_AUTH_FAIL, result
 
-        # 2. Verify epoch freshness / monotonicity
+        # 2. Verify epoch freshness / monotonic order
         if packet.epoch < self.last_seen_epoch:
-            return False, (
-                f"REJECT_NON_MONOTONIC_EPOCH: Received epoch {packet.epoch} "
-                f"< last observed epoch {self.last_seen_epoch}"
-            ), result
+            return False, ERR_EPOCH_REPLAY, result
 
-        # 3. Verify bitmask length
+        # 3. Verify bitmask byte length
         expected_bytes = math.ceil(len(self.sensor_universe) / 8)
         if len(packet.bitmask) != expected_bytes:
-            return False, (
-                f"REJECT_INVALID_BITMASK_LENGTH: Expected {expected_bytes} bytes, "
-                f"got {len(packet.bitmask)}"
-            ), result
+            return False, f"REJECT_INVALID_BITMASK_LENGTH: Expected {expected_bytes}B, got {len(packet.bitmask)}B", result
 
         # 4. Verify count consistency with bitmask Hamming weight
         actual_count = count_bitmask_sensors(packet.bitmask)
         if actual_count != packet.count:
-            return False, (
-                f"REJECT_COUNT_BITMASK_MISMATCH: Packet declared count {packet.count} "
-                f"but bitmask contains {actual_count} active sensors"
-            ), result
+            return False, ERR_N_OUT_OF_BOUNDS, result
 
-        # 5. Verify quorum bounds
-        if packet.count < self.min_quorum or packet.count > len(self.sensor_universe):
-            return False, (
-                f"REJECT_QUORUM_VIOLATION: Count {packet.count} out of allowable range "
-                f"[{self.min_quorum}, {len(self.sensor_universe)}]"
-            ), result
+        # 5. Verify quorum bounds: k <= N <= N_max
+        if packet.count < self.min_quorum or packet.count > self.max_sensors or packet.count > len(self.sensor_universe):
+            return False, ERR_N_OUT_OF_BOUNDS, result
 
-        # Update last seen epoch
+        # 6. Verify Zero-Trust participation XOR-MAC
+        if not verify_zt_mac(
+            master_key=self.master_key,
+            bitmask=packet.bitmask,
+            epoch=packet.epoch,
+            received_mac_agg=packet.zt_mac_agg,
+            sensor_universe=self.sensor_universe,
+        ):
+            return False, ERR_ZT_AUTH_FAIL, result
+
+        # Update epoch tracking
         self.last_seen_epoch = packet.epoch
 
-        # 6. Decrypt unshifted elliptic curve point: P = C2_agg - (x * C1_agg)
+        # 7. Decrypt unshifted elliptic curve point: P = C2_agg - (x * C1_agg)
         p_decrypted = decrypt_aggregate_point(packet.ciphertext(), self.private_key)
 
-        # 7. Apply interval shift: P_shifted = P - (100 * N) * G
+        # 8. Apply interval shift: P' = P - (100 * N) * G
         p_shifted = apply_interval_shift(p_decrypted, packet.count)
 
-        # 8. Check for Point at Infinity edge case (all sensors reported -40°C)
+        # 9. Explicit Point at Infinity check (all sensors reported -40.0°C)
         is_inf, recovered_m_sum, recovered_avg = handle_infinity_edge_case(p_shifted, packet.count)
         if is_inf:
             result["is_infinity"] = True
@@ -341,7 +340,7 @@ class Decryptor:
                 result["candidate_match"] = (candidate_m_sum == recovered_m_sum)
             return True, "ACCEPTED_POINT_AT_INFINITY_LOWER_BOUND", result
 
-        # 9. Verify candidate sum if provided (Weeks 1–4 verification interface)
+        # 10. Verify candidate sum if provided (Known-candidate verification)
         if candidate_m_sum is not None:
             match = verify_candidate_sum(p_shifted, candidate_m_sum, packet.count)
             result["candidate_match"] = match

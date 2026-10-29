@@ -229,12 +229,13 @@ def validate_keypair(private_key: int, public_key: Point) -> bool:
     return (private_key * G) == public_key
 
 
-def encrypt(encoded_m: int, public_key: Point) -> Ciphertext:
+def encrypt(encoded_m: int, public_key: Point, ephemeral_r: Optional[int] = None) -> Ciphertext:
     """
     Encrypts an encoded integer M using EC Lifted ElGamal.
 
     Mathematical Algorithm:
         1. Sample a fresh, cryptographically secure ephemeral scalar r in [1, q - 1].
+           (Or use explicit ephemeral_r for deterministic known-answer tests).
         2. Compute blinding point: C1 = r * G.
         3. Compute shared secret point: S = r * Y.
         4. Compute encoded message point: M_pt = encoded_m * G.
@@ -249,6 +250,7 @@ def encrypt(encoded_m: int, public_key: Point) -> Ciphertext:
     Args:
         encoded_m: Encoded integer message (scalar M).
         public_key: Decryptor's public key point Y.
+        ephemeral_r: Optional fixed scalar for testing. Never use in production.
 
     Returns:
         Ciphertext object containing (C1, C2).
@@ -262,8 +264,13 @@ def encrypt(encoded_m: int, public_key: Point) -> Ciphertext:
     if not is_point_on_curve(public_key) or is_infinity(public_key):
         raise ValueError("Invalid public key: must be a valid non-identity point on P-256")
 
-    # Sample fresh ephemeral scalar r using OS-level CSPRNG
-    r = secrets.randbelow(CURVE_ORDER - 1) + 1
+    # Sample fresh ephemeral scalar r using OS-level CSPRNG unless explicitly provided for KAT testing
+    if ephemeral_r is not None:
+        if not (1 <= ephemeral_r < CURVE_ORDER):
+            raise ValueError(f"Ephemeral scalar r out of valid range [1, q-1]")
+        r = ephemeral_r
+    else:
+        r = secrets.randbelow(CURVE_ORDER - 1) + 1
 
     # C1 = r * G
     c1 = r * G

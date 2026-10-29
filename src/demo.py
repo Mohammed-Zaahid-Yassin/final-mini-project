@@ -32,12 +32,18 @@ from src.aggregation import (
     verify_candidate_sum,
 )
 from src.authentication import (
+    derive_sensor_key,
+    compute_zt_tag,
+    xor_tags,
+    verify_zt_mac,
     build_bitmask,
     count_bitmask_sensors,
     compute_hop1_mac,
     verify_hop1_mac,
     compute_hop2_mac,
     verify_hop2_mac,
+    SensorPacket,
+    AggregatePacket,
 )
 from src.protocol import SensorNode, Aggregator, Decryptor
 
@@ -191,27 +197,35 @@ def demo_week3() -> None:
 
 
 def demo_week4() -> None:
-    print_banner("Week 4: Two-Hop Authentication Architecture & Attack Matrix")
+    print_banner("Week 4: Zero-Trust Participation Architecture & Attack Matrix")
 
-    # Setup 3 simulated sensors, 1 aggregator, 1 decryptor
-    sensor_ids = ["sensor-01", "sensor-02", "sensor-03"]
-    sensor_keys = {sid: secrets.token_bytes(32) for sid in sensor_ids}
+    # Setup 6 simulated sensors, 1 aggregator, 1 decryptor (min_quorum = 5)
+    sensor_ids = [1, 2, 3, 4, 5, 6]
+    master_key = secrets.token_bytes(32)
+    sensor_keys = {sid: derive_sensor_key(master_key, sid) for sid in sensor_ids}
     decryptor_key = secrets.token_bytes(32)
 
     private_key, public_key = generate_keypair()
     sensors = [SensorNode(sid, sensor_keys[sid], public_key) for sid in sensor_ids]
     aggregator = Aggregator(decryptor_key, sensor_keys, sensor_ids)
-    decryptor = Decryptor(private_key, public_key, decryptor_key, sensor_ids)
+    decryptor = Decryptor(
+        master_key=master_key,
+        private_key=private_key,
+        public_key=public_key,
+        decryptor_auth_key=decryptor_key,
+        sensor_universe=sensor_ids,
+        min_quorum=5,
+    )
 
     print("\nEnrolled Infrastructure:")
-    print(f"  Universe: {sensor_ids}")
-    print("  Cryptographic domain separation: Sensor keys != Decryptor key")
+    print(f"  Sensor Universe: {sensor_ids}")
+    print("  Zero-Trust Architecture: K_master on Decryptor only, per-sensor keys derived in O(1) RAM")
 
     current_epoch = 100
-    test_temps = [21.5, 22.0, 24.5]
+    test_temps = [21.5, 22.0, 24.5, 23.0, 25.5]  # 5 sensors (satisfies quorum)
 
     print("\n--- Attack Simulation 1: Normal Valid Flow ---")
-    packets = [s.generate_reading(t, current_epoch) for s, t in zip(sensors, test_temps)]
+    packets = [s.generate_reading(t, current_epoch) for s, t in zip(sensors[:5], test_temps)]
     agg_packet, accepted, rejections = aggregator.aggregate_epoch(packets, current_epoch)
     print(f"  Aggregator accepted {len(accepted)} packets: {accepted}")
     print(f"  Rejections: {rejections}")
@@ -223,89 +237,51 @@ def demo_week4() -> None:
 
     print("\n--- Attack Simulation 2: Ciphertext Tampering (Man-in-the-Middle) ---")
     pkt_tampered = sensors[0].generate_reading(25.0, current_epoch + 1)
-    # Malicious actor tampers with C2 point
     tampered_c2 = pkt_tampered.c2 + G
-    from src.authentication import SensorPacket
     bad_pkt = SensorPacket(
         sensor_id=pkt_tampered.sensor_id,
         c1=pkt_tampered.c1,
         c2=tampered_c2,
         seq=pkt_tampered.seq,
         epoch=pkt_tampered.epoch,
+        zt_tag=pkt_tampered.zt_tag,
         mac=pkt_tampered.mac,
     )
     valid, reason = aggregator.verify_sensor_packet(bad_pkt, current_epoch + 1)
     print(f"  Tampered C2 packet verification: Valid={valid}, Reason='{reason}'")
 
-    print("\n--- Attack Simulation 3: Forged / Invalid Hop-1 MAC ---")
-    bad_mac_pkt = SensorPacket(
-        sensor_id=pkt_tampered.sensor_id,
-        c1=pkt_tampered.c1,
-        c2=pkt_tampered.c2,
-        seq=pkt_tampered.seq + 1,
-        epoch=pkt_tampered.epoch,
-        mac=secrets.token_bytes(32),
+    print("\n--- Attack Simulation 3: Zero-Trust Bitmask Inflation Attack ---")
+    # Untrusted aggregator claims sensor 6 reported when it didn't
+    forged_bitmask = build_bitmask([1, 2, 3, 4, 5, 6], sensor_ids)
+    forged_hop2_mac = compute_hop2_mac(
+        decryptor_key,
+        agg_packet.c1_agg,
+        agg_packet.c2_agg,
+        6,
+        current_epoch,
+        forged_bitmask,
+        agg_packet.zt_mac_agg,
     )
-    valid, reason = aggregator.verify_sensor_packet(bad_mac_pkt, current_epoch + 1)
-    print(f"  Forged MAC packet verification: Valid={valid}, Reason='{reason}'")
-
-    print("\n--- Attack Simulation 4: Packet Replay Attack ---")
-    # Replay previous valid packet
-    valid, reason = aggregator.verify_sensor_packet(packets[0], current_epoch + 1)
-    print(f"  Replayed packet (old Seq/Epoch): Valid={valid}, Reason='{reason}'")
-
-    print("\n--- Attack Simulation 5: Out-of-Order / Stale Sequence Number ---")
-    out_of_order_pkt = SensorPacket(
-        sensor_id=sensors[0].sensor_id,
-        c1=pkt_tampered.c1,
-        c2=pkt_tampered.c2,
-        seq=1,  # Lower than current sequence
-        epoch=current_epoch + 1,
-        mac=compute_hop1_mac(sensor_keys[sensors[0].sensor_id], sensors[0].sensor_id, pkt_tampered.c1, pkt_tampered.c2, 1, current_epoch + 1),
-    )
-    valid, reason = aggregator.verify_sensor_packet(out_of_order_pkt, current_epoch + 1)
-    print(f"  Stale sequence number packet: Valid={valid}, Reason='{reason}'")
-
-    print("\n--- Attack Simulation 6: Aggregate Forgery / Bad Hop-2 MAC ---")
-    from src.authentication import AggregatePacket
     forged_agg_pkt = AggregatePacket(
         c1_agg=agg_packet.c1_agg,
         c2_agg=agg_packet.c2_agg,
-        count=agg_packet.count,
-        epoch=current_epoch + 1,
-        bitmask=agg_packet.bitmask,
-        mac=secrets.token_bytes(32),
+        count=6,
+        epoch=current_epoch,
+        bitmask=forged_bitmask,
+        zt_mac_agg=agg_packet.zt_mac_agg,
+        mac=forged_hop2_mac,
     )
     success, reason, _ = decryptor.process_aggregate(forged_agg_pkt)
-    print(f"  Forged Hop-2 MAC aggregate: Success={success}, Reason='{reason}'")
+    print(f"  Bitmask Inflation Outcome: Success={success}, Reason='{reason}' [CAUGHT BY XOR-MAC]")
 
-    print("\n--- Attack Simulation 7: Metadata Tampering (Count/Bitmask Mismatch) ---")
-    # Attacker tampers with N count to manipulate baseline shift
-    tampered_meta_pkt = AggregatePacket(
-        c1_agg=agg_packet.c1_agg,
-        c2_agg=agg_packet.c2_agg,
-        count=agg_packet.count + 5,  # Claim 8 sensors instead of 3
-        epoch=current_epoch + 1,
-        bitmask=agg_packet.bitmask,
-        mac=compute_hop2_mac(decryptor_key, agg_packet.c1_agg, agg_packet.c2_agg, agg_packet.count + 5, current_epoch + 1, agg_packet.bitmask),
-    )
-    success, reason, _ = decryptor.process_aggregate(tampered_meta_pkt)
-    print(f"  Count-Bitmask tampering: Success={success}, Reason='{reason}'")
+    print("\n--- Attack Simulation 4: Packet Replay Attack ---")
+    valid, reason = aggregator.verify_sensor_packet(packets[0], current_epoch + 1)
+    print(f"  Replayed packet (old Seq/Epoch): Valid={valid}, Reason='{reason}'")
 
-    print("\n--- Attack Simulation 8: Key Confusion Between Sensors ---")
-    # Verify sensor-01 packet with sensor-02's key
-    s1_pkt = sensors[0].generate_reading(20.0, current_epoch + 2)
-    s2_key = sensor_keys["sensor-02"]
-    verified_with_wrong_key = verify_hop1_mac(
-        sensor_key=s2_key,
-        sensor_id=s1_pkt.sensor_id,
-        c1=s1_pkt.c1,
-        c2=s1_pkt.c2,
-        seq=s1_pkt.seq,
-        epoch=s1_pkt.epoch,
-        mac=s1_pkt.mac,
-    )
-    print(f"  Sensor 1 packet verified with Sensor 2 key: {verified_with_wrong_key} [Isolated key domains]")
+    print("\n--- Attack Simulation 5: Duplicate In-Epoch Submission (Self-Cancellation Mitigation) ---")
+    dup_pkt = sensors[0].generate_reading(20.0, current_epoch + 1)
+    _, _, dup_rejections = aggregator.aggregate_epoch([dup_pkt, dup_pkt], current_epoch + 1)
+    print(f"  Duplicate in-epoch submission: Dropped with '{dup_rejections[0][1]}'")
 
 
 def main() -> None:

@@ -43,10 +43,23 @@ BASELINE_PER_SENSOR: int = 100
 SHIFTED_MAX_PER_SENSOR: int = 1200
 
 # ---------------------------------------------------------------------------
-# Authentication & Serialization Constants (Week 4)
+# Authentication & Serialization Constants (Week 2 & Week 4)
 # ---------------------------------------------------------------------------
 HMAC_ALGORITHM: str = "sha256"
 HMAC_KEY_BYTES: int = 32
 POINT_SEC1_BYTES: int = 65  # 0x04 || X (32 bytes) || Y (32 bytes)
 POINT_INFINITY_BYTES: bytes = b"\x00" * POINT_SEC1_BYTES  # Canonical 65-byte zero
 SENSOR_ID_MAX_LEN: int = 32
+
+# Zero-Trust Protocol Quorum & Network Boundaries
+MIN_QUORUM: int = 5         # Default minimum quorum (k = 5)
+MAX_SENSORS: int = 2544     # Network buffer capacity ceiling (N_network = 2,544)
+
+# Machine-Readable Error Codes
+ERR_ZT_AUTH_FAIL: str = "ERR_ZT_AUTH_FAIL"
+ERR_N_OUT_OF_BOUNDS: str = "ERR_N_OUT_OF_BOUNDS"
+ERR_EPOCH_REPLAY: str = "ERR_EPOCH_REPLAY"
+ERR_HOP1_AUTH_FAIL: str = "ERR_HOP1_AUTH_FAIL"
+ERR_HOP2_AUTH_FAIL: str = "ERR_HOP2_AUTH_FAIL"
+ERR_DLP_TIMEOUT: str = "ERR_DLP_TIMEOUT"
+

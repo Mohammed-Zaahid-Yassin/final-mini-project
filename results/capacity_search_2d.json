@@ -1,0 +1,5208 @@
+{
+  "generated_at": "2026-10-30T12:20:16Z",
+  "target_hardware": "ESP32 Xtensa Dual-Core LX6 @ 240 MHz",
+  "provenance": "Empirical silicon benchmarks + deterministic boundary models",
+  "records_count": 130,
+  "data": [
+    {
+      "sensors_n": 1,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 16,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.41,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.49,
+        "ram_bytes": 4096,
+        "flash_bytes": 48,
+        "baby_steps_stored": 4,
+        "giant_steps": 4
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.9,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 4
+      }
+    },
+    {
+      "sensors_n": 2,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 31,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 28.81,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.53,
+        "ram_bytes": 4096,
+        "flash_bytes": 72,
+        "baby_steps_stored": 6,
+        "giant_steps": 6
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.15,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 6
+      }
+    },
+    {
+      "sensors_n": 5,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 76,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 72.04,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.59,
+        "ram_bytes": 4096,
+        "flash_bytes": 108,
+        "baby_steps_stored": 9,
+        "giant_steps": 9
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.65,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 10
+      }
+    },
+    {
+      "sensors_n": 10,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 151,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 196,
+      "net_buffer_pct": 38.28125,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 144.07,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.65,
+        "ram_bytes": 4096,
+        "flash_bytes": 156,
+        "baby_steps_stored": 13,
+        "giant_steps": 12
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 16.14,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 14
+      }
+    },
+    {
+      "sensors_n": 25,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 376,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 198,
+      "net_buffer_pct": 38.671875,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 360.19,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.79,
+        "ram_bytes": 4096,
+        "flash_bytes": 240,
+        "baby_steps_stored": 20,
+        "giant_steps": 19
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 17.01,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 21
+      }
+    },
+    {
+      "sensors_n": 50,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 201,
+      "net_buffer_pct": 39.2578125,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 720.37,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.95,
+        "ram_bytes": 4096,
+        "flash_bytes": 336,
+        "baby_steps_stored": 28,
+        "giant_steps": 27
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 18.13,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 30
+      }
+    },
+    {
+      "sensors_n": 100,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 1501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 207,
+      "net_buffer_pct": 40.4296875,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1440.74,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.19,
+        "ram_bytes": 4096,
+        "flash_bytes": 468,
+        "baby_steps_stored": 39,
+        "giant_steps": 39
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 19.74,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 43
+      }
+    },
+    {
+      "sensors_n": 250,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 3751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 226,
+      "net_buffer_pct": 44.140625,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 3601.85,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.63,
+        "ram_bytes": 4096,
+        "flash_bytes": 744,
+        "baby_steps_stored": 62,
+        "giant_steps": 61
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 22.72,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 67
+      }
+    },
+    {
+      "sensors_n": 500,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 7501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 257,
+      "net_buffer_pct": 50.1953125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (7203.7 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 7203.7,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 16.15,
+        "ram_bytes": 4096,
+        "flash_bytes": 1044,
+        "baby_steps_stored": 87,
+        "giant_steps": 87
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 26.19,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 95
+      }
+    },
+    {
+      "sensors_n": 1000,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 15001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 319,
+      "net_buffer_pct": 62.3046875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (14407.4 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 14407.4,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 16.85,
+        "ram_bytes": 4096,
+        "flash_bytes": 1476,
+        "baby_steps_stored": 123,
+        "giant_steps": 122
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 31.15,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 135
+      }
+    },
+    {
+      "sensors_n": 2500,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 37501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 507,
+      "net_buffer_pct": 99.0234375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (36018.5 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 36018.5,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 18.29,
+        "ram_bytes": 4096,
+        "flash_bytes": 2328,
+        "baby_steps_stored": 194,
+        "giant_steps": 194
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 40.82,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 213
+      }
+    },
+    {
+      "sensors_n": 5000,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 75001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 819,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (72037.0 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 72037.0,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 19.89,
+        "ram_bytes": 4096,
+        "flash_bytes": 3288,
+        "baby_steps_stored": 274,
+        "giant_steps": 274
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 51.73,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 301
+      }
+    },
+    {
+      "sensors_n": 10000,
+      "domain_name": "4-bit (Flags)",
+      "domain_size_d": 16,
+      "bit_width": 4,
+      "val_min": 0,
+      "val_max": 15,
+      "search_width_w": 150001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 1444,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (144074.0 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 144074.0,
+        "ram_bytes": 4288,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 22.15,
+        "ram_bytes": 4096,
+        "flash_bytes": 4656,
+        "baby_steps_stored": 388,
+        "giant_steps": 387
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 67.23,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 426
+      }
+    },
+    {
+      "sensors_n": 1,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 256,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.41,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.73,
+        "ram_bytes": 4096,
+        "flash_bytes": 192,
+        "baby_steps_stored": 16,
+        "giant_steps": 16
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 16.64,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 18
+      }
+    },
+    {
+      "sensors_n": 2,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 511,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 28.81,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.87,
+        "ram_bytes": 4096,
+        "flash_bytes": 276,
+        "baby_steps_stored": 23,
+        "giant_steps": 23
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 17.51,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 25
+      }
+    },
+    {
+      "sensors_n": 5,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 1276,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 72.04,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.13,
+        "ram_bytes": 4096,
+        "flash_bytes": 432,
+        "baby_steps_stored": 36,
+        "giant_steps": 36
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 19.24,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 39
+      }
+    },
+    {
+      "sensors_n": 10,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 2551,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 196,
+      "net_buffer_pct": 38.28125,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 144.07,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.43,
+        "ram_bytes": 4096,
+        "flash_bytes": 612,
+        "baby_steps_stored": 51,
+        "giant_steps": 51
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 21.35,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 56
+      }
+    },
+    {
+      "sensors_n": 25,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 6376,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 198,
+      "net_buffer_pct": 38.671875,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 360.19,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 16.01,
+        "ram_bytes": 4096,
+        "flash_bytes": 960,
+        "baby_steps_stored": 80,
+        "giant_steps": 80
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 25.32,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 88
+      }
+    },
+    {
+      "sensors_n": 50,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 12751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 201,
+      "net_buffer_pct": 39.2578125,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 720.37,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 16.67,
+        "ram_bytes": 4096,
+        "flash_bytes": 1356,
+        "baby_steps_stored": 113,
+        "giant_steps": 113
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 29.78,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 124
+      }
+    },
+    {
+      "sensors_n": 100,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 25501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 207,
+      "net_buffer_pct": 40.4296875,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1440.74,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 17.61,
+        "ram_bytes": 4096,
+        "flash_bytes": 1920,
+        "baby_steps_stored": 160,
+        "giant_steps": 160
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 36.23,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 176
+      }
+    },
+    {
+      "sensors_n": 250,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 63751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 226,
+      "net_buffer_pct": 44.140625,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 3601.85,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 19.45,
+        "ram_bytes": 4096,
+        "flash_bytes": 3036,
+        "baby_steps_stored": 253,
+        "giant_steps": 252
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 48.88,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 278
+      }
+    },
+    {
+      "sensors_n": 500,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 127501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 257,
+      "net_buffer_pct": 50.1953125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (7203.7 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 7203.7,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 21.55,
+        "ram_bytes": 4096,
+        "flash_bytes": 4296,
+        "baby_steps_stored": 358,
+        "giant_steps": 357
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 63.14,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 393
+      }
+    },
+    {
+      "sensors_n": 1000,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 255001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 319,
+      "net_buffer_pct": 62.3046875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (14407.4 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 14407.4,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 24.51,
+        "ram_bytes": 4096,
+        "flash_bytes": 6060,
+        "baby_steps_stored": 505,
+        "giant_steps": 505
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 83.23,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 555
+      }
+    },
+    {
+      "sensors_n": 2500,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 637501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 507,
+      "net_buffer_pct": 99.0234375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (36018.5 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 36018.5,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 30.37,
+        "ram_bytes": 4096,
+        "flash_bytes": 9588,
+        "baby_steps_stored": 799,
+        "giant_steps": 798
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 123.28,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 878
+      }
+    },
+    {
+      "sensors_n": 5000,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 1275001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 819,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (72037.0 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 72037.0,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 36.99,
+        "ram_bytes": 4096,
+        "flash_bytes": 13560,
+        "baby_steps_stored": 1130,
+        "giant_steps": 1129
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 168.42,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1242
+      }
+    },
+    {
+      "sensors_n": 10000,
+      "domain_name": "8-bit (Byte)",
+      "domain_size_d": 256,
+      "bit_width": 8,
+      "val_min": 0,
+      "val_max": 255,
+      "search_width_w": 2550001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 1444,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (144074.0 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 144074.0,
+        "ram_bytes": 7168,
+        "flash_bytes": 0,
+        "lookup_table_entries": 256
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 46.35,
+        "ram_bytes": 4096,
+        "flash_bytes": 19164,
+        "baby_steps_stored": 1597,
+        "giant_steps": 1597
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 232.28,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1757
+      }
+    },
+    {
+      "sensors_n": 1,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 1024,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.41,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.05,
+        "ram_bytes": 4096,
+        "flash_bytes": 384,
+        "baby_steps_stored": 32,
+        "giant_steps": 32
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 18.75,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 35
+      }
+    },
+    {
+      "sensors_n": 2,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 2047,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 28.81,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.31,
+        "ram_bytes": 4096,
+        "flash_bytes": 552,
+        "baby_steps_stored": 46,
+        "giant_steps": 45
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 20.61,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 50
+      }
+    },
+    {
+      "sensors_n": 5,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 5116,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 72.04,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.85,
+        "ram_bytes": 4096,
+        "flash_bytes": 864,
+        "baby_steps_stored": 72,
+        "giant_steps": 72
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 24.2,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 79
+      }
+    },
+    {
+      "sensors_n": 10,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 10231,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 196,
+      "net_buffer_pct": 38.28125,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 144.07,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 16.43,
+        "ram_bytes": 4096,
+        "flash_bytes": 1224,
+        "baby_steps_stored": 102,
+        "giant_steps": 101
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 28.17,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 111
+      }
+    },
+    {
+      "sensors_n": 25,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 25576,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 198,
+      "net_buffer_pct": 38.671875,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 360.19,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 17.61,
+        "ram_bytes": 4096,
+        "flash_bytes": 1920,
+        "baby_steps_stored": 160,
+        "giant_steps": 160
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 36.23,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 176
+      }
+    },
+    {
+      "sensors_n": 50,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 51151,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 201,
+      "net_buffer_pct": 39.2578125,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 720.37,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 18.93,
+        "ram_bytes": 4096,
+        "flash_bytes": 2724,
+        "baby_steps_stored": 227,
+        "giant_steps": 226
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 45.28,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 249
+      }
+    },
+    {
+      "sensors_n": 100,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 102301,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 207,
+      "net_buffer_pct": 40.4296875,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1440.74,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 20.81,
+        "ram_bytes": 4096,
+        "flash_bytes": 3840,
+        "baby_steps_stored": 320,
+        "giant_steps": 320
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 58.06,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 352
+      }
+    },
+    {
+      "sensors_n": 250,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 255751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 226,
+      "net_buffer_pct": 44.140625,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 3601.85,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 24.53,
+        "ram_bytes": 4096,
+        "flash_bytes": 6072,
+        "baby_steps_stored": 506,
+        "giant_steps": 506
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 83.35,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 556
+      }
+    },
+    {
+      "sensors_n": 500,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 511501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 257,
+      "net_buffer_pct": 50.1953125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (7203.7 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 7203.7,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 28.71,
+        "ram_bytes": 4096,
+        "flash_bytes": 8592,
+        "baby_steps_stored": 716,
+        "giant_steps": 715
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 112.0,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 787
+      }
+    },
+    {
+      "sensors_n": 1000,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 1023001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 319,
+      "net_buffer_pct": 62.3046875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (14407.4 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 14407.4,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 34.63,
+        "ram_bytes": 4096,
+        "flash_bytes": 12144,
+        "baby_steps_stored": 1012,
+        "giant_steps": 1011
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 152.42,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1113
+      }
+    },
+    {
+      "sensors_n": 2500,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 2557501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 507,
+      "net_buffer_pct": 99.0234375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (36018.5 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 36018.5,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 46.39,
+        "ram_bytes": 4096,
+        "flash_bytes": 19200,
+        "baby_steps_stored": 1600,
+        "giant_steps": 1599
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 232.52,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1759
+      }
+    },
+    {
+      "sensors_n": 5000,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 5115001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 819,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (72037.0 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 72037.0,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 59.65,
+        "ram_bytes": 4096,
+        "flash_bytes": 27144,
+        "baby_steps_stored": 2262,
+        "giant_steps": 2262
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 322.92,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 2488
+      }
+    },
+    {
+      "sensors_n": 10000,
+      "domain_name": "10-bit (ADC10)",
+      "domain_size_d": 1024,
+      "bit_width": 10,
+      "val_min": 0,
+      "val_max": 1023,
+      "search_width_w": 10230001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 1444,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (144074.0 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 144074.0,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1024
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 78.37,
+        "ram_bytes": 4096,
+        "flash_bytes": 38388,
+        "baby_steps_stored": 3199,
+        "giant_steps": 3198
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 450.64,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 3518
+      }
+    },
+    {
+      "sensors_n": 1,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 1201,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.41,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.11,
+        "ram_bytes": 4096,
+        "flash_bytes": 420,
+        "baby_steps_stored": 35,
+        "giant_steps": 35
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 19.12,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 38
+      }
+    },
+    {
+      "sensors_n": 2,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 2401,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 28.81,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.39,
+        "ram_bytes": 4096,
+        "flash_bytes": 588,
+        "baby_steps_stored": 49,
+        "giant_steps": 49
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 21.1,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 54
+      }
+    },
+    {
+      "sensors_n": 5,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 6001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 72.04,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.95,
+        "ram_bytes": 4096,
+        "flash_bytes": 936,
+        "baby_steps_stored": 78,
+        "giant_steps": 77
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 24.95,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 85
+      }
+    },
+    {
+      "sensors_n": 10,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 12001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 196,
+      "net_buffer_pct": 38.28125,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 144.07,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 16.61,
+        "ram_bytes": 4096,
+        "flash_bytes": 1320,
+        "baby_steps_stored": 110,
+        "giant_steps": 110
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 29.41,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 121
+      }
+    },
+    {
+      "sensors_n": 25,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 30001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 198,
+      "net_buffer_pct": 38.671875,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 360.19,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 17.87,
+        "ram_bytes": 4096,
+        "flash_bytes": 2088,
+        "baby_steps_stored": 174,
+        "giant_steps": 173
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 38.09,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 191
+      }
+    },
+    {
+      "sensors_n": 50,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 60001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 201,
+      "net_buffer_pct": 39.2578125,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 720.37,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 19.31,
+        "ram_bytes": 4096,
+        "flash_bytes": 2940,
+        "baby_steps_stored": 245,
+        "giant_steps": 245
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 47.76,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 269
+      }
+    },
+    {
+      "sensors_n": 100,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 120001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 207,
+      "net_buffer_pct": 40.4296875,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1440.74,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 21.33,
+        "ram_bytes": 4096,
+        "flash_bytes": 4164,
+        "baby_steps_stored": 347,
+        "giant_steps": 346
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 61.65,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 381
+      }
+    },
+    {
+      "sensors_n": 250,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 300001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 226,
+      "net_buffer_pct": 44.140625,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 3601.85,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 25.37,
+        "ram_bytes": 4096,
+        "flash_bytes": 6576,
+        "baby_steps_stored": 548,
+        "giant_steps": 548
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 89.06,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 602
+      }
+    },
+    {
+      "sensors_n": 500,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 600001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 257,
+      "net_buffer_pct": 50.1953125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (7203.7 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 7203.7,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 29.91,
+        "ram_bytes": 4096,
+        "flash_bytes": 9300,
+        "baby_steps_stored": 775,
+        "giant_steps": 775
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 120.06,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 852
+      }
+    },
+    {
+      "sensors_n": 1000,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 1200001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 319,
+      "net_buffer_pct": 62.3046875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (14407.4 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 14407.4,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 36.31,
+        "ram_bytes": 4096,
+        "flash_bytes": 13152,
+        "baby_steps_stored": 1096,
+        "giant_steps": 1095
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Validated Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 163.83,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1205
+      }
+    },
+    {
+      "sensors_n": 2500,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 3000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 507,
+      "net_buffer_pct": 99.0234375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (36018.5 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 36018.5,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 49.05,
+        "ram_bytes": 4096,
+        "flash_bytes": 20796,
+        "baby_steps_stored": 1733,
+        "giant_steps": 1732
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 250.63,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1905
+      }
+    },
+    {
+      "sensors_n": 5000,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 6000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 819,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (72037.0 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 72037.0,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 63.39,
+        "ram_bytes": 4096,
+        "flash_bytes": 29400,
+        "baby_steps_stored": 2450,
+        "giant_steps": 2449
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 348.46,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 2694
+      }
+    },
+    {
+      "sensors_n": 10000,
+      "domain_name": "Temperature (Reference)",
+      "domain_size_d": 1201,
+      "bit_width": 11,
+      "val_min": -40.0,
+      "val_max": 80.0,
+      "search_width_w": 12000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 1444,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (144074.0 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 144074.0,
+        "ram_bytes": 18508,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1201
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 83.69,
+        "ram_bytes": 4096,
+        "flash_bytes": 41580,
+        "baby_steps_stored": 3465,
+        "giant_steps": 3464
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 486.97,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 3811
+      }
+    },
+    {
+      "sensors_n": 1,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 4096,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 14.41,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 15.69,
+        "ram_bytes": 4096,
+        "flash_bytes": 768,
+        "baby_steps_stored": 64,
+        "giant_steps": 64
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 23.09,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 70
+      }
+    },
+    {
+      "sensors_n": 2,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 8191,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 28.81,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 16.23,
+        "ram_bytes": 4096,
+        "flash_bytes": 1092,
+        "baby_steps_stored": 91,
+        "giant_steps": 91
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 26.81,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 100
+      }
+    },
+    {
+      "sensors_n": 5,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 20476,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 72.04,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 17.27,
+        "ram_bytes": 4096,
+        "flash_bytes": 1728,
+        "baby_steps_stored": 144,
+        "giant_steps": 143
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 33.88,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 157
+      }
+    },
+    {
+      "sensors_n": 10,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 40951,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 196,
+      "net_buffer_pct": 38.28125,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 144.07,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 18.45,
+        "ram_bytes": 4096,
+        "flash_bytes": 2436,
+        "baby_steps_stored": 203,
+        "giant_steps": 202
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 42.06,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 223
+      }
+    },
+    {
+      "sensors_n": 25,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 102376,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 198,
+      "net_buffer_pct": 38.671875,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 360.19,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 20.81,
+        "ram_bytes": 4096,
+        "flash_bytes": 3840,
+        "baby_steps_stored": 320,
+        "giant_steps": 320
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 58.06,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 352
+      }
+    },
+    {
+      "sensors_n": 50,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 204751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 201,
+      "net_buffer_pct": 39.2578125,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 720.37,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 23.45,
+        "ram_bytes": 4096,
+        "flash_bytes": 5436,
+        "baby_steps_stored": 453,
+        "giant_steps": 452
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 76.16,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 498
+      }
+    },
+    {
+      "sensors_n": 100,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 409501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 207,
+      "net_buffer_pct": 40.4296875,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1440.74,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 27.21,
+        "ram_bytes": 4096,
+        "flash_bytes": 7680,
+        "baby_steps_stored": 640,
+        "giant_steps": 640
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 101.7,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 704
+      }
+    },
+    {
+      "sensors_n": 250,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 1023751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 226,
+      "net_buffer_pct": 44.140625,
+      "decrypt_each": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 3601.85,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 34.65,
+        "ram_bytes": 4096,
+        "flash_bytes": 12144,
+        "baby_steps_stored": 1012,
+        "giant_steps": 1012
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 152.42,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1113
+      }
+    },
+    {
+      "sensors_n": 500,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 2047501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 257,
+      "net_buffer_pct": 50.1953125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (7203.7 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 7203.7,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 43.03,
+        "ram_bytes": 4096,
+        "flash_bytes": 17172,
+        "baby_steps_stored": 1431,
+        "giant_steps": 1431
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 209.58,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1574
+      }
+    },
+    {
+      "sensors_n": 1000,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 4095001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 319,
+      "net_buffer_pct": 62.3046875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (14407.4 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 14407.4,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 54.89,
+        "ram_bytes": 4096,
+        "flash_bytes": 24288,
+        "baby_steps_stored": 2024,
+        "giant_steps": 2024
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 290.43,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 2226
+      }
+    },
+    {
+      "sensors_n": 2500,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 10237501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 507,
+      "net_buffer_pct": 99.0234375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (36018.5 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 36018.5,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 78.41,
+        "ram_bytes": 4096,
+        "flash_bytes": 38400,
+        "baby_steps_stored": 3200,
+        "giant_steps": 3200
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 450.89,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 3520
+      }
+    },
+    {
+      "sensors_n": 5000,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 20475001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 819,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (72037.0 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 72037.0,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 104.91,
+        "ram_bytes": 4096,
+        "flash_bytes": 54300,
+        "baby_steps_stored": 4525,
+        "giant_steps": 4525
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 631.56,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 4977
+      }
+    },
+    {
+      "sensors_n": 10000,
+      "domain_name": "12-bit (ESP32 ADC)",
+      "domain_size_d": 4096,
+      "bit_width": 12,
+      "val_min": 0,
+      "val_max": 4095,
+      "search_width_w": 40950001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 1444,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (144074.0 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 144074.0,
+        "ram_bytes": 53248,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4096
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 142.39,
+        "ram_bytes": 4096,
+        "flash_bytes": 76800,
+        "baby_steps_stored": 6400,
+        "giant_steps": 6399
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 887.24,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 7039
+      }
+    },
+    {
+      "sensors_n": 1,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 16384,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 14.41,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 16.97,
+        "ram_bytes": 4096,
+        "flash_bytes": 1536,
+        "baby_steps_stored": 128,
+        "giant_steps": 128
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 31.89,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 141
+      }
+    },
+    {
+      "sensors_n": 2,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 32767,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 28.81,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 18.03,
+        "ram_bytes": 4096,
+        "flash_bytes": 2184,
+        "baby_steps_stored": 182,
+        "giant_steps": 181
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 39.08,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 199
+      }
+    },
+    {
+      "sensors_n": 5,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 81916,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 72.04,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 20.13,
+        "ram_bytes": 4096,
+        "flash_bytes": 3444,
+        "baby_steps_stored": 287,
+        "giant_steps": 286
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 53.47,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 315
+      }
+    },
+    {
+      "sensors_n": 10,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 163831,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 196,
+      "net_buffer_pct": 38.28125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 144.07,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 22.51,
+        "ram_bytes": 4096,
+        "flash_bytes": 4860,
+        "baby_steps_stored": 405,
+        "giant_steps": 405
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 69.59,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 445
+      }
+    },
+    {
+      "sensors_n": 25,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 409576,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 198,
+      "net_buffer_pct": 38.671875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 360.19,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 27.21,
+        "ram_bytes": 4096,
+        "flash_bytes": 7680,
+        "baby_steps_stored": 640,
+        "giant_steps": 640
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 101.7,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 704
+      }
+    },
+    {
+      "sensors_n": 50,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 819151,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 201,
+      "net_buffer_pct": 39.2578125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 720.37,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 32.51,
+        "ram_bytes": 4096,
+        "flash_bytes": 10872,
+        "baby_steps_stored": 906,
+        "giant_steps": 905
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 137.91,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 996
+      }
+    },
+    {
+      "sensors_n": 100,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 1638301,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 207,
+      "net_buffer_pct": 40.4296875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 1440.74,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 40.01,
+        "ram_bytes": 4096,
+        "flash_bytes": 15360,
+        "baby_steps_stored": 1280,
+        "giant_steps": 1280
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 189.0,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1408
+      }
+    },
+    {
+      "sensors_n": 250,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 4095751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 226,
+      "net_buffer_pct": 44.140625,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 3601.85,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 54.89,
+        "ram_bytes": 4096,
+        "flash_bytes": 24288,
+        "baby_steps_stored": 2024,
+        "giant_steps": 2024
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 290.43,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 2226
+      }
+    },
+    {
+      "sensors_n": 500,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 8191501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 257,
+      "net_buffer_pct": 50.1953125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 7203.7,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 71.65,
+        "ram_bytes": 4096,
+        "flash_bytes": 34356,
+        "baby_steps_stored": 2863,
+        "giant_steps": 2862
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 404.76,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 3148
+      }
+    },
+    {
+      "sensors_n": 1000,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 16383001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 319,
+      "net_buffer_pct": 62.3046875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 14407.4,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 95.37,
+        "ram_bytes": 4096,
+        "flash_bytes": 48576,
+        "baby_steps_stored": 4048,
+        "giant_steps": 4048
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 566.46,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 4452
+      }
+    },
+    {
+      "sensors_n": 2500,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 40957501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 507,
+      "net_buffer_pct": 99.0234375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 36018.5,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 142.41,
+        "ram_bytes": 4096,
+        "flash_bytes": 76800,
+        "baby_steps_stored": 6400,
+        "giant_steps": 6400
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 887.37,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 7040
+      }
+    },
+    {
+      "sensors_n": 5000,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 81915001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 819,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 72037.0,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 195.43,
+        "ram_bytes": 4096,
+        "flash_bytes": 108612,
+        "baby_steps_stored": 9051,
+        "giant_steps": 9051
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 1248.95,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 9956
+      }
+    },
+    {
+      "sensors_n": 10000,
+      "domain_name": "14-bit (Mid-Res)",
+      "domain_size_d": 16384,
+      "bit_width": 14,
+      "val_min": 0,
+      "val_max": 16383,
+      "search_width_w": 163830001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 1444,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 192 KB exceeds max heap block 110 KB)",
+        "latency_ms": 144074.0,
+        "ram_bytes": 200704,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16384
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 270.41,
+        "ram_bytes": 4096,
+        "flash_bytes": 153600,
+        "baby_steps_stored": 12800,
+        "giant_steps": 12800
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 1760.33,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 14080
+      }
+    },
+    {
+      "sensors_n": 1,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 65536,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 14.41,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 19.53,
+        "ram_bytes": 4096,
+        "flash_bytes": 3072,
+        "baby_steps_stored": 256,
+        "giant_steps": 256
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 49.38,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 282
+      }
+    },
+    {
+      "sensors_n": 2,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 131071,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 28.81,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 21.65,
+        "ram_bytes": 4096,
+        "flash_bytes": 4356,
+        "baby_steps_stored": 363,
+        "giant_steps": 362
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 63.76,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 398
+      }
+    },
+    {
+      "sensors_n": 5,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 327676,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 72.04,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 25.85,
+        "ram_bytes": 4096,
+        "flash_bytes": 6876,
+        "baby_steps_stored": 573,
+        "giant_steps": 572
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 92.53,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 630
+      }
+    },
+    {
+      "sensors_n": 10,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 655351,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 196,
+      "net_buffer_pct": 38.28125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 144.07,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 30.61,
+        "ram_bytes": 4096,
+        "flash_bytes": 9720,
+        "baby_steps_stored": 810,
+        "giant_steps": 810
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 124.77,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 890
+      }
+    },
+    {
+      "sensors_n": 25,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 1638376,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 198,
+      "net_buffer_pct": 38.671875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 360.19,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 40.01,
+        "ram_bytes": 4096,
+        "flash_bytes": 15360,
+        "baby_steps_stored": 1280,
+        "giant_steps": 1280
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 189.0,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1408
+      }
+    },
+    {
+      "sensors_n": 50,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 3276751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 201,
+      "net_buffer_pct": 39.2578125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 720.37,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 50.61,
+        "ram_bytes": 4096,
+        "flash_bytes": 21732,
+        "baby_steps_stored": 1811,
+        "giant_steps": 1810
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 261.29,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1991
+      }
+    },
+    {
+      "sensors_n": 100,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 6553501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 207,
+      "net_buffer_pct": 40.4296875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 1440.74,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 65.61,
+        "ram_bytes": 4096,
+        "flash_bytes": 30720,
+        "baby_steps_stored": 2560,
+        "giant_steps": 2560
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 363.59,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 2816
+      }
+    },
+    {
+      "sensors_n": 250,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 16383751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 226,
+      "net_buffer_pct": 44.140625,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 3601.85,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 95.37,
+        "ram_bytes": 4096,
+        "flash_bytes": 48576,
+        "baby_steps_stored": 4048,
+        "giant_steps": 4048
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 566.46,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 4452
+      }
+    },
+    {
+      "sensors_n": 500,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 32767501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 257,
+      "net_buffer_pct": 50.1953125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 7203.7,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 128.89,
+        "ram_bytes": 4096,
+        "flash_bytes": 68700,
+        "baby_steps_stored": 5725,
+        "giant_steps": 5724
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 795.24,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 6297
+      }
+    },
+    {
+      "sensors_n": 1000,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 65535001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 319,
+      "net_buffer_pct": 62.3046875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 14407.4,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 176.31,
+        "ram_bytes": 4096,
+        "flash_bytes": 97152,
+        "baby_steps_stored": 8096,
+        "giant_steps": 8095
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1118.63,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 8905
+      }
+    },
+    {
+      "sensors_n": 2500,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 163837501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 507,
+      "net_buffer_pct": 99.0234375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 36018.5,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 270.41,
+        "ram_bytes": 4096,
+        "flash_bytes": 153600,
+        "baby_steps_stored": 12800,
+        "giant_steps": 12800
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1760.33,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 14080
+      }
+    },
+    {
+      "sensors_n": 5000,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 327675001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 819,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 72037.0,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 376.45,
+        "ram_bytes": 4096,
+        "flash_bytes": 217224,
+        "baby_steps_stored": 18102,
+        "giant_steps": 18102
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 2483.5,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 19912
+      }
+    },
+    {
+      "sensors_n": 10000,
+      "domain_name": "16-bit (IMU/Word)",
+      "domain_size_d": 65536,
+      "bit_width": 16,
+      "val_min": 0,
+      "val_max": 65535,
+      "search_width_w": 655350001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 1444,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 768 KB exceeds max heap block 110 KB)",
+        "latency_ms": 144074.0,
+        "ram_bytes": 790528,
+        "flash_bytes": 0,
+        "lookup_table_entries": 65536
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 526.41,
+        "ram_bytes": 4096,
+        "flash_bytes": 307200,
+        "baby_steps_stored": 25600,
+        "giant_steps": 25600
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 3506.25,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 28160
+      }
+    },
+    {
+      "sensors_n": 1,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 1000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 14.41,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 34.41,
+        "ram_bytes": 4096,
+        "flash_bytes": 12012,
+        "baby_steps_stored": 1001,
+        "giant_steps": 1000
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 150.81,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1100
+      }
+    },
+    {
+      "sensors_n": 2,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 2000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 28.81,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 42.69,
+        "ram_bytes": 4096,
+        "flash_bytes": 16980,
+        "baby_steps_stored": 1415,
+        "giant_steps": 1414
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 207.35,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1556
+      }
+    },
+    {
+      "sensors_n": 5,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 5000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 72.04,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 59.13,
+        "ram_bytes": 4096,
+        "flash_bytes": 26844,
+        "baby_steps_stored": 2237,
+        "giant_steps": 2236
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 319.45,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 2460
+      }
+    },
+    {
+      "sensors_n": 10,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 10000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 196,
+      "net_buffer_pct": 38.28125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 144.07,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 77.65,
+        "ram_bytes": 4096,
+        "flash_bytes": 37956,
+        "baby_steps_stored": 3163,
+        "giant_steps": 3162
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 445.8,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 3479
+      }
+    },
+    {
+      "sensors_n": 25,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 25000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 198,
+      "net_buffer_pct": 38.671875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 360.19,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 114.41,
+        "ram_bytes": 4096,
+        "flash_bytes": 60012,
+        "baby_steps_stored": 5001,
+        "giant_steps": 5000
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 696.41,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 5500
+      }
+    },
+    {
+      "sensors_n": 50,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 50000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 201,
+      "net_buffer_pct": 39.2578125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 720.37,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 155.83,
+        "ram_bytes": 4096,
+        "flash_bytes": 84864,
+        "baby_steps_stored": 7072,
+        "giant_steps": 7071
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 978.88,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 7778
+      }
+    },
+    {
+      "sensors_n": 100,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 100000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 207,
+      "net_buffer_pct": 40.4296875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 1440.74,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 214.41,
+        "ram_bytes": 4096,
+        "flash_bytes": 120012,
+        "baby_steps_stored": 10001,
+        "giant_steps": 10000
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1378.41,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 11000
+      }
+    },
+    {
+      "sensors_n": 250,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 250000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 226,
+      "net_buffer_pct": 44.140625,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 3601.85,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 330.63,
+        "ram_bytes": 4096,
+        "flash_bytes": 189744,
+        "baby_steps_stored": 15812,
+        "giant_steps": 15811
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 2171.14,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 17393
+      }
+    },
+    {
+      "sensors_n": 500,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 500000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 257,
+      "net_buffer_pct": 50.1953125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 7203.7,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 461.63,
+        "ram_bytes": 4096,
+        "flash_bytes": 268332,
+        "baby_steps_stored": 22361,
+        "giant_steps": 22361
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 3064.44,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 24597
+      }
+    },
+    {
+      "sensors_n": 1000,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 1000000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 319,
+      "net_buffer_pct": 62.3046875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 14407.4,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 646.87,
+        "ram_bytes": 4096,
+        "flash_bytes": 379476,
+        "baby_steps_stored": 31623,
+        "giant_steps": 31623
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 4327.75,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 34785
+      }
+    },
+    {
+      "sensors_n": 2500,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 2500000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 507,
+      "net_buffer_pct": 99.0234375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 36018.5,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1014.41,
+        "ram_bytes": 4096,
+        "flash_bytes": 600012,
+        "baby_steps_stored": 50001,
+        "giant_steps": 50000
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (6834.4 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 6834.41,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 55000
+      }
+    },
+    {
+      "sensors_n": 5000,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 5000000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 819,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 72037.0,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 1428.63,
+        "ram_bytes": 4096,
+        "flash_bytes": 848532,
+        "baby_steps_stored": 70711,
+        "giant_steps": 70711
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 9659.38,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 77782
+      }
+    },
+    {
+      "sensors_n": 10000,
+      "domain_name": "20-bit (Precision)",
+      "domain_size_d": 1000001,
+      "bit_width": 20,
+      "val_min": 0,
+      "val_max": 1000000,
+      "search_width_w": 10000000001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 1444,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 11718 KB exceeds max heap block 110 KB)",
+        "latency_ms": 144074.0,
+        "ram_bytes": 12004108,
+        "flash_bytes": 0,
+        "lookup_table_entries": 1000001
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 2014.41,
+        "ram_bytes": 4096,
+        "flash_bytes": 1200012,
+        "baby_steps_stored": 100001,
+        "giant_steps": 100000
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 13654.41,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 110000
+      }
+    },
+    {
+      "sensors_n": 1,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 16777216,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 14.41,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 96.33,
+        "ram_bytes": 4096,
+        "flash_bytes": 49152,
+        "baby_steps_stored": 4096,
+        "giant_steps": 4096
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 573.15,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 4506
+      }
+    },
+    {
+      "sensors_n": 2,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 33554431,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 28.81,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 130.27,
+        "ram_bytes": 4096,
+        "flash_bytes": 69516,
+        "baby_steps_stored": 5793,
+        "giant_steps": 5793
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 804.54,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 6372
+      }
+    },
+    {
+      "sensors_n": 5,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 83886076,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 72.04,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 197.59,
+        "ram_bytes": 4096,
+        "flash_bytes": 109908,
+        "baby_steps_stored": 9159,
+        "giant_steps": 9159
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1263.71,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 10075
+      }
+    },
+    {
+      "sensors_n": 10,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 167772151,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 196,
+      "net_buffer_pct": 38.28125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 144.07,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 273.47,
+        "ram_bytes": 4096,
+        "flash_bytes": 155436,
+        "baby_steps_stored": 12953,
+        "giant_steps": 12953
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1781.16,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 14248
+      }
+    },
+    {
+      "sensors_n": 25,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 419430376,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 198,
+      "net_buffer_pct": 38.671875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 360.19,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 424.01,
+        "ram_bytes": 4096,
+        "flash_bytes": 245760,
+        "baby_steps_stored": 20480,
+        "giant_steps": 20480
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 2807.88,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 22528
+      }
+    },
+    {
+      "sensors_n": 50,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 838860751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 201,
+      "net_buffer_pct": 39.2578125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 720.37,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 593.67,
+        "ram_bytes": 4096,
+        "flash_bytes": 347568,
+        "baby_steps_stored": 28964,
+        "giant_steps": 28963
+      },
+      "pollard_kangaroo": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 3964.92,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 31859
+      }
+    },
+    {
+      "sensors_n": 100,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 1677721501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 207,
+      "net_buffer_pct": 40.4296875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 1440.74,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 833.61,
+        "ram_bytes": 4096,
+        "flash_bytes": 491520,
+        "baby_steps_stored": 40960,
+        "giant_steps": 40960
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (5601.4 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 5601.35,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 45056
+      }
+    },
+    {
+      "sensors_n": 250,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 4194303751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 226,
+      "net_buffer_pct": 44.140625,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 3601.85,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1309.67,
+        "ram_bytes": 4096,
+        "flash_bytes": 777168,
+        "baby_steps_stored": 64764,
+        "giant_steps": 64763
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (8848.2 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 8848.17,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 71240
+      }
+    },
+    {
+      "sensors_n": 500,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 8388607501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 257,
+      "net_buffer_pct": 50.1953125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 7203.7,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1846.19,
+        "ram_bytes": 4096,
+        "flash_bytes": 1099080,
+        "baby_steps_stored": 91590,
+        "giant_steps": 91589
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (12507.2 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 12507.16,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 100748
+      }
+    },
+    {
+      "sensors_n": 1000,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 16777215001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 319,
+      "net_buffer_pct": 62.3046875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 14407.4,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 2604.95,
+        "ram_bytes": 4096,
+        "flash_bytes": 1554324,
+        "baby_steps_stored": 129527,
+        "giant_steps": 129527
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (17681.9 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 17681.93,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 142480
+      }
+    },
+    {
+      "sensors_n": 2500,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 41943037501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 507,
+      "net_buffer_pct": 99.0234375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 36018.5,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 4110.41,
+        "ram_bytes": 4096,
+        "flash_bytes": 2457600,
+        "baby_steps_stored": 204800,
+        "giant_steps": 204800
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (27949.1 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 27949.13,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 225280
+      }
+    },
+    {
+      "sensors_n": 5000,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 83886075001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 819,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 72037.0,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 8067.49,
+        "ram_bytes": 4096,
+        "flash_bytes": 2499996,
+        "baby_steps_stored": 208333,
+        "giant_steps": 402654
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 39520.06,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 318594
+      }
+    },
+    {
+      "sensors_n": 10000,
+      "domain_name": "24-bit (ADC24)",
+      "domain_size_d": 16777216,
+      "bit_width": 24,
+      "val_min": 0,
+      "val_max": 16777215,
+      "search_width_w": 167772150001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 1444,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 196608 KB exceeds max heap block 110 KB)",
+        "latency_ms": 144074.0,
+        "ram_bytes": 201330688,
+        "flash_bytes": 0,
+        "lookup_table_entries": 16777216
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 16120.57,
+        "ram_bytes": 4096,
+        "flash_bytes": 2499996,
+        "baby_steps_stored": 208333,
+        "giant_steps": 805308
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 55883.85,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 450560
+      }
+    },
+    {
+      "sensors_n": 1,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 4294967296,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 14.41,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1325.13,
+        "ram_bytes": 4096,
+        "flash_bytes": 786432,
+        "baby_steps_stored": 65536,
+        "giant_steps": 65536
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (8953.6 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 8953.57,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 72090
+      }
+    },
+    {
+      "sensors_n": 2,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 8589934591,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 28.81,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 1868.05,
+        "ram_bytes": 4096,
+        "flash_bytes": 1112184,
+        "baby_steps_stored": 92682,
+        "giant_steps": 92682
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (12656.2 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 12656.21,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 101950
+      }
+    },
+    {
+      "sensors_n": 5,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 21474836476,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 195,
+      "net_buffer_pct": 38.0859375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 72.04,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 2945.27,
+        "ram_bytes": 4096,
+        "flash_bytes": 1758516,
+        "baby_steps_stored": 146543,
+        "giant_steps": 146543
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (20002.8 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 20002.84,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 161197
+      }
+    },
+    {
+      "sensors_n": 10,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 42949672951,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 196,
+      "net_buffer_pct": 38.28125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 144.07,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": true,
+        "status": "Simulation Feasible",
+        "failure_reason": "OK",
+        "latency_ms": 4159.27,
+        "ram_bytes": 4096,
+        "flash_bytes": 2486928,
+        "baby_steps_stored": 207244,
+        "giant_steps": 207243
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (28282.3 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 28282.32,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 227967
+      }
+    },
+    {
+      "sensors_n": 25,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 107374182376,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 198,
+      "net_buffer_pct": 38.671875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 360.19,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (10322.3 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 10322.35,
+        "ram_bytes": 4096,
+        "flash_bytes": 2499996,
+        "baby_steps_stored": 208333,
+        "giant_steps": 515397
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (44710.0 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 44709.96,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 360448
+      }
+    },
+    {
+      "sensors_n": 50,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 214748364751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 201,
+      "net_buffer_pct": 39.2578125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 720.37,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (20630.3 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 20630.29,
+        "ram_bytes": 4096,
+        "flash_bytes": 2499996,
+        "baby_steps_stored": 208333,
+        "giant_steps": 1030794
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (63223.4 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 63223.41,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 509750
+      }
+    },
+    {
+      "sensors_n": 100,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 429496729501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 207,
+      "net_buffer_pct": 40.4296875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 1440.74,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (41246.2 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 41246.17,
+        "ram_bytes": 4096,
+        "flash_bytes": 2499996,
+        "baby_steps_stored": 208333,
+        "giant_steps": 2061588
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (89405.5 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 89405.51,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 720896
+      }
+    },
+    {
+      "sensors_n": 250,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 1073741823751,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 226,
+      "net_buffer_pct": 44.140625,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 3601.85,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (103093.8 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 103093.81,
+        "ram_bytes": 4096,
+        "flash_bytes": 2499996,
+        "baby_steps_stored": 208333,
+        "giant_steps": 5153970
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (141354.2 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 141354.2,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1139837
+      }
+    },
+    {
+      "sensors_n": 500,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 2147483647501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 257,
+      "net_buffer_pct": 50.1953125,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 7203.7,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (206173.2 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 206173.19,
+        "ram_bytes": 4096,
+        "flash_bytes": 2499996,
+        "baby_steps_stored": 208333,
+        "giant_steps": 10307939
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (199898.9 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 199898.94,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 1611972
+      }
+    },
+    {
+      "sensors_n": 1000,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 4294967295001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 319,
+      "net_buffer_pct": 62.3046875,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 14407.4,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (412331.9 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 412331.95,
+        "ram_bytes": 4096,
+        "flash_bytes": 2499996,
+        "baby_steps_stored": 208333,
+        "giant_steps": 20615877
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (282693.9 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 282693.86,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 2279673
+      }
+    },
+    {
+      "sensors_n": 2500,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 10737418237501,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 507,
+      "net_buffer_pct": 99.0234375,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 36018.5,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (1030808.2 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 1030808.23,
+        "ram_bytes": 4096,
+        "flash_bytes": 2499996,
+        "baby_steps_stored": 208333,
+        "giant_steps": 51539691
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "TWDT Timeout (446969.9 ms exceeds 5000 ms watchdog)",
+        "latency_ms": 446969.93,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 3604480
+      }
+    },
+    {
+      "sensors_n": 5000,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 21474836475001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 819,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 72037.0,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 2061602.03,
+        "ram_bytes": 4096,
+        "flash_bytes": 2499996,
+        "baby_steps_stored": 208333,
+        "giant_steps": 103079381
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (819 B > 512 B)",
+        "latency_ms": 632105.03,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 5097505
+      }
+    },
+    {
+      "sensors_n": 10000,
+      "domain_name": "32-bit (Full Range)",
+      "domain_size_d": 4294967296,
+      "bit_width": 32,
+      "val_min": 0,
+      "val_max": 4294967295,
+      "search_width_w": 42949672950001,
+      "hop1_payload_bytes": 210,
+      "hop2_payload_bytes": 1444,
+      "net_buffer_pct": 100.0,
+      "decrypt_each": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "RAM OOM (Table 50331648 KB exceeds max heap block 110 KB)",
+        "latency_ms": 144074.0,
+        "ram_bytes": 51539611648,
+        "flash_bytes": 0,
+        "lookup_table_entries": 4294967296
+      },
+      "flash_bsgs": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 4123189.63,
+        "ram_bytes": 4096,
+        "flash_bytes": 2499996,
+        "baby_steps_stored": 208333,
+        "giant_steps": 206158761
+      },
+      "pollard_kangaroo": {
+        "feasible": false,
+        "status": "Infeasible",
+        "failure_reason": "Network Buffer Overflow (1444 B > 512 B)",
+        "latency_ms": 893925.45,
+        "ram_bytes": 16384,
+        "flash_bytes": 0,
+        "expected_steps": 7208960
+      }
+    }
+  ]
+}

@@ -212,3 +212,4 @@ class ConfigurableDomainMapper:
             raise ValueError(f"Sum {m_sum} outside allowable range [{min_sum}, {max_sum}] for N={n_sensors}")
         val_sum = (float(m_sum) - (self.spec.offset * self.spec.scale * n_sensors)) / self.spec.scale
         return round(val_sum, 1) if self.spec.is_fixed_point else val_sum
+

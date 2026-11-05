@@ -54,3 +54,4 @@ def test_domain_out_of_bounds_rejection():
         mapper.encode(-1)
     with pytest.raises(ValueError):
         mapper.encode(256)
+

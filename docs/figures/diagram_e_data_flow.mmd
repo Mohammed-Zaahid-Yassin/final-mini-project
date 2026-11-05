@@ -1,0 +1,42 @@
+flowchart TD
+    A["Environmental sensor<br/>Temperature T"] --> B{"Valid sensor reading?<br/>T in [-40°C, 80°C]"}
+
+    B -->|No| X["Reject or skip reading"]
+    B -->|Yes| C["Fixed-point encoding<br/>M = round((T + 50) × 10)"]
+
+    C --> D["Generate random scalar r"]
+    D --> E["Lifted ElGamal encryption<br/>C1 = rG<br/>C2 = MG + rY"]
+    E --> F["Build Hop-1 packet<br/>Sensor ID, C1, C2, Seq, Epoch,<br/>ZT tag and HMAC"]
+    F --> G["ESP32 sensor publishes<br/>MQTT topic: iot/sensor/{ID}"]
+
+    G --> H{"Aggregator validation"}
+    H -->|"Unknown sensor, bad epoch,<br/>stale sequence, or bad MAC"| I["Drop packet<br/>Log rejection"]
+    H -->|Valid| J["Accept unique packet<br/>Update replay state"]
+
+    J --> K["Homomorphic accumulation<br/>C1agg = ΣC1i<br/>C2agg = ΣC2i"]
+    J --> L["Participation processing<br/>N = valid sensor count<br/>Bitmask = active sensor flags"]
+    J --> M["Zero-trust tag aggregation<br/>ZT-MACagg = XOR(ZT tag i)"]
+
+    K --> N["Create authenticated Hop-2 packet"]
+    L --> N
+    M --> N
+    N --> O["HMAC with decryptor key<br/>Publish aggregate to decryptor"]
+
+    O --> P{"Decryptor verification"}
+    P -->|"Bad HMAC, epoch, quorum,<br/>or bitmask count"| Q["Reject aggregate<br/>Halt recovery"]
+    P -->|Valid| R["Decrypt aggregate point<br/>P = C2agg - xC1agg = MsumG"]
+
+    R --> S["Apply baseline shift<br/>Pshifted = P - 100NG"]
+    S --> T{"Pshifted is point at infinity?"}
+    T -->|Yes| U["Recover minimum sum<br/>Msum = 100N<br/>Average = -40°C"]
+    T -->|No| V["Bounded discrete-log recovery<br/>BSGS or Pollard Kangaroo"]
+    V --> W["Recover Msum and average temperature<br/>Tavg = Msum/N ÷ 10 - 50"]
+
+    classDef sensor fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    classDef aggregator fill:#fff3e0,stroke:#f57c00,stroke-width:2px;
+    classDef decryptor fill:#e8f5e9,stroke:#388e3c,stroke-width:2px;
+    classDef reject fill:#ffebee,stroke:#c62828,stroke-width:2px;
+    class A,B,C,D,E,F,G sensor;
+    class H,I,J,K,L,M,N,O aggregator;
+    class P,Q,R,S,T,U,V,W decryptor;
+    class X,I,Q reject;

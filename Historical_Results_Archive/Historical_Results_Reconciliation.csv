@@ -1,0 +1,440 @@
+result_id,experiment,historical_source,in_current_html,recovery_status,included_in_final_report
+EXP-SILICON-DEC-N1,Silicon Decrypt-Each N=1,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-BSGS-N1,Silicon Flash-BSGS N=1,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-KANG-N1,Silicon Kangaroo N=1,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-DEC-N2,Silicon Decrypt-Each N=2,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-BSGS-N2,Silicon Flash-BSGS N=2,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-KANG-N2,Silicon Kangaroo N=2,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-DEC-N5,Silicon Decrypt-Each N=5,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-BSGS-N5,Silicon Flash-BSGS N=5,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-KANG-N5,Silicon Kangaroo N=5,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-DEC-N10,Silicon Decrypt-Each N=10,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-BSGS-N10,Silicon Flash-BSGS N=10,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-KANG-N10,Silicon Kangaroo N=10,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-DEC-N50,Silicon Decrypt-Each N=50,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-BSGS-N50,Silicon Flash-BSGS N=50,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-KANG-N50,Silicon Kangaroo N=50,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-DEC-N100,Silicon Decrypt-Each N=100,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-BSGS-N100,Silicon Flash-BSGS N=100,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-KANG-N100,Silicon Kangaroo N=100,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-DEC-N500,Silicon Decrypt-Each N=500,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-BSGS-N500,Silicon Flash-BSGS N=500,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-KANG-N500,Silicon Kangaroo N=500,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-DEC-N1000,Silicon Decrypt-Each N=1000,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-BSGS-N1000,Silicon Flash-BSGS N=1000,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-KANG-N1000,Silicon Kangaroo N=1000,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-DEC-N2500,Silicon Decrypt-Each N=2500,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-BSGS-N2500,Silicon Flash-BSGS N=2500,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-SILICON-KANG-N2500,Silicon Kangaroo N=2500,docs/FINAL_RESEARCH_REPORT.md,YES,Directly Preserved,YES
+EXP-BENCH-CSV-N5-Decrypt-Each,Resource Profile Decrypt-Each N=5,benchmarks/resource_usage.csv,PARTIAL,Reconciled from benchmark CSV,YES
+EXP-BENCH-CSV-N5-Flash-BSGS,Resource Profile Flash-BSGS N=5,benchmarks/resource_usage.csv,PARTIAL,Reconciled from benchmark CSV,YES
+EXP-BENCH-CSV-N5-Pollard-Kangaroo,Resource Profile Pollard-Kangaroo N=5,benchmarks/resource_usage.csv,PARTIAL,Reconciled from benchmark CSV,YES
+EXP-BENCH-CSV-N10-Decrypt-Each,Resource Profile Decrypt-Each N=10,benchmarks/resource_usage.csv,PARTIAL,Reconciled from benchmark CSV,YES
+EXP-BENCH-CSV-N10-Flash-BSGS,Resource Profile Flash-BSGS N=10,benchmarks/resource_usage.csv,PARTIAL,Reconciled from benchmark CSV,YES
+EXP-BENCH-CSV-N10-Pollard-Kangaroo,Resource Profile Pollard-Kangaroo N=10,benchmarks/resource_usage.csv,PARTIAL,Reconciled from benchmark CSV,YES
+EXP-BENCH-CSV-N50-Decrypt-Each,Resource Profile Decrypt-Each N=50,benchmarks/resource_usage.csv,PARTIAL,Reconciled from benchmark CSV,YES
+EXP-BENCH-CSV-N50-Flash-BSGS,Resource Profile Flash-BSGS N=50,benchmarks/resource_usage.csv,PARTIAL,Reconciled from benchmark CSV,YES
+EXP-BENCH-CSV-N50-Pollard-Kangaroo,Resource Profile Pollard-Kangaroo N=50,benchmarks/resource_usage.csv,PARTIAL,Reconciled from benchmark CSV,YES
+EXP-KANG-CALIB-W2pow12,Kangaroo Calibration W=2^12,common/include/kangaroo_params.h,NO (Omitted from HTML),Recovered from C Header and Sim Script,YES
+EXP-KANG-CALIB-W2pow16,Kangaroo Calibration W=2^16,common/include/kangaroo_params.h,NO (Omitted from HTML),Recovered from C Header and Sim Script,YES
+EXP-KANG-CALIB-W2pow20,Kangaroo Calibration W=2^20,common/include/kangaroo_params.h,NO (Omitted from HTML),Recovered from C Header and Sim Script,YES
+EXP-KANG-CALIB-W2pow24,Kangaroo Calibration W=2^24,common/include/kangaroo_params.h,NO (Omitted from HTML),Recovered from C Header and Sim Script,YES
+EXP-2D-DEC-N1-4b,2D Decrypt-Each N=1 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1-4b,2D Flash-BSGS N=1 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1-4b,2D Kangaroo N=1 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2-4b,2D Decrypt-Each N=2 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2-4b,2D Flash-BSGS N=2 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2-4b,2D Kangaroo N=2 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5-4b,2D Decrypt-Each N=5 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5-4b,2D Flash-BSGS N=5 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5-4b,2D Kangaroo N=5 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10-4b,2D Decrypt-Each N=10 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10-4b,2D Flash-BSGS N=10 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10-4b,2D Kangaroo N=10 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N25-4b,2D Decrypt-Each N=25 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N25-4b,2D Flash-BSGS N=25 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N25-4b,2D Kangaroo N=25 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N50-4b,2D Decrypt-Each N=50 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N50-4b,2D Flash-BSGS N=50 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N50-4b,2D Kangaroo N=50 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N100-4b,2D Decrypt-Each N=100 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N100-4b,2D Flash-BSGS N=100 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N100-4b,2D Kangaroo N=100 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N250-4b,2D Decrypt-Each N=250 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N250-4b,2D Flash-BSGS N=250 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N250-4b,2D Kangaroo N=250 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N500-4b,2D Decrypt-Each N=500 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N500-4b,2D Flash-BSGS N=500 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N500-4b,2D Kangaroo N=500 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1000-4b,2D Decrypt-Each N=1000 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1000-4b,2D Flash-BSGS N=1000 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1000-4b,2D Kangaroo N=1000 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2500-4b,2D Decrypt-Each N=2500 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2500-4b,2D Flash-BSGS N=2500 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2500-4b,2D Kangaroo N=2500 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5000-4b,2D Decrypt-Each N=5000 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5000-4b,2D Flash-BSGS N=5000 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5000-4b,2D Kangaroo N=5000 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10000-4b,2D Decrypt-Each N=10000 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10000-4b,2D Flash-BSGS N=10000 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10000-4b,2D Kangaroo N=10000 Domain=4-bit (Flags),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1-8b,2D Decrypt-Each N=1 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1-8b,2D Flash-BSGS N=1 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1-8b,2D Kangaroo N=1 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2-8b,2D Decrypt-Each N=2 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2-8b,2D Flash-BSGS N=2 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2-8b,2D Kangaroo N=2 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5-8b,2D Decrypt-Each N=5 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5-8b,2D Flash-BSGS N=5 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5-8b,2D Kangaroo N=5 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10-8b,2D Decrypt-Each N=10 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10-8b,2D Flash-BSGS N=10 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10-8b,2D Kangaroo N=10 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N25-8b,2D Decrypt-Each N=25 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N25-8b,2D Flash-BSGS N=25 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N25-8b,2D Kangaroo N=25 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N50-8b,2D Decrypt-Each N=50 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N50-8b,2D Flash-BSGS N=50 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N50-8b,2D Kangaroo N=50 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N100-8b,2D Decrypt-Each N=100 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N100-8b,2D Flash-BSGS N=100 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N100-8b,2D Kangaroo N=100 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N250-8b,2D Decrypt-Each N=250 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N250-8b,2D Flash-BSGS N=250 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N250-8b,2D Kangaroo N=250 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N500-8b,2D Decrypt-Each N=500 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N500-8b,2D Flash-BSGS N=500 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N500-8b,2D Kangaroo N=500 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1000-8b,2D Decrypt-Each N=1000 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1000-8b,2D Flash-BSGS N=1000 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1000-8b,2D Kangaroo N=1000 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2500-8b,2D Decrypt-Each N=2500 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2500-8b,2D Flash-BSGS N=2500 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2500-8b,2D Kangaroo N=2500 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5000-8b,2D Decrypt-Each N=5000 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5000-8b,2D Flash-BSGS N=5000 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5000-8b,2D Kangaroo N=5000 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10000-8b,2D Decrypt-Each N=10000 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10000-8b,2D Flash-BSGS N=10000 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10000-8b,2D Kangaroo N=10000 Domain=8-bit (Byte),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1-10b,2D Decrypt-Each N=1 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1-10b,2D Flash-BSGS N=1 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1-10b,2D Kangaroo N=1 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2-10b,2D Decrypt-Each N=2 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2-10b,2D Flash-BSGS N=2 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2-10b,2D Kangaroo N=2 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5-10b,2D Decrypt-Each N=5 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5-10b,2D Flash-BSGS N=5 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5-10b,2D Kangaroo N=5 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10-10b,2D Decrypt-Each N=10 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10-10b,2D Flash-BSGS N=10 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10-10b,2D Kangaroo N=10 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N25-10b,2D Decrypt-Each N=25 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N25-10b,2D Flash-BSGS N=25 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N25-10b,2D Kangaroo N=25 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N50-10b,2D Decrypt-Each N=50 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N50-10b,2D Flash-BSGS N=50 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N50-10b,2D Kangaroo N=50 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N100-10b,2D Decrypt-Each N=100 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N100-10b,2D Flash-BSGS N=100 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N100-10b,2D Kangaroo N=100 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N250-10b,2D Decrypt-Each N=250 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N250-10b,2D Flash-BSGS N=250 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N250-10b,2D Kangaroo N=250 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N500-10b,2D Decrypt-Each N=500 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N500-10b,2D Flash-BSGS N=500 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N500-10b,2D Kangaroo N=500 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1000-10b,2D Decrypt-Each N=1000 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1000-10b,2D Flash-BSGS N=1000 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1000-10b,2D Kangaroo N=1000 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2500-10b,2D Decrypt-Each N=2500 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2500-10b,2D Flash-BSGS N=2500 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2500-10b,2D Kangaroo N=2500 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5000-10b,2D Decrypt-Each N=5000 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5000-10b,2D Flash-BSGS N=5000 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5000-10b,2D Kangaroo N=5000 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10000-10b,2D Decrypt-Each N=10000 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10000-10b,2D Flash-BSGS N=10000 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10000-10b,2D Kangaroo N=10000 Domain=10-bit (ADC10),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1-11b,2D Decrypt-Each N=1 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1-11b,2D Flash-BSGS N=1 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1-11b,2D Kangaroo N=1 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2-11b,2D Decrypt-Each N=2 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2-11b,2D Flash-BSGS N=2 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2-11b,2D Kangaroo N=2 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5-11b,2D Decrypt-Each N=5 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5-11b,2D Flash-BSGS N=5 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5-11b,2D Kangaroo N=5 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10-11b,2D Decrypt-Each N=10 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10-11b,2D Flash-BSGS N=10 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10-11b,2D Kangaroo N=10 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N25-11b,2D Decrypt-Each N=25 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N25-11b,2D Flash-BSGS N=25 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N25-11b,2D Kangaroo N=25 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N50-11b,2D Decrypt-Each N=50 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N50-11b,2D Flash-BSGS N=50 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N50-11b,2D Kangaroo N=50 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N100-11b,2D Decrypt-Each N=100 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N100-11b,2D Flash-BSGS N=100 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N100-11b,2D Kangaroo N=100 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N250-11b,2D Decrypt-Each N=250 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N250-11b,2D Flash-BSGS N=250 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N250-11b,2D Kangaroo N=250 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N500-11b,2D Decrypt-Each N=500 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N500-11b,2D Flash-BSGS N=500 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N500-11b,2D Kangaroo N=500 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1000-11b,2D Decrypt-Each N=1000 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1000-11b,2D Flash-BSGS N=1000 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1000-11b,2D Kangaroo N=1000 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2500-11b,2D Decrypt-Each N=2500 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2500-11b,2D Flash-BSGS N=2500 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2500-11b,2D Kangaroo N=2500 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5000-11b,2D Decrypt-Each N=5000 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5000-11b,2D Flash-BSGS N=5000 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5000-11b,2D Kangaroo N=5000 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10000-11b,2D Decrypt-Each N=10000 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10000-11b,2D Flash-BSGS N=10000 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10000-11b,2D Kangaroo N=10000 Domain=Temperature (Reference),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1-12b,2D Decrypt-Each N=1 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1-12b,2D Flash-BSGS N=1 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1-12b,2D Kangaroo N=1 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2-12b,2D Decrypt-Each N=2 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2-12b,2D Flash-BSGS N=2 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2-12b,2D Kangaroo N=2 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5-12b,2D Decrypt-Each N=5 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5-12b,2D Flash-BSGS N=5 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5-12b,2D Kangaroo N=5 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10-12b,2D Decrypt-Each N=10 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10-12b,2D Flash-BSGS N=10 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10-12b,2D Kangaroo N=10 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N25-12b,2D Decrypt-Each N=25 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N25-12b,2D Flash-BSGS N=25 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N25-12b,2D Kangaroo N=25 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N50-12b,2D Decrypt-Each N=50 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N50-12b,2D Flash-BSGS N=50 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N50-12b,2D Kangaroo N=50 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N100-12b,2D Decrypt-Each N=100 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N100-12b,2D Flash-BSGS N=100 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N100-12b,2D Kangaroo N=100 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N250-12b,2D Decrypt-Each N=250 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N250-12b,2D Flash-BSGS N=250 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N250-12b,2D Kangaroo N=250 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N500-12b,2D Decrypt-Each N=500 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N500-12b,2D Flash-BSGS N=500 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N500-12b,2D Kangaroo N=500 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1000-12b,2D Decrypt-Each N=1000 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1000-12b,2D Flash-BSGS N=1000 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1000-12b,2D Kangaroo N=1000 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2500-12b,2D Decrypt-Each N=2500 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2500-12b,2D Flash-BSGS N=2500 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2500-12b,2D Kangaroo N=2500 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5000-12b,2D Decrypt-Each N=5000 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5000-12b,2D Flash-BSGS N=5000 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5000-12b,2D Kangaroo N=5000 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10000-12b,2D Decrypt-Each N=10000 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10000-12b,2D Flash-BSGS N=10000 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10000-12b,2D Kangaroo N=10000 Domain=12-bit (ESP32 ADC),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1-14b,2D Decrypt-Each N=1 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1-14b,2D Flash-BSGS N=1 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1-14b,2D Kangaroo N=1 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2-14b,2D Decrypt-Each N=2 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2-14b,2D Flash-BSGS N=2 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2-14b,2D Kangaroo N=2 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5-14b,2D Decrypt-Each N=5 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5-14b,2D Flash-BSGS N=5 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5-14b,2D Kangaroo N=5 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10-14b,2D Decrypt-Each N=10 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10-14b,2D Flash-BSGS N=10 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10-14b,2D Kangaroo N=10 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N25-14b,2D Decrypt-Each N=25 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N25-14b,2D Flash-BSGS N=25 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N25-14b,2D Kangaroo N=25 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N50-14b,2D Decrypt-Each N=50 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N50-14b,2D Flash-BSGS N=50 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N50-14b,2D Kangaroo N=50 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N100-14b,2D Decrypt-Each N=100 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N100-14b,2D Flash-BSGS N=100 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N100-14b,2D Kangaroo N=100 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N250-14b,2D Decrypt-Each N=250 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N250-14b,2D Flash-BSGS N=250 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N250-14b,2D Kangaroo N=250 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N500-14b,2D Decrypt-Each N=500 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N500-14b,2D Flash-BSGS N=500 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N500-14b,2D Kangaroo N=500 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1000-14b,2D Decrypt-Each N=1000 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1000-14b,2D Flash-BSGS N=1000 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1000-14b,2D Kangaroo N=1000 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2500-14b,2D Decrypt-Each N=2500 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2500-14b,2D Flash-BSGS N=2500 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2500-14b,2D Kangaroo N=2500 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5000-14b,2D Decrypt-Each N=5000 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5000-14b,2D Flash-BSGS N=5000 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5000-14b,2D Kangaroo N=5000 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10000-14b,2D Decrypt-Each N=10000 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10000-14b,2D Flash-BSGS N=10000 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10000-14b,2D Kangaroo N=10000 Domain=14-bit (Mid-Res),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1-16b,2D Decrypt-Each N=1 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1-16b,2D Flash-BSGS N=1 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1-16b,2D Kangaroo N=1 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2-16b,2D Decrypt-Each N=2 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2-16b,2D Flash-BSGS N=2 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2-16b,2D Kangaroo N=2 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5-16b,2D Decrypt-Each N=5 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5-16b,2D Flash-BSGS N=5 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5-16b,2D Kangaroo N=5 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10-16b,2D Decrypt-Each N=10 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10-16b,2D Flash-BSGS N=10 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10-16b,2D Kangaroo N=10 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N25-16b,2D Decrypt-Each N=25 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N25-16b,2D Flash-BSGS N=25 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N25-16b,2D Kangaroo N=25 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N50-16b,2D Decrypt-Each N=50 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N50-16b,2D Flash-BSGS N=50 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N50-16b,2D Kangaroo N=50 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N100-16b,2D Decrypt-Each N=100 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N100-16b,2D Flash-BSGS N=100 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N100-16b,2D Kangaroo N=100 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N250-16b,2D Decrypt-Each N=250 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N250-16b,2D Flash-BSGS N=250 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N250-16b,2D Kangaroo N=250 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N500-16b,2D Decrypt-Each N=500 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N500-16b,2D Flash-BSGS N=500 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N500-16b,2D Kangaroo N=500 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1000-16b,2D Decrypt-Each N=1000 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1000-16b,2D Flash-BSGS N=1000 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1000-16b,2D Kangaroo N=1000 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2500-16b,2D Decrypt-Each N=2500 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2500-16b,2D Flash-BSGS N=2500 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2500-16b,2D Kangaroo N=2500 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5000-16b,2D Decrypt-Each N=5000 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5000-16b,2D Flash-BSGS N=5000 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5000-16b,2D Kangaroo N=5000 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10000-16b,2D Decrypt-Each N=10000 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10000-16b,2D Flash-BSGS N=10000 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10000-16b,2D Kangaroo N=10000 Domain=16-bit (IMU/Word),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1-20b,2D Decrypt-Each N=1 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1-20b,2D Flash-BSGS N=1 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1-20b,2D Kangaroo N=1 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2-20b,2D Decrypt-Each N=2 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2-20b,2D Flash-BSGS N=2 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2-20b,2D Kangaroo N=2 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5-20b,2D Decrypt-Each N=5 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5-20b,2D Flash-BSGS N=5 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5-20b,2D Kangaroo N=5 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10-20b,2D Decrypt-Each N=10 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10-20b,2D Flash-BSGS N=10 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10-20b,2D Kangaroo N=10 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N25-20b,2D Decrypt-Each N=25 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N25-20b,2D Flash-BSGS N=25 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N25-20b,2D Kangaroo N=25 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N50-20b,2D Decrypt-Each N=50 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N50-20b,2D Flash-BSGS N=50 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N50-20b,2D Kangaroo N=50 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N100-20b,2D Decrypt-Each N=100 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N100-20b,2D Flash-BSGS N=100 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N100-20b,2D Kangaroo N=100 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N250-20b,2D Decrypt-Each N=250 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N250-20b,2D Flash-BSGS N=250 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N250-20b,2D Kangaroo N=250 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N500-20b,2D Decrypt-Each N=500 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N500-20b,2D Flash-BSGS N=500 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N500-20b,2D Kangaroo N=500 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1000-20b,2D Decrypt-Each N=1000 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1000-20b,2D Flash-BSGS N=1000 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1000-20b,2D Kangaroo N=1000 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2500-20b,2D Decrypt-Each N=2500 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2500-20b,2D Flash-BSGS N=2500 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2500-20b,2D Kangaroo N=2500 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5000-20b,2D Decrypt-Each N=5000 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5000-20b,2D Flash-BSGS N=5000 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5000-20b,2D Kangaroo N=5000 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10000-20b,2D Decrypt-Each N=10000 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10000-20b,2D Flash-BSGS N=10000 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10000-20b,2D Kangaroo N=10000 Domain=20-bit (Precision),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1-24b,2D Decrypt-Each N=1 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1-24b,2D Flash-BSGS N=1 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1-24b,2D Kangaroo N=1 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2-24b,2D Decrypt-Each N=2 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2-24b,2D Flash-BSGS N=2 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2-24b,2D Kangaroo N=2 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5-24b,2D Decrypt-Each N=5 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5-24b,2D Flash-BSGS N=5 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5-24b,2D Kangaroo N=5 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10-24b,2D Decrypt-Each N=10 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10-24b,2D Flash-BSGS N=10 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10-24b,2D Kangaroo N=10 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N25-24b,2D Decrypt-Each N=25 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N25-24b,2D Flash-BSGS N=25 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N25-24b,2D Kangaroo N=25 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N50-24b,2D Decrypt-Each N=50 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N50-24b,2D Flash-BSGS N=50 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N50-24b,2D Kangaroo N=50 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N100-24b,2D Decrypt-Each N=100 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N100-24b,2D Flash-BSGS N=100 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N100-24b,2D Kangaroo N=100 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N250-24b,2D Decrypt-Each N=250 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N250-24b,2D Flash-BSGS N=250 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N250-24b,2D Kangaroo N=250 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N500-24b,2D Decrypt-Each N=500 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N500-24b,2D Flash-BSGS N=500 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N500-24b,2D Kangaroo N=500 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1000-24b,2D Decrypt-Each N=1000 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1000-24b,2D Flash-BSGS N=1000 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1000-24b,2D Kangaroo N=1000 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2500-24b,2D Decrypt-Each N=2500 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2500-24b,2D Flash-BSGS N=2500 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2500-24b,2D Kangaroo N=2500 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5000-24b,2D Decrypt-Each N=5000 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5000-24b,2D Flash-BSGS N=5000 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5000-24b,2D Kangaroo N=5000 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10000-24b,2D Decrypt-Each N=10000 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10000-24b,2D Flash-BSGS N=10000 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10000-24b,2D Kangaroo N=10000 Domain=24-bit (ADC24),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1-32b,2D Decrypt-Each N=1 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1-32b,2D Flash-BSGS N=1 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1-32b,2D Kangaroo N=1 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2-32b,2D Decrypt-Each N=2 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2-32b,2D Flash-BSGS N=2 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2-32b,2D Kangaroo N=2 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5-32b,2D Decrypt-Each N=5 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5-32b,2D Flash-BSGS N=5 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5-32b,2D Kangaroo N=5 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10-32b,2D Decrypt-Each N=10 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10-32b,2D Flash-BSGS N=10 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10-32b,2D Kangaroo N=10 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N25-32b,2D Decrypt-Each N=25 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N25-32b,2D Flash-BSGS N=25 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N25-32b,2D Kangaroo N=25 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N50-32b,2D Decrypt-Each N=50 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N50-32b,2D Flash-BSGS N=50 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N50-32b,2D Kangaroo N=50 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N100-32b,2D Decrypt-Each N=100 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N100-32b,2D Flash-BSGS N=100 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N100-32b,2D Kangaroo N=100 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N250-32b,2D Decrypt-Each N=250 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N250-32b,2D Flash-BSGS N=250 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N250-32b,2D Kangaroo N=250 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N500-32b,2D Decrypt-Each N=500 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N500-32b,2D Flash-BSGS N=500 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N500-32b,2D Kangaroo N=500 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N1000-32b,2D Decrypt-Each N=1000 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N1000-32b,2D Flash-BSGS N=1000 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N1000-32b,2D Kangaroo N=1000 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N2500-32b,2D Decrypt-Each N=2500 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N2500-32b,2D Flash-BSGS N=2500 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N2500-32b,2D Kangaroo N=2500 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N5000-32b,2D Decrypt-Each N=5000 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N5000-32b,2D Flash-BSGS N=5000 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N5000-32b,2D Kangaroo N=5000 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-DEC-N10000-32b,2D Decrypt-Each N=10000 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-BSGS-N10000-32b,2D Flash-BSGS N=10000 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-2D-KANG-N10000-32b,2D Kangaroo N=10000 Domain=32-bit (Full Range),results/capacity_search_2d.csv,YES,Included in 2D Search,YES
+EXP-SEC-ATK-01,Security: Valid Sensor Packet,results/graph5_protocol_validation.csv,PARTIAL (In Attack Table),Directly Preserved,YES
+EXP-SEC-ATK-02,Security: Modified Ciphertext (Hop 1),results/graph5_protocol_validation.csv,PARTIAL (In Attack Table),Directly Preserved,YES
+EXP-SEC-ATK-03,Security: Forged Sensor MAC,results/graph5_protocol_validation.csv,PARTIAL (In Attack Table),Directly Preserved,YES
+EXP-SEC-ATK-04,Security: Replayed Sequence Number,results/graph5_protocol_validation.csv,PARTIAL (In Attack Table),Directly Preserved,YES
+EXP-SEC-ATK-05,Security: Stale / Outdated Epoch,results/graph5_protocol_validation.csv,PARTIAL (In Attack Table),Directly Preserved,YES
+EXP-SEC-ATK-06,Security: Forged Aggregate MAC (Hop 2),results/graph5_protocol_validation.csv,PARTIAL (In Attack Table),Directly Preserved,YES
+EXP-SEC-ATK-07,Security: Tampered Count / Bitmask,results/graph5_protocol_validation.csv,PARTIAL (In Attack Table),Directly Preserved,YES
+EXP-SEC-ATK-08,Security: Sensor Key Confusion,results/graph5_protocol_validation.csv,PARTIAL (In Attack Table),Directly Preserved,YES
+EXP-HIST-WEEK4-HMAC-ONLY,Historical Hop-2 Shared HMAC Baseline,Git commit 4b65929,NO (Superseded by MATH-001 XOR-MAC),Recovered from Git Commit 4b65929,YES

@@ -18,6 +18,44 @@ The system is organized into a three-tier logical hierarchy:
 
 ![Diagram A: Overall Architecture](figures/diagram_a_architecture.png)
 
+## 1.1 Data Flow
+
+The end-to-end data flow starts at the sensor, crosses the untrusted MQTT aggregator, and ends at the trusted decryptor. Authentication checks occur before aggregation, and aggregate authentication occurs again before recovery.
+
+```mermaid
+flowchart TD
+    A["Temperature sensor T"] --> B{"Reading within [-40°C, 80°C]?"}
+    B -->|No| X["Reject reading"]
+    B -->|Yes| C["Fixed-point encode<br/>M = round((T + 50) × 10)"]
+    C --> D["ElGamal encrypt<br/>C1 = rG, C2 = MG + rY"]
+    D --> E["Create and publish Hop-1 packet<br/>C1, C2, Seq, Epoch, ZT tag, MAC"]
+    E --> F{"Aggregator verifies<br/>identity, epoch, sequence, MAC"}
+    F -->|Invalid| I["Drop packet"]
+    F -->|Valid| G["Homomorphic aggregate<br/>C1agg = ΣC1i, C2agg = ΣC2i"]
+    F -->|Valid| H["Build metadata<br/>N, bitmask, XOR ZT-MAC"]
+    G --> J["Authenticate and publish Hop-2 packet"]
+    H --> J
+    J --> K{"Decryptor verifies<br/>Hop-2 MAC, epoch, quorum, bitmask"}
+    K -->|Invalid| L["Reject aggregate"]
+    K -->|Valid| M["Unmask<br/>P = C2agg - xC1agg = MsumG"]
+    M --> N["Shift baseline<br/>Pshifted = P - 100NG"]
+    N --> O{"Pshifted = infinity?"}
+    O -->|Yes| P["Msum = 100N<br/>Average = -40°C"]
+    O -->|No| Q["Recover bounded discrete log<br/>BSGS or Pollard Kangaroo"]
+    Q --> R["Compute aggregate average temperature"]
+
+    classDef sensor fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    classDef aggregator fill:#fff3e0,stroke:#f57c00,stroke-width:2px;
+    classDef decryptor fill:#e8f5e9,stroke:#388e3c,stroke-width:2px;
+    classDef reject fill:#ffebee,stroke:#c62828,stroke-width:2px;
+    class A,B,C,D,E sensor;
+    class F,G,H,I,J aggregator;
+    class K,L,M,N,O,P,Q,R decryptor;
+    class X,I,L reject;
+```
+
+The editable Mermaid source is available in [diagram_e_data_flow.mmd](figures/diagram_e_data_flow.mmd).
+
 ---
 
 ## 2. Component Specifications

@@ -7,6 +7,9 @@
 
 ---
 
+---
+
+
 ## 1. Objectives & Executive Summary
 The primary objective of Month 1 was to establish a scientifically defensible, mathematically transparent cryptographic and authentication foundation for privacy-preserving IoT sensor aggregation.
 

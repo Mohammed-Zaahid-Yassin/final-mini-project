@@ -207,11 +207,15 @@ class TestProtocolPipeline:
         ok4, reason4 = aggregator.verify_sensor_packet(pkts[0], epoch)
         assert ok4 is False and reason4.startswith("REJECT_REPLAY_OR_OUT_OF_ORDER")
 
-        # ATK-05: Out-of-Order Sequence Number (seq <= last_seq at current epoch 51)
-        fresh = sensors[1].generate_reading(22.0, epoch + 1)
-        stale_seq = SensorPacket(fresh.sensor_id, fresh.c1, fresh.c2, 1, epoch + 1, fresh.zt_tag, fresh.mac)
-        ok5, reason5 = aggregator.verify_sensor_packet(stale_seq, epoch + 1)
-        assert ok5 is False and "REJECT_REPLAY_OR_OUT_OF_ORDER" in reason5
+        # ATK-05: Out-of-Order Sequence Number (same epoch: accept valid seq=2, then send valid seq=1)
+        s1_fresh = SensorNode(1, skeys[1], sensors[1].public_key)
+        s1_seq1 = s1_fresh.generate_reading(21.5, epoch + 1)
+        s1_seq2 = s1_fresh.generate_reading(22.0, epoch + 1)
+        assert s1_seq1.seq == 1 and s1_seq2.seq == 2
+        _, accepted_ids5, _ = aggregator.aggregate_epoch([s1_seq2], epoch + 1)
+        assert 1 in accepted_ids5 and aggregator.last_seq["1"] == 2
+        ok5, reason5 = aggregator.verify_sensor_packet(s1_seq1, epoch + 1)
+        assert ok5 is False and reason5.startswith("REJECT_REPLAY_OR_OUT_OF_ORDER") and "seq 1 <= last seen 2" in reason5
 
         # ATK-06: Stale Cross-Epoch Packet (fresh seq, past epoch)
         old_epoch_pkt = sensors[2].generate_reading(22.0, epoch - 1)

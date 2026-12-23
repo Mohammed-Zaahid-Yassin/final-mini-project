@@ -1,6 +1,6 @@
 ====================================================================================
   240 PROTOCOL VALIDATION RUNS — SPLIT INTO VALID AND ATTACK CASES
-  Timestamp: 2026-12-23 21:17:16
+  Timestamp: 2026-12-23 23:28:34
 ====================================================================================
 
 --- SECTION A: VALID CASES (1 scenario x 20 trials = 20 runs) ---
@@ -90,26 +90,26 @@
 [ATK-04] trial=19/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
 [ATK-04] trial=20/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
   => Summary ATK-04 (Packet Replay Attack): 20/20 rejected
-[ATK-05] trial=01/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=02/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=03/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=04/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=05/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=06/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=07/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=08/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=09/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=10/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=11/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=12/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=13/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=14/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=15/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=16/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=17/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=18/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=19/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
-[ATK-05] trial=20/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 1
+[ATK-05] trial=01/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=02/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=03/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=04/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=05/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=06/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=07/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=08/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=09/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=10/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=11/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=12/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=13/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=14/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=15/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=16/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=17/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=18/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=19/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
+[ATK-05] trial=20/20 | ATTACK | PASS | REJECT_REPLAY_OR_OUT_OF_ORDER: Received seq 1 <= last seen 2
   => Summary ATK-05 (Out-of-Order Sequence Number): 20/20 rejected
 [ATK-06] trial=01/20 | ATTACK | PASS | REJECT_STALE_EPOCH: Packet epoch 99 != active epoch 101
 [ATK-06] trial=02/20 | ATTACK | PASS | REJECT_STALE_EPOCH: Packet epoch 99 != active epoch 101

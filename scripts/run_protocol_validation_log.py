@@ -64,11 +64,14 @@ def run_240_validation_log() -> str:
             ok, reason = agg.verify_sensor_packet(pkts[0], ep)
             return (not ok) and reason.startswith("REJECT_REPLAY_OR_OUT_OF_ORDER"), reason
         if atk_id == "ATK-05":
-            agg.aggregate_epoch(pkts, ep)
-            fresh = sensors[1].generate_reading(22.0, ep + 1)
-            bad = SensorPacket(fresh.sensor_id, fresh.c1, fresh.c2, 1, ep + 1, fresh.zt_tag, fresh.mac)
-            ok, reason = agg.verify_sensor_packet(bad, ep + 1)
-            return (not ok) and "REJECT_REPLAY_OR_OUT_OF_ORDER" in reason, reason
+            # Same epoch: accept valid seq=2, then send validly signed seq=1 from same sensor
+            s1_seq1 = pkts[0]
+            s1_seq2 = sensors[1].generate_reading(22.0, ep)
+            assert s1_seq1.seq == 1 and s1_seq2.seq == 2
+            _, acc_ids, _ = agg.aggregate_epoch([s1_seq2] + pkts[1:], ep)
+            assert 1 in acc_ids and agg.last_seq["1"] == 2
+            ok, reason = agg.verify_sensor_packet(s1_seq1, ep)
+            return (not ok) and reason.startswith("REJECT_REPLAY_OR_OUT_OF_ORDER") and "seq 1 <= last seen 2" in reason, reason
         if atk_id == "ATK-06":
             old_p = sensors[2].generate_reading(22.0, ep - 1)
             ok, reason = agg.verify_sensor_packet(old_p, ep + 1)

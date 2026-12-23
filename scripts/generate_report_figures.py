@@ -419,19 +419,21 @@ def generate_fig9_esp32_analytical_crossover():
     pre_map = {r["profile"]: int(r["smallest_n_stays_faster"]) for r in sens_rows}
     dyn_vals = [int(r["smallest_n_stays_faster"]) for r in (dyn_sens_rows or sens_rows)]
     pre_vals = [pre_map.get(p, 0) for p in profiles]
+    pre_min, pre_max = min(pre_vals), max(pre_vals)
+    dyn_min, dyn_max = min(dyn_vals), max(dyn_vals)
 
     h = 0.38
-    ax2.barh(y_pos - h / 2, pre_vals, color="#1976d2", height=h, label="Precomp M=208,333 (all 16 profiles N=2)")
-    ax2.barh(y_pos + h / 2, dyn_vals, color="#2e7d32", height=h, label="Dynamic m Jac. batch (range N=2..10)")
+    ax2.barh(y_pos - h / 2, pre_vals, color="#1976d2", height=h, label=f"Precomp M=208,333 (range N={pre_min}..{pre_max})")
+    ax2.barh(y_pos + h / 2, dyn_vals, color="#2e7d32", height=h, label=f"Dynamic m Jac. batch (range N={dyn_min}..{dyn_max})")
     ax2.set_yticks(y_pos)
     ax2.set_yticklabels(profiles, fontsize=7.8)
     ax2.invert_yaxis()
-    ax2.set_xlim(0, 13.0)
+    ax2.set_xlim(0, max(dyn_vals) + 3.0)
     for idx, (pv, dv) in enumerate(zip(pre_vals, dyn_vals)):
         ax2.text(pv + 0.2, idx - h / 2, f"N={pv}", va="center", fontsize=6.8, color="#0d47a1", fontweight="bold")
         ax2.text(dv + 0.2, idx + h / 2, f"N={dv}", va="center", fontsize=6.8, color="#1b5e20", fontweight="bold")
-    ax2.set_title("B. Sensitivity Across 0.5x / 2x & Worst-Case Profiles\n[Audited ESP32 Analytical Model, Not Measured]", fontweight="bold", color="#b71c1c")
-    ax2.set_xlabel("Smallest N Where Agg+BSGS Stays Faster (all <= 10)")
+    ax2.set_title("B. Sensitivity Across 0.5x / 2x & Worst-Case Profiles\n[No y_parity -> cand*G Charged; Not Measured]", fontweight="bold", color="#b71c1c")
+    ax2.set_xlabel(f"Smallest N Where Agg+BSGS Stays Faster (all <= {max(dyn_vals)})")
     ax2.legend(loc="upper right", fontsize=8.0)
 
     plt.tight_layout()

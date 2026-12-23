@@ -60,8 +60,9 @@ def run_240_validation_log() -> str:
             return (not ok) and reason == ERR_HOP1_AUTH_FAIL, reason
         if atk_id == "ATK-04":
             agg.aggregate_epoch(pkts, ep)
-            ok, reason = agg.verify_sensor_packet(pkts[0], ep + 1)
-            return (not ok) and ("REJECT_STALE_EPOCH" in reason or "REJECT_REPLAY" in reason), reason
+            # Replay valid packet WITHIN the active epoch ep -> asserts replay error, NOT stale epoch
+            ok, reason = agg.verify_sensor_packet(pkts[0], ep)
+            return (not ok) and reason.startswith("REJECT_REPLAY_OR_OUT_OF_ORDER"), reason
         if atk_id == "ATK-05":
             agg.aggregate_epoch(pkts, ep)
             fresh = sensors[1].generate_reading(22.0, ep + 1)
@@ -83,10 +84,12 @@ def run_240_validation_log() -> str:
             return (not ok) and reason == ERR_HOP2_AUTH_FAIL, reason
         if atk_id == "ATK-09":
             ap, _, _ = agg.aggregate_epoch(pkts, ep)
-            h2 = compute_hop2_mac(dec_key, ap.c1_agg, ap.c2_agg, 6, ep, ap.bitmask, ap.zt_mac_agg)
-            bad_ap = AggregatePacket(ap.c1_agg, ap.c2_agg, 6, ep, ap.bitmask, ap.zt_mac_agg, h2)
+            wrong_n = 6  # In-range (min_quorum=5 <= 6 <= universe=8), mismatches bitmask weight=5
+            assert dec.min_quorum <= wrong_n <= len(universe) and wrong_n != ap.count
+            h2 = compute_hop2_mac(dec_key, ap.c1_agg, ap.c2_agg, wrong_n, ep, ap.bitmask, ap.zt_mac_agg)
+            bad_ap = AggregatePacket(ap.c1_agg, ap.c2_agg, wrong_n, ep, ap.bitmask, ap.zt_mac_agg, h2)
             ok, reason, _ = dec.process_aggregate(bad_ap)
-            return (not ok) and reason == ERR_N_OUT_OF_BOUNDS, reason
+            return (not ok) and reason == ERR_N_OUT_OF_BOUNDS, f"{reason} (wrong in-range N={wrong_n}, bitmask weight={ap.count}, bounds=[{dec.min_quorum},{len(universe)}])"
         if atk_id == "ATK-10":
             ap, _, _ = agg.aggregate_epoch(pkts, ep)
             bad_bm = build_bitmask([1, 2, 3, 4, 6], universe)

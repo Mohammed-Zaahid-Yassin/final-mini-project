@@ -367,8 +367,9 @@ def generate_graph5_protocol_validation(figures_dir: str, results_dir: str) -> N
             return (not ok) and reason == ERR_HOP1_AUTH_FAIL
         elif atk_id == "ATK-04":
             agg.aggregate_epoch(pkts, ep)
-            ok, reason = agg.verify_sensor_packet(pkts[0], ep + 1)
-            return (not ok) and ("REJECT_STALE_EPOCH" in reason or "REJECT_REPLAY" in reason)
+            # Replay valid packet WITHIN the same active epoch ep -> must hit replay check, not stale epoch
+            ok, reason = agg.verify_sensor_packet(pkts[0], ep)
+            return (not ok) and reason.startswith("REJECT_REPLAY_OR_OUT_OF_ORDER")
         elif atk_id == "ATK-05":
             agg.aggregate_epoch(pkts, ep)
             fresh = sensors[1].generate_reading(22.0, ep + 1)
@@ -390,8 +391,10 @@ def generate_graph5_protocol_validation(figures_dir: str, results_dir: str) -> N
             return (not ok) and reason == ERR_HOP2_AUTH_FAIL
         elif atk_id == "ATK-09":
             ap, _, _ = agg.aggregate_epoch(pkts, ep)
-            h2 = compute_hop2_mac(dec_key, ap.c1_agg, ap.c2_agg, 6, ep, ap.bitmask, ap.zt_mac_agg)
-            bad_ap = AggregatePacket(ap.c1_agg, ap.c2_agg, 6, ep, ap.bitmask, ap.zt_mac_agg, h2)
+            wrong_n = 6  # In-range (min_quorum=5 <= 6 <= universe=8), mismatches bitmask weight=5
+            assert dec.min_quorum <= wrong_n <= len(universe) and wrong_n != ap.count
+            h2 = compute_hop2_mac(dec_key, ap.c1_agg, ap.c2_agg, wrong_n, ep, ap.bitmask, ap.zt_mac_agg)
+            bad_ap = AggregatePacket(ap.c1_agg, ap.c2_agg, wrong_n, ep, ap.bitmask, ap.zt_mac_agg, h2)
             ok, reason, _ = dec.process_aggregate(bad_ap)
             return (not ok) and reason == ERR_N_OUT_OF_BOUNDS
         elif atk_id == "ATK-10":

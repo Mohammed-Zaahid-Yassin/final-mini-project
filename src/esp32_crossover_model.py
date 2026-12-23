@@ -371,16 +371,23 @@ def run_optimized_aggregate_bsgs(
     universe: List[int],
     cached_neg_strides: Optional[Dict[int, Point]] = None,
     table_entries_override: Optional[int] = None,
+    use_y_parity: bool = False,
 ) -> Tuple[int, OpCounter]:
     """
     Executes the optimized Aggregate + BSGS Decryptor path using the SAME Jacobian +
     single Montgomery batch inversion rule as Decrypt-Each, and precomputed -(m * G)
     stride constants (0 runtime scalar_mults for m * G).
 
+    Note on y_parity:
+      benchmarks/bsgs_table.bin stores packed 12-byte `<QI` records (uint64 X-fingerprint,
+      uint32 scalar index j) with NO y_parity bit (see scripts/build_flash_table.py:69
+      and src/bsgs.py:98). Therefore use_y_parity defaults to False and every candidate
+      check `(cand * G) == target_point` charges shared_scalar_mult().
+
     Two modes:
       - If table_entries_override is given (e.g. PRECOMPUTED_BSGS_M = 208,333) and W <= M:
-        only 1 giant step (i = 0) is needed — 1 scalar_mult, 2 point_adds, 1 inversion.
-        Search binary-search depth models the full table of length table_entries_override.
+        only 1 giant step (i = 0) is needed — 1 unmask + 1 verify scalar_mult (when k > 0),
+        2 point_adds, 1 inversion.
       - Otherwise (dynamic m = ceil(sqrt(W))): precomputes Q_0..Q_{max_i-1} in Jacobian
         coordinates using cached -(m * G), normalizes all Z-coordinates with ONE
         montgomery_batch_invert (1 inversion total), then searches the sorted table.
@@ -398,6 +405,9 @@ def run_optimized_aggregate_bsgs(
     # Case 1: Precomputed large flash table (M = 208,333) where N = 1..20 fits in i = 0 (1 giant step)
     if table_entries_override is not None and w <= table_entries_override:
         current_q = jacobian_to_affine(j_shifted, counter)
+        if not use_y_parity:
+            # Affine X only is sufficient when verifying via cand * G (saves 2 field_muls vs full Y)
+            counter.field_muls = max(0, counter.field_muls - 2)
         if is_infinity(current_q):
             return BASELINE_PER_SENSOR * n_sensors, counter
         counter.sha256_compress += sha256_compressions(32)
@@ -418,13 +428,9 @@ def run_optimized_aggregate_bsgs(
                 break
             pos_real += 1
 
-        # If target scalar exceeded dynamic test table m but lies in [0, W-1] < M, verify directly
         if found_cand is None:
-            # In a full M=208,333 table, i=0 covers all 0..M-1 directly in 1 lookup
-            # Count exact full-table binary search comparisons: ceil(log2(M)) + 1 equality check
             for _ in range(math.ceil(math.log2(table_entries_override)) + 1):
                 counter.lookups += 1
-            # Recover exact candidate using a quick bounded search over cached table stride (not counted)
             neg_m = -(m * G)
             q_tmp = current_q
             for i_tmp in range(math.ceil(w / m) + 1):
@@ -444,12 +450,16 @@ def run_optimized_aggregate_bsgs(
                     break
                 q_tmp = q_tmp + neg_m
         else:
-            # Count full M-entry binary search comparisons: ceil(log2(M)) + 1 equality check
             for _ in range(math.ceil(math.log2(table_entries_override)) + 1):
                 counter.lookups += 1
 
         if found_cand is None:
             raise RuntimeError(f"Precomputed BSGS failed for N={n_sensors}")
+        # Charge candidate verification scalar_mult when bsgs_table.bin has no y_parity bit
+        # For i = 0, candidate -j < 0 is out of range, so exactly 1 verification (j * G) runs for j > 0.
+        if not use_y_parity and found_cand != 0:
+            check_pt = shared_scalar_mult(found_cand, G, counter)
+            assert check_pt == current_q
         return BASELINE_PER_SENSOR * n_sensors + found_cand, counter
 
     # Case 2: Dynamic m = ceil(sqrt(W)) with precomputed -(m * G) and Jacobian batch + 1 batch inversion
@@ -476,11 +486,12 @@ def run_optimized_aggregate_bsgs(
     aff_qs: Dict[int, Point] = {}
     for i_idx, z_inv in zip(nz_indices, z_invs):
         x_j, y_j, _ = jac_qs[i_idx]
-        counter.field_muls += 4  # z_inv^2, z_inv^3, X*z_inv^2, Y*z_inv^3 (y_parity requires affine Y)
+        counter.field_muls += 4 if use_y_parity else 2
         zi2 = (z_inv * z_inv) % P
         zi3 = (zi2 * z_inv) % P
         aff_qs[i_idx] = Point((x_j * zi2) % P, (y_j * zi3) % P, curve=P256_CURVE)
 
+    target_aff = aff_qs.get(0, get_infinity_point())
     for i in range(max_i):
         current_q = aff_qs.get(i, get_infinity_point())
         if is_infinity(current_q):
@@ -498,14 +509,20 @@ def run_optimized_aggregate_bsgs(
             entry_fp, j, table_y_parity = table[idx]
             if entry_fp != q_fp:
                 break
-            if j == 0:
-                cand = i * m
+            if use_y_parity:
+                cand = (i * m) if j == 0 else ((i * m + j) if (q_parity == table_y_parity) else (i * m - j))
                 if 0 <= cand < w:
                     return BASELINE_PER_SENSOR * n_sensors + cand, counter
             else:
-                cand = (i * m + j) if (q_parity == table_y_parity) else (i * m - j)
-                if 0 <= cand < w:
-                    return BASELINE_PER_SENSOR * n_sensors + cand, counter
+                # Match src/bsgs.py:101-107 exactly: test (i*m + j, i*m - j) with full scalar_mult!
+                for cand in ((i * m,) if j == 0 else (i * m + j, i * m - j)):
+                    if 0 <= cand < w:
+                        if cand == 0:
+                            if is_infinity(target_aff):
+                                return BASELINE_PER_SENSOR * n_sensors, counter
+                        else:
+                            if shared_scalar_mult(cand, G, counter) == target_aff:
+                                return BASELINE_PER_SENSOR * n_sensors + cand, counter
             idx += 1
 
     raise RuntimeError(f"BSGS failed to find solution for N={n_sensors}")
@@ -770,12 +787,12 @@ def save_and_print_model(max_n: int = 20, trials_per_n: int = 30):
 
     lines = (
         _format_summary_block(
-            f"{MODEL_LABEL.upper()} — PRIMARY (PRECOMPUTED M=208,333, 1 GIANT STEP FOR N=1..20)",
+            f"{MODEL_LABEL.upper()} — PRIMARY (PRECOMPUTED M=208,333, 1 GS, NO y_parity -> VERIFY cand*G CHARGED)",
             primary, max_n,
         )
         + [""]
         + _format_summary_block(
-            f"{MODEL_LABEL.upper()} — SECONDARY (DYNAMIC m=ceil(sqrt(W)), PRECOMPUTED m*G, JACOBIAN BATCH + 1 INV)",
+            f"{MODEL_LABEL.upper()} — SECONDARY (DYNAMIC m=ceil(sqrt(W)), PRECOMPUTED m*G, JACOBIAN BATCH, NO y_parity)",
             dynamic, max_n,
         )
     )

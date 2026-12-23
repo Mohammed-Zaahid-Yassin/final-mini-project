@@ -203,9 +203,9 @@ class TestProtocolPipeline:
         ok_dec, _, _ = decryptor.process_aggregate(agg_pkt)
         assert ok_dec is True
 
-        # ATK-04: Packet Replay Attack (re-submit epoch-50 pkt at epoch 51)
-        ok4, reason4 = aggregator.verify_sensor_packet(pkts[0], epoch + 1)
-        assert ok4 is False and ("REJECT_STALE_EPOCH" in reason4 or "REJECT_REPLAY" in reason4)
+        # ATK-04: Packet Replay Attack (re-submit valid epoch-50 pkt WITHIN active epoch 50)
+        ok4, reason4 = aggregator.verify_sensor_packet(pkts[0], epoch)
+        assert ok4 is False and reason4.startswith("REJECT_REPLAY_OR_OUT_OF_ORDER")
 
         # ATK-05: Out-of-Order Sequence Number (seq <= last_seq at current epoch 51)
         fresh = sensors[1].generate_reading(22.0, epoch + 1)
@@ -228,10 +228,12 @@ class TestProtocolPipeline:
         ok8, reason8, _ = decryptor.process_aggregate(forged_h2_pkt)
         assert ok8 is False and reason8 == ERR_HOP2_AUTH_FAIL
 
-        # ATK-09: Metadata Tampering (Count N altered with valid Hop-2 key to isolate Hamming check)
+        # ATK-09: Metadata Tampering (wrong but in-range Count N=6 with bitmask weight=5; 5 <= 6 <= 8)
         bm5 = agg_pkt.bitmask
-        h2_bad_n = compute_hop2_mac(dec_key, agg_pkt.c1_agg, agg_pkt.c2_agg, 6, epoch, bm5, agg_pkt.zt_mac_agg)
-        bad_n_pkt = AggregatePacket(agg_pkt.c1_agg, agg_pkt.c2_agg, 6, epoch, bm5, agg_pkt.zt_mac_agg, h2_bad_n)
+        wrong_n = 6
+        assert decryptor.min_quorum <= wrong_n <= len(universe) and wrong_n != 5
+        h2_bad_n = compute_hop2_mac(dec_key, agg_pkt.c1_agg, agg_pkt.c2_agg, wrong_n, epoch, bm5, agg_pkt.zt_mac_agg)
+        bad_n_pkt = AggregatePacket(agg_pkt.c1_agg, agg_pkt.c2_agg, wrong_n, epoch, bm5, agg_pkt.zt_mac_agg, h2_bad_n)
         ok9, reason9, _ = decryptor.process_aggregate(bad_n_pkt)
         assert ok9 is False and reason9 == ERR_N_OUT_OF_BOUNDS
 

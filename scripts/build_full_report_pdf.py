@@ -327,7 +327,7 @@ def build_pdf_report() -> str:
     story.append(PageBreak())
     story.append(Paragraph("8. ESP32 Analytical Crossover Model (NOT MEASURED ON HARDWARE)", st["h1"]))
     story.append(Paragraph(
-        f"<b>STRICT LABEL: {ctx['model_label'].upper()}.</b> This chapter is completely separated from Section 6 Python software measurements. No physical ESP32 microcontroller or emulator was timed. Instead, <i>src/esp32_crossover_model.py</i> executes BOTH equally optimized paths over NIST P-256 in Python to count exact low-level operations (shared variable-point scalar_mult, point_add, mod_inv, field_mul, sha256_compress, xor_32b, lookup_cmp) and applies explicit <b>ASSUMED</b> primitive timings from <i>src/esp32_model_config.py</i>: Decrypt-Each uses Montgomery batch inversion (1 mod_inv per batch) + sorted LUT binary search; Aggregate + BSGS uses cached (100*N)*G points + y_parity stored in the BSGS table to eliminate candidate verification scalar multiplication.",
+        f"<b>STRICT LABEL: {ctx['model_label'].upper()}.</b> This chapter is completely separated from Section 6 Python software measurements. No physical ESP32 microcontroller or emulator was timed. Instead, <i>src/esp32_crossover_model.py</i> executes BOTH equally optimized paths over NIST P-256 in Python to count exact low-level operations (shared variable-point scalar_mult, point_add, mod_inv, field_mul, sha256_compress, xor_32b, lookup_cmp) and applies explicit <b>ASSUMED</b> primitive timings from <i>src/esp32_model_config.py</i>: both paths precompute constants ((100*N)*G, m*G), use Jacobian arithmetic and 1 Montgomery batch inversion total per epoch, and Aggregate + BSGS explicitly charges the cand*G verification scalar_mult because benchmarks/bsgs_table.bin (&lt;QI) does not store y_parity.",
         st["note"],
     ))
     story.append(Paragraph("8.1 Single Configuration File &amp; Provenance (src/esp32_model_config.py)", st["h2"]))
@@ -340,7 +340,7 @@ def build_pdf_report() -> str:
     ))
     story.append(Spacer(1, 6))
     story.append(Paragraph(
-        f"Baseline Analytical Crossover (N = 1..20): Precomputing m*G as a constant and applying the same Jacobian arithmetic plus single Montgomery batch inversion rule (1 inversion total) to both paths removes the prior runtime m*G and per-step affine inversion penalties (previously 17.7 to 81.8 inversions). For precomputed M = 208,333 (1 giant step for N = 1..20), Aggregate + BSGS crosses over at <b>N = {ctx['model_baseline_n']}</b> (sensitivity range: <b>{ctx['model_range_str']}</b>). For the dynamic m = ceil(sqrt(W)) Jacobian-batch variant, baseline crossover is N = 3 (range N = 2..10 across all 16 profiles).",
+        f"Baseline Analytical Crossover (N = 1..20): Precomputing m*G as a constant, applying Jacobian arithmetic plus 1 Montgomery batch inversion to both paths, and charging the cand*G verification scalar multiplication (because benchmarks/bsgs_table.bin stores &lt;QI without y_parity) gives <b>N = {ctx['model_baseline_n']}</b> for precomputed M = 208,333 (1 giant step; sensitivity range: <b>{ctx['model_range_str']}</b>). For the dynamic m = ceil(sqrt(W)) Jacobian-batch variant, baseline crossover is N = 4 (range N = 3..11 across all 16 profiles).",
         st["body"],
     ))
     story.append(_styled_table(

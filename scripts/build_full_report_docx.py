@@ -421,7 +421,7 @@ def build_docx_report() -> str:
         f"{ctx['model_label'].upper()}:",
         "Completely separated from Section 6 Python results. Neither physical ESP32 chips nor emulators were timed. "
         "src/esp32_crossover_model.py instruments equally optimized Python P-256 routines (shared hardware scalar_mult assumed; "
-        "Decrypt-Each uses Montgomery batch inversion + sorted LUT; Aggregate+BSGS uses cached (100*N)*G + y_parity) and multiplies operation counts "
+        "Decrypt-Each uses Montgomery batch inversion + sorted LUT; Aggregate+BSGS uses cached (100*N)*G + precomputed m*G + Jacobian batch inv + charged cand*G verify since bsgs_table.bin stores <QI without y_parity) and multiplies operation counts "
         "by ASSUMED primitive timings in src/esp32_model_config.py.",
         bg_hex="FEF3C7",
         border_hex="D97706",

@@ -132,8 +132,9 @@ def test_operation_counts_n1_precomputed_single_giant_step():
     assert cnt_dec.scalar_mults == 1
     assert cnt_dec.point_adds == 1
     assert cnt_dec.inversions == 1
-    # Aggregate+BSGS (precomputed M=208,333, 1 giant step) at N=1: 1 scalar_mult, 2 point_adds, 1 mod_inv
-    assert cnt_agg.scalar_mults == 1
+    # Aggregate+BSGS (precomputed M=208,333, 1 giant step, NO y_parity in bsgs_table.bin):
+    # 1 unmask (x*C1_agg) + 1 verification (cand*G) = 2 scalar_mults, 2 point_adds, 1 mod_inv
+    assert cnt_agg.scalar_mults == 2
     assert cnt_agg.point_adds == 2
     assert cnt_agg.inversions == 1
 
@@ -163,13 +164,14 @@ def test_operation_counts_n6_both_precomputed_and_dynamic_jacobian_batch():
     assert cnt_dec.point_adds == 6
     assert cnt_dec.inversions == 1
 
-    # Precomputed M=208,333 (1 giant step): 1 scalar_mult, 2 point_adds, 1 inversion
-    assert cnt_agg_pre.scalar_mults == 1
+    # Precomputed M=208,333 (1 giant step, NO y_parity): 1 unmask + 1 verify = 2 scalar_mults, 2 point_adds, 1 inversion
+    assert cnt_agg_pre.scalar_mults == 2
     assert cnt_agg_pre.point_adds == 2
     assert cnt_agg_pre.inversions == 1
 
-    # Dynamic m = ceil(sqrt(W)) (precomputed m*G, Jacobian batch): 1 scalar_mult, 2 + (max_i - 1) point_adds, 1 batch inversion
+    # Dynamic m = ceil(sqrt(W)) (precomputed m*G, Jacobian batch, NO y_parity):
+    # 1 unmask + 1 or 2 verify scalar_mults, 2 + (max_i - 1) point_adds, 1 batch inversion
     expected_max_i = math.ceil((1200 * 6 + 1) / m)
-    assert cnt_agg_dyn.scalar_mults == 1
+    assert cnt_agg_dyn.scalar_mults in (2, 3)
     assert cnt_agg_dyn.point_adds == 2 + (expected_max_i - 1)
     assert cnt_agg_dyn.inversions == 1

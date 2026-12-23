@@ -175,27 +175,30 @@ def _generate_mvjce_figures(data: Dict) -> Dict[str, str]:
 
     key_names = [
         "baseline", "scalar_mult@0.5x", "scalar_mult@2.0x",
-        "point_add@0.5x", "point_add@2.0x", "field_mul@0.5x", "worst_overhead_vs_best_smul"
+        "point_add@0.5x", "point_add@2.0x", "field_mul@0.5x",
+        "sha256_compress@2.0x", "worst_overhead_vs_best_smul"
     ]
     key_profs = [r for r in data["edynsens"] if r["profile"] in key_names]
     pre_map = {r["profile"]: int(r["smallest_n_stays_faster"]) for r in data["esens"]}
+    all_pre = list(pre_map.values())
+    pre_min, pre_max = min(all_pre), max(all_pre)
     y_p = np.arange(len(key_profs))
     h = 0.36
     dyn_vals = [int(r["smallest_n_stays_faster"]) for r in key_profs]
     pre_vals = [pre_map[r["profile"]] for r in key_profs]
-    ax2.barh(y_p - h/2, pre_vals, color="#1d4ed8", height=h, label="Precomp M=208,333 (all N=2)")
-    ax2.barh(y_p + h/2, dyn_vals, color="#15803d", height=h, label="Dynamic m Jac. batch")
+    ax2.barh(y_p - h/2, pre_vals, color="#1d4ed8", height=h, label=f"Precomp M=208,333 (N={pre_min}..{pre_max})")
+    ax2.barh(y_p + h/2, dyn_vals, color="#15803d", height=h, label=f"Dynamic m Jac. batch (N={data['dyn_min']}..{data['dyn_max']})")
     ax2.set_yticks(y_p)
-    ax2.set_yticklabels([r["profile"] for r in key_profs], fontsize=7.0)
+    ax2.set_yticklabels([r["profile"] for r in key_profs], fontsize=6.9)
     ax2.invert_yaxis()
-    ax2.set_xlim(0, 13.0)
+    ax2.set_xlim(0, max(dyn_vals) + 3.0)
     for i, (pv, dv) in enumerate(zip(pre_vals, dyn_vals)):
-        ax2.text(pv + 0.2, i - h/2, f"N={pv}", va="center", fontsize=6.6, color="#1e3a8a")
-        ax2.text(dv + 0.2, i + h/2, f"N={dv}", va="center", fontsize=6.6, color="#14532d")
-    ax2.set_title("Sensitivity (0.5x / 2x / worst-case)", fontweight="bold", fontsize=9.2)
-    ax2.set_xlabel("Smallest N staying faster (all <= 10)")
+        ax2.text(pv + 0.2, i - h/2, f"N={pv}", va="center", fontsize=6.5, color="#1e3a8a")
+        ax2.text(dv + 0.2, i + h/2, f"N={dv}", va="center", fontsize=6.5, color="#14532d")
+    ax2.set_title("Sensitivity (cand*G charged, no y_parity)", fontweight="bold", fontsize=8.8)
+    ax2.set_xlabel(f"Smallest N staying faster (all <= {data['dyn_max']})")
     ax2.grid(True, axis="x", ls=":", alpha=0.45)
-    ax2.legend(loc="upper right", fontsize=6.8)
+    ax2.legend(loc="upper right", fontsize=6.6)
     plt.tight_layout()
     p61b = os.path.join(FIGS_OUT_DIR, "fig61b_esp32_model.png")
     plt.savefig(p61b, dpi=300)
@@ -642,9 +645,11 @@ def build_updated_mvjce_report():
     tbls = doc.tables
 
     # 1. Abstract (P052)
+    pre_sens_vals = [int(r["smallest_n_stays_faster"]) for r in data["esens"]]
+    pre_min, pre_max = min(pre_sens_vals), max(pre_sens_vals)
     _replace_paragraph_text(
         pars[52],
-        f"The evaluation uses {data['passed_tests']} passing automated tests in Python, real Python software benchmarks up to N = 2,500 sensors and 32-bit plaintext intervals, an integer-space Kangaroo simulation, and a separate ESP32 analytical crossover model (not measured on silicon) with assumed operation timings. In Python, Decrypt-Each is faster for N = 1 to 5, whereas memory-mapped BSGS crosses over at N = {data['cross_n']} and reaches a 201.26x speedup at N = 2,500. Calibrating Kangaroo from 4*sqrt(W) to 8*ceil(sqrt(W)) eliminated timeouts on tested P-256 walks (100/100 at N = 10 and N = 100). Separately, after auditing the ESP32 analytical model to precompute m*G and apply the same Jacobian plus single Montgomery batch inversion rule to both paths, the precomputed M = 208,333 single-giant-step model crosses over at N = {data['base_model_n']} (all 16 sensitivity profiles N = 2), while the dynamic m = ceil(sqrt(W)) Jacobian-batch variant crosses over at N = {data['dyn_model_n']} (sensitivity range N = {data['dyn_min']} to {data['dyn_max']}).",
+        f"The evaluation uses {data['passed_tests']} passing automated tests in Python, real Python software benchmarks up to N = 2,500 sensors and 32-bit plaintext intervals, an integer-space Kangaroo simulation, and a separate ESP32 analytical crossover model (not measured on silicon) with assumed operation timings. In Python, Decrypt-Each is faster for N = 1 to 5, whereas memory-mapped BSGS crosses over at N = {data['cross_n']} and reaches a 201.26x speedup at N = 2,500. Calibrating Kangaroo from 4*sqrt(W) to 8*ceil(sqrt(W)) eliminated timeouts on tested P-256 walks (100/100 at N = 10 and N = 100). Separately, after auditing the ESP32 analytical model to precompute m*G, apply the same Jacobian plus single Montgomery batch inversion rule to both paths, and charge the cand*G verification scalar multiplication (because bsgs_table.bin stores <QI without y_parity), the precomputed M = 208,333 single-giant-step model crosses over at N = {data['base_model_n']} (range N = {pre_min} to {pre_max} across 16 profiles), while the dynamic m = ceil(sqrt(W)) Jacobian-batch variant crosses over at N = {data['dyn_model_n']} (range N = {data['dyn_min']} to {data['dyn_max']}).",
     )
 
     # 2. Chapter 1 updates (P069-P071, P073)
@@ -678,7 +683,7 @@ def build_updated_mvjce_report():
     _replace_paragraph_text(pars[176], "Limitation: the tag Ti covers only sensor_id and epoch and does not cover the ciphertexts (C1, C2). It detects fabricated offline sensor identities against an aggregator lacking sensor keys, but it does not prove aggregate ciphertext correctness.")
     _replace_paragraph_text(pars[180], "The BSGS module precomputes M = 208,333 baby steps in benchmarks/bsgs_table.bin (2,499,996 B), packing 12-byte records (<QI: uint64 X-fingerprint and uint32 index j) sorted ascending by little-endian uint64 order matching every binary search.")
     _replace_paragraph_text(pars[182], "Pollard's Kangaroo alternates tame and wild walks across 20 geometric jumps around 0.5*sqrt(W), checking distinguished points via LSB_d(Trunc32(SHA256(X_P))) == 0 (max 1,024 records = 16,384 B). The default step cap was calibrated to 8*ceil(sqrt(W)) iterations (16*ceil(sqrt(W)) total jumps).")
-    _replace_paragraph_text(pars[184], "Python runtimes are measured directly via benchmark_software.py, sweep.py, and cross.py (commit 39c4fba). Separately, src/esp32_crossover_model.py models hardware using ASSUMED primitive timings with identical optimization rules on both paths: precomputed constants ((100*N)*G, m*G), Jacobian arithmetic, and a single Montgomery batch inversion per epoch (plus y_parity for Agg+BSGS and sorted LUT for Decrypt-Each).")
+    _replace_paragraph_text(pars[184], "Python runtimes are measured directly via benchmark_software.py, sweep.py, and cross.py (commit 39c4fba). Separately, src/esp32_crossover_model.py models hardware using ASSUMED primitive timings with identical rules on both paths: precomputed constants ((100*N)*G, m*G), Jacobian arithmetic, one Montgomery batch inversion per epoch, and a charged cand*G verification scalar multiplication because benchmarks/bsgs_table.bin (<QI) does not store y_parity.")
     _replace_paragraph_text(pars[186], "Python 3.14 with fastecdsa 4.0.0 for NIST P-256 elliptic-curve arithmetic.")
     _replace_paragraph_text(pars[187], f"pytest ({data['passed_tests']} passing tests) and matplotlib / reportlab / python-docx for automated verification and reporting.")
     _replace_paragraph_text(pars[188], "Binary Hop-1/Hop-2 framing serializer (scripts/aggregator_mqtt.py) and paho-mqtt client compatibility.")
@@ -720,7 +725,7 @@ def build_updated_mvjce_report():
     # Insert Separate ESP32 Analytical Crossover Model right after Fig 6.1 caption (pars[218])
     p_mod_intro = _add_body_paragraph_after(
         pars[218],
-        f"Separate ESP32 Analytical Crossover Model (ESP32 analytical model, not measured): Unlike software execution, hardware estimation requires transparent per-primitive assumptions because no ESP32 silicon timings exist in this project. Auditing src/esp32_crossover_model.py removed two asymmetries that previously biased the baseline to N = 7 (17.7 to 81.8 inversions): first, m*G is now precomputed as a constant rather than charged as a runtime scalar multiplication; second, both paths apply the exact same Jacobian arithmetic and single Montgomery batch inversion rule (1 modular inversion total per epoch, instead of one affine inversion per giant step). For the project's precomputed flash table (M = 208,333), N = 1..20 requires only 1 giant step (i = 0, 1 scalar_mult, 2 point_adds, 1 inversion), yielding baseline crossover at N = {data['base_model_n']} (Decrypt-Each 21.343 ms vs Agg+BSGS 11.342 ms; all 16 sensitivity profiles N = 2). For the secondary dynamic m = ceil(sqrt(W)) table (precomputed m*G, Jacobian giant-step batching, 1 batch inversion total), baseline crossover shifts to N = {data['dyn_model_n']} (Decrypt-Each 31.577 ms vs Agg+BSGS 23.939 ms; range N = {data['dyn_min']} to {data['dyn_max']} across all 16 profiles).",
+        f"Separate ESP32 Analytical Crossover Model (ESP32 analytical model, not measured): Unlike software execution, hardware estimation requires transparent per-primitive assumptions because no ESP32 silicon timings exist in this project. Auditing src/esp32_crossover_model.py fixed three accounting issues: (1) m*G is precomputed as a constant rather than charged at runtime; (2) both paths use the same Jacobian arithmetic and single Montgomery batch inversion rule (1 modular inversion total, eliminating the prior 17.7 to 81.8 affine inversions); and (3) because benchmarks/bsgs_table.bin stores packed 12-byte <QI records without y_parity, the verification scalar multiplication cand*G is explicitly charged on Agg+BSGS (2.0 scalar_mults total: x*C1_agg plus cand*G). For precomputed M = 208,333 (1 giant step, i = 0 for N = 1..20), baseline crossover is N = {data['base_model_n']} (Decrypt-Each 21.343 ms vs Agg+BSGS 21.326 ms; sensitivity range N = {pre_min} to {pre_max}, with field_mul@0.5x and sha256_compress@2.0x shifting to N = 3). For the dynamic m = ceil(sqrt(W)) Jacobian-batch variant, baseline crossover is N = {data['dyn_model_n']} (Decrypt-Each 41.810 ms vs Agg+BSGS 34.849 ms; sensitivity range N = {data['dyn_min']} to {data['dyn_max']}).",
         style_from_par=pars[216],
     )
     p_t61b_cap = _add_caption_after(p_mod_intro, "Table 6.1b Audited ESP32 analytical crossover model, not measured (precomputed M=208,333 primary & dynamic m comparison)")
@@ -836,7 +841,7 @@ def build_updated_mvjce_report():
     # 7. Chapter 7 Conclusion & Future Scope
     _replace_paragraph_text(
         pars[255],
-        f"The mini project delivered a software-verified Python reference implementation of privacy-preserving three-tier IoT telemetry aggregation over NIST P-256 Lifted ElGamal, backed by {data['passed_tests']}/{data['total_tests']} passing pytest tests, 240 executed protocol validation runs (20/20 valid accepted and 220/220 attack rejected), and reproducible CSV benchmarks. Across empirical Python runs, Decrypt-Each leads up to N = 5, while MMAP BSGS crosses over at N = {data['cross_n']} and achieves a 201.26x speedup at N = 2,500 alongside 100% wide-domain recovery up to 32-bit search intervals. Updating Pollard's Kangaroo to an 8*ceil(sqrt(W)) cap restored 100/100 observed P-256 recovery, and binary serialization analysis corrected Hop-2 capacity strictly to 2,432 identities under a 512-byte budget. Separately, the audited ESP32 analytical model (not measured; m*G precomputed, Jacobian arithmetic and one Montgomery batch inversion on both paths) indicates crossover at N = {data['base_model_n']} (all 16 profiles N = 2) for precomputed M = 208,333 single-giant-step search, and N = {data['dyn_model_n']} (range N = {data['dyn_min']} to {data['dyn_max']}) for the dynamic m = ceil(sqrt(W)) Jacobian-batch variant."
+        f"The mini project delivered a software-verified Python reference implementation of privacy-preserving three-tier IoT telemetry aggregation over NIST P-256 Lifted ElGamal, backed by {data['passed_tests']}/{data['total_tests']} passing pytest tests, 240 executed protocol validation runs (20/20 valid accepted and 220/220 attack rejected, including in-epoch ATK-04 replay and wrong-but-in-range ATK-09 count mismatch), and reproducible CSV benchmarks. Across empirical Python runs, Decrypt-Each leads up to N = 5, while MMAP BSGS crosses over at N = {data['cross_n']} and achieves a 201.26x speedup at N = 2,500 alongside 100% wide-domain recovery up to 32-bit search intervals. Updating Pollard's Kangaroo to an 8*ceil(sqrt(W)) cap restored 100/100 observed P-256 recovery, and binary serialization analysis corrected Hop-2 capacity strictly to 2,432 identities under a 512-byte budget. Separately, the audited ESP32 analytical model (not measured; m*G precomputed, Jacobian batch inversion on both paths, cand*G verification charged since bsgs_table.bin stores <QI without y_parity) indicates crossover at N = {data['base_model_n']} (range N = {pre_min} to {pre_max}) for precomputed M = 208,333 single-giant-step search, and N = {data['dyn_model_n']} (range N = {data['dyn_min']} to {data['dyn_max']}) for the dynamic m = ceil(sqrt(W)) Jacobian-batch variant."
     )
     _replace_paragraph_text(pars[257], "Compile, flash, and measure the untested ESP-IDF C prototypes located in future_work/esp32/ on physical ESP32 hardware after fixing the BSGS loop ceiling in flash_bsgs.c.")
     _replace_paragraph_text(pars[258], "Profile real MQTT broker transport framing, TLS overhead, and end-to-end Wi-Fi latency beyond the 208 + ceil(N/8)-byte application payload.")

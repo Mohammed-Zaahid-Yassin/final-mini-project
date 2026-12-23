@@ -5,7 +5,7 @@ DS-03,results/domain_sweep.csv,5,Measured Python Software,Yes
 DS-04,results/kangaroo_cap_comparison.csv,6,Measured Python Software,Yes
 DS-05,results/integer_kangaroo_sim.csv,4,Integer-Space Simulation,Yes
 DS-06,results/synthetic_scaling.csv,3,Measured Python Software,Yes
-DS-07,results/capacity_search_2d.csv,112,CSV-Joined Coverage + Arithmetic,Yes
+DS-07,results/capacity_search_2d.csv,135,CSV-Joined Coverage + Arithmetic,Yes
 DS-08,results/graph5_protocol_validation.csv,12,Executed Python Protocol Scenarios,Yes
 DS-09,results/esp32_crossover_model.csv,20,"ESP32 analytical model, not measured",Yes (Separate Section)
 DS-10,results/esp32_crossover_sensitivity.csv,16,"ESP32 analytical model, not measured",Yes (Separate Section)

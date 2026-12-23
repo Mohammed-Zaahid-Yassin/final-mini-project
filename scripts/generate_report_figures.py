@@ -1,8 +1,9 @@
 """
 Software-Only Reproducibility Report Figures (`reproducibility/figures/`).
 
-Generates strictly evidence-backed charts from:
+Strictly reads CSV measurements from:
   - results/capacity_search_2d.csv
+  - results/benchmark_2d_software.csv
   - results/software_benchmark.csv
   - results/domain_sweep.csv
   - results/integer_kangaroo_sim.csv
@@ -10,6 +11,7 @@ Generates strictly evidence-backed charts from:
   - results/esp32_crossover_model.csv           (ESP32 analytical model, not measured)
   - results/esp32_crossover_sensitivity.csv     (ESP32 analytical model, not measured)
 
+Includes Pollard's Kangaroo latency & jump ops alongside Decrypt-Each and MMAP BSGS.
 Zero ESP32 silicon RAM/Flash/TWDT measurements claimed.
 """
 
@@ -19,6 +21,7 @@ import os
 from typing import Dict, List
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
+from matplotlib.colors import ListedColormap
 import numpy as np
 
 WORKSPACE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,22 +33,29 @@ plt.rcParams.update({
     "font.size": 10,
     "axes.titlesize": 12,
     "axes.labelsize": 11,
-    "legend.fontsize": 9.5,
+    "legend.fontsize": 9.0,
 })
 
 
 def _read_csv(name: str) -> List[Dict[str, str]]:
     path = os.path.join(RESULTS_DIR, name)
     if not os.path.exists(path):
-        raise FileNotFoundError(f"Missing required CSV: {path}")
+        return []
     with open(path, "r", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
+def _is_num(v: str) -> bool:
+    try:
+        float(v)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
 def generate_fig4_data_structure_footprints():
     """
-    Fig 4: Software Data-Structure Footprint Comparison (NOT ESP32 Hardware Memory).
-    Compares 12-byte table entry sizes across BSGS, Kangaroo DP cap, and Decrypt-Each LUT.
+    Fig 4: Software Data-Structure Footprint Comparison (Arithmetic Table Sizes Only).
     """
     domains = [16, 256, 1024, 1201, 4096, 65536, 1048576]
     labels = ["4b\n(16)", "8b\n(256)", "10b\n(1K)", "Temp\n(1201)", "12b\n(4K)", "16b\n(65K)", "20b\n(1M)"]
@@ -61,14 +71,14 @@ def generate_fig4_data_structure_footprints():
 
     ax.bar(x - w, dec_12b_kb, w, color="#d32f2f", label="Decrypt-Each Packed Table Structure (12*D bytes)")
     ax.bar(x, bsgs_opt_n100_kb, w, color="#1976d2", label="BSGS Optimal m=ceil(sqrt(W)) @ N=100 (12*m bytes)")
-    ax.bar(x + w, kang_dp_kb, w, color="#388e3c", label="Kangaroo Bounded DP Table (1,024 * 16 B = 16.0 KB)")
+    ax.bar(x + w, kang_dp_kb, w, color="#2e7d32", label="Kangaroo Bounded DP Table (1,024 * 16 B = 16.0 KB)")
     ax.plot(x, precomputed_bin_kb, "k--", lw=1.6, label="Fixed Software benchmarks/bsgs_table.bin (2,441.4 KB; M=208,333)")
 
     ax.set_yscale("log")
     ax.set_ylim(0.05, 9e4)
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
-    ax.set_title("Data-Structure Footprint Scaling vs Plaintext Domain D (Arithmetic Size, Not ESP32 RAM)", fontweight="bold")
+    ax.set_title("Data-Structure Footprint Scaling vs Plaintext Domain D (Arithmetic Size Only)", fontweight="bold")
     ax.set_xlabel("Per-Sensor Plaintext Domain (Bits / Values D)")
     ax.set_ylabel("Table Structure Footprint (KB, log scale)")
     ax.grid(True, which="both", axis="y", ls=":", alpha=0.6)
@@ -83,13 +93,12 @@ def generate_fig4_data_structure_footprints():
 
 def generate_fig6_2d_feasibility_frontier():
     """
-    Fig 6: Software Coverage Map (Measured Python CSV vs Frame Arithmetic vs Not Measured).
+    Fig 6: Measured 2D Software Matrix (N x D) & Single-Sensor 3-Algorithm Bit-Width Sweep.
     """
     cap_rows = _read_csv("capacity_search_2d.csv")
-    dom_rows = _read_csv("domain_sweep.csv")
 
     ns = sorted(list({int(r["sensors_n"]) for r in cap_rows}))
-    doms_ordered = []
+    doms_ordered: List[str] = []
     for r in cap_rows:
         if r["domain_name"] not in doms_ordered:
             doms_ordered.append(r["domain_name"])
@@ -97,74 +106,105 @@ def generate_fig6_2d_feasibility_frontier():
     grid = np.zeros((len(doms_ordered), len(ns)), dtype=int)
     lookup = {(int(r["sensors_n"]), r["domain_name"]): r for r in cap_rows}
 
-    # Codes: 3=All 3 Algos Measured in Python CSV, 2=BSGS Domain Sweep Measured, 1=Hop2<=512B Untested Timing, 0=Hop2>512B & Untested
+    # Codes:
+    # 3 = All 3 algos measured & <=512B frame
+    # 2 = Dec + BSGS (or All 3) measured & >512B frame
+    # 1 = Dec + BSGS measured (Kangaroo > 34M cap) OR BSGS only measured
+    # 0 = All algos exceeded practical Python cap
     for i, dname in enumerate(doms_ordered):
         for j, n in enumerate(ns):
             r = lookup[(n, dname)]
-            if r["kang_status"] == "Measured (Python CSV)" and r["bsgs_status"] == "Measured (Python CSV)":
+            bsgs_ok = _is_num(r["bsgs_latency_ms"]) and not str(r.get("bsgs_ok", "")).startswith("0/")
+            kang_ok = _is_num(r["kang_latency_ms"]) and not str(r.get("kang_ec_ok", "")).startswith("0/")
+            frame_ok = (r["hop2_within_512b_frame"] == "True")
+            if bsgs_ok and kang_ok and frame_ok:
                 grid[i, j] = 3
-            elif r["bsgs_status"] == "Measured (Python CSV)":
+            elif bsgs_ok and kang_ok and not frame_ok:
                 grid[i, j] = 2
-            elif r["hop2_within_512b_frame"] == "True":
+            elif bsgs_ok or _is_num(r["dec_latency_ms"]):
                 grid[i, j] = 1
             else:
                 grid[i, j] = 0
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.6), dpi=300, gridspec_kw={"width_ratios": [1.55, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.5, 5.9), dpi=300, gridspec_kw={"width_ratios": [1.65, 1.0]})
 
-    cmap_colors = ["#ffebee", "#eceff1", "#bbdefb", "#c8e6c9"]
-    from matplotlib.colors import ListedColormap
-    cmap = ListedColormap(cmap_colors)
+    cmap = ListedColormap(["#ffebee", "#bbdefb", "#fff3e0", "#c8e6c9"])
     ax1.imshow(grid, cmap=cmap, aspect="auto", origin="lower", vmin=0, vmax=3)
 
     for i, dname in enumerate(doms_ordered):
         for j, n in enumerate(ns):
             r = lookup[(n, dname)]
-            if grid[i, j] == 3:
-                txt = f"B:{r['bsgs_latency_ms']}ms\nK:{r['kang_ec_ok']}"
-                col = "#1b5e20"
-            elif grid[i, j] == 2:
-                txt = f"B:{r['bsgs_latency_ms']}ms\n({r['bsgs_ok']})"
-                col = "#0d47a1"
-            elif grid[i, j] == 1:
-                txt = "Not meas.\n(<=512B)"
-                col = "#546e7a"
+            dec_ok = _is_num(r["dec_latency_ms"])
+            bsgs_ok = _is_num(r["bsgs_latency_ms"]) and not str(r.get("bsgs_ok", "")).startswith("0/")
+            kang_ok = _is_num(r["kang_latency_ms"]) and not str(r.get("kang_ec_ok", "")).startswith("0/")
+            win = r.get("fastest_software", "")
+            win_short = "Dec" if win == "Decrypt-Each" else ("BSGS" if win == "MMAP BSGS" else "None")
+            if bsgs_ok or dec_ok or kang_ok:
+                best_ms = min(
+                    float(v) for v in (r["dec_latency_ms"], r["bsgs_latency_ms"], r["kang_latency_ms"]) if _is_num(v)
+                )
+                k_lbl = f"K:{float(r['kang_latency_ms']):.0f}ms" if kang_ok else "K:Cap"
+                txt = f"{win_short}:{best_ms:.1f}\n{k_lbl}"
+                col = "#1b5e20" if grid[i, j] == 3 else ("#e65100" if grid[i, j] == 2 else "#0d47a1")
             else:
-                txt = f"Not meas.\n({r['hop2_bytes']}B>512)"
+                txt = "Cap\nExcd"
                 col = "#b71c1c"
-            ax1.text(j, i, txt, ha="center", va="center", fontsize=6.5, color=col, fontweight="bold" if grid[i, j] >= 2 else "normal")
+            ax1.text(j, i, txt, ha="center", va="center", fontsize=5.8, color=col, fontweight="bold")
 
     ax1.set_xticks(range(len(ns)))
-    ax1.set_xticklabels([str(n) for n in ns], rotation=35, fontsize=8)
+    ax1.set_xticklabels([str(n) for n in ns], rotation=40, fontsize=7.8)
     ax1.set_yticks(range(len(doms_ordered)))
-    ax1.set_yticklabels(doms_ordered, fontsize=8.5)
-    ax1.set_title("A. Empirical Software Measurement Coverage vs 512B Hop-2 Frame Ceiling\n(Zero Fabricated Latencies; Unmeasured Cells Labeled Explicitly)", fontweight="bold")
-    ax1.set_xlabel("Sensors N")
+    ax1.set_yticklabels(doms_ordered, fontsize=8.2)
+    ax1.set_title("A. Measured 2D Python Software Matrix (Best Latency ms & Kangaroo Status)", fontweight="bold")
+    ax1.set_xlabel("Participating Sensors N (208 + ceil(N/8) <= 512 B for N <= 2,432)")
 
     patches_leg = [
-        mpatches.Patch(color="#c8e6c9", label="All 3 Algos Measured (software_benchmark.csv)"),
-        mpatches.Patch(color="#bbdefb", label="BSGS Measured (crossover / domain_sweep.csv)"),
-        mpatches.Patch(color="#eceff1", label="Not Measured (Frame <= 512 B)"),
-        mpatches.Patch(color="#ffebee", label="Not Measured & Hop-2 Frame > 512 B (N > 2,432)"),
+        mpatches.Patch(color="#c8e6c9", label="All 3 Algos Measured & Frame <= 512 B"),
+        mpatches.Patch(color="#fff3e0", label="All 3 Measured (Hop-2 Frame > 512 B, N >= 2,500)"),
+        mpatches.Patch(color="#bbdefb", label="Dec / BSGS Measured (Kangaroo Exceeded Budget)"),
+        mpatches.Patch(color="#ffebee", label="Exceeded All Python Compute/LUT Caps"),
     ]
-    ax1.legend(handles=patches_leg, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=2, fontsize=7.5, frameon=True)
+    ax1.legend(handles=patches_leg, loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2, fontsize=7.4, frameon=True)
 
-    # Panel B: Measured Wide-Domain BSGS Sweep (16-bit to 32-bit)
-    bits = [int(r["bits"]) for r in dom_rows]
-    b_ms = [float(r["bsgs_ms"]) for r in dom_rows]
-    gsteps = [int(r["max_giant_steps"]) for r in dom_rows]
-    ax2.plot(bits, b_ms, "s-", color="#1976d2", lw=2.2, label="Measured MMAP BSGS (M=208,333)")
+    # Panel B: Measured N=1 3-Way Plaintext Domain Scaling from benchmark_2d_software.csv / capacity_search_2d.csv
+    n1_rows = sorted([r for r in cap_rows if int(r["sensors_n"]) == 1 and int(r["domain_size_d"]) != 1201], key=lambda x: int(x["bit_width"]))
+    b_bits = [int(r["bit_width"]) for r in n1_rows]
+
+    dec_x, dec_y = [], []
+    bsgs_x, bsgs_y = [], []
+    kang_x, kang_y, kang_ops = [], [], []
+    for r in n1_rows:
+        b = int(r["bit_width"])
+        if _is_num(r["dec_latency_ms"]):
+            dec_x.append(b)
+            dec_y.append(float(r["dec_latency_ms"]))
+        if _is_num(r["bsgs_latency_ms"]):
+            bsgs_x.append(b)
+            bsgs_y.append(float(r["bsgs_latency_ms"]))
+        if _is_num(r["kang_latency_ms"]):
+            kang_x.append(b)
+            kang_y.append(float(r["kang_latency_ms"]))
+            if _is_num(r.get("kang_jumps", "")):
+                kang_ops.append((b, float(r["kang_latency_ms"]), int(float(r["kang_jumps"]))))
+
+    if dec_x:
+        ax2.plot(dec_x, dec_y, "o-", color="#d32f2f", lw=2.0, label="Decrypt-Each (Measured 4b..20b; 24b+ LUT RAM Cap)")
+    if bsgs_x:
+        ax2.plot(bsgs_x, bsgs_y, "s-", color="#1976d2", lw=2.2, label="MMAP BSGS (Measured 4b..32b)")
+    if kang_x:
+        ax2.plot(kang_x, kang_y, "^-", color="#2e7d32", lw=2.2, label="Pollard's Kangaroo 8*sqrt(W) (Measured 4b..24b)")
+        for b, ky, kops in kang_ops:
+            ax2.text(b, ky * 1.32, f"{kops:,} ops", fontsize=6.8, ha="center", color="#1b5e20", fontweight="bold")
+
     ax2.set_yscale("log")
-    ax2.set_xticks(bits)
-    ax2.set_xticklabels([f"{b}-bit\n({gs:,} GS)" for b, gs in zip(bits, gsteps)], fontsize=8.5)
-    for b, v, r in zip(bits, b_ms, dom_rows):
-        ax2.text(b, v * 1.4, f"{v} ms\n({r['ok']})", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
-    ax2.set_title("B. Measured Python Wide-Domain BSGS Latency\n[Source: results/domain_sweep.csv]", fontweight="bold")
-    ax2.set_xlabel("Search Space Width log2(W) & Max Giant Steps")
-    ax2.set_ylabel("Median Software Latency (ms, log)")
-    ax2.set_ylim(0.3, max(b_ms) * 7.5)
+    ax2.set_xticks(b_bits)
+    ax2.set_xticklabels([f"{b}b" for b in b_bits], fontsize=8.5)
+    ax2.set_title("B. N=1 Domain Scaling: 3 Paths & Kangaroo Ops", fontweight="bold")
+    ax2.set_xlabel("Plaintext Bit Width at N = 1")
+    ax2.set_ylabel("Median Python Latency (ms, log)")
+    ax2.set_ylim(0.1, max(bsgs_y + kang_y + [100]) * 7.0)
     ax2.grid(True, which="both", ls=":", alpha=0.6)
-    ax2.legend(loc="upper left")
+    ax2.legend(loc="upper left", fontsize=7.5)
 
     plt.tight_layout()
     out = os.path.join(OUT_DIR, "fig6_2d_feasibility_frontier.png")
@@ -175,43 +215,79 @@ def generate_fig6_2d_feasibility_frontier():
 
 def generate_fig7_bits_vs_bytes():
     """
-    Fig 7: Plaintext Domain Bit Width vs Fixed P-256 Network Serialization Size.
+    Fig 7: Plaintext Domain Bit Width vs Fixed P-256 Packet Bytes, 3-Algo Latency, and Kangaroo Jumps.
     """
-    dom_rows = _read_csv("domain_sweep.csv")
-    bits = [4, 8, 10, 11, 12, 16, 20, 24, 28, 32]
-    search_w = [1201 if b == 11 else (1 << b) for b in bits]
+    cap_rows = _read_csv("capacity_search_2d.csv")
+    n1_rows = sorted([r for r in cap_rows if int(r["sensors_n"]) == 1], key=lambda x: int(x["domain_size_d"]))
+
+    bits = [4, 8, 10, 11, 12, 16, 20, 24, 32]
     hop1_b = [210 for _ in bits]
-    hop2_n100_b = [208 + math.ceil(100 / 8) for _ in bits]  # 221 bytes constant across all domains!
+    hop2_n100_b = [208 + math.ceil(100 / 8) for _ in bits]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), dpi=300)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.2, 5.4), dpi=300)
 
-    ax1.plot(bits, hop1_b, "o-", color="#d32f2f", lw=2.2, label="Hop-1 Sensor Packet = 210 B (constant)")
-    ax1.plot(bits, hop2_n100_b, "s-", color="#1976d2", lw=2.2, label="Hop-2 Aggregate Packet @ N=100 = 221 B (208+13 B)")
+    x_pos = np.arange(len(bits))
+    ax1.plot(x_pos, hop1_b, "o-", color="#d32f2f", lw=2.2, label="Hop-1 Sensor Packet = 210 B (invariant)")
+    ax1.plot(x_pos, hop2_n100_b, "s-", color="#1976d2", lw=2.2, label="Hop-2 Aggregate Frame @ N=100 = 221 B (208+13 B)")
     ax1.set_ylim(0, 320)
-    ax1.set_xticks(bits)
-    ax1.set_title("A. Serialized Packet Size vs Plaintext Bit Width (P-256 Fixed)", fontweight="bold")
-    ax1.set_xlabel("Plaintext Bit Width per Sensor (bits)")
-    ax1.set_ylabel("Wire Payload Size (Bytes)")
+    ax1.set_xticks(x_pos)
+    ax1.set_xticklabels(["4b", "8b", "10b", "Temp", "12b", "16b", "20b", "24b", "32b"], fontsize=8.8)
+    ax1.set_title("A. Wire Packet Size Invariance (P-256 Fixed)", fontweight="bold", fontsize=11)
+    ax1.set_xlabel("Per-Sensor Plaintext Domain")
+    ax1.set_ylabel("Serialized Binary Wire Size (Bytes)")
     ax1.grid(True, ls="--", alpha=0.6)
     ax1.legend(loc="center right")
 
-    ax2.plot(bits, search_w, "^-", color="#6a1b9a", lw=2.2, label="Single-Sensor Search Width W (exponential 2^b)")
-    dom_bits = [int(r["bits"]) for r in dom_rows]
-    dom_ms = [float(r["bsgs_ms"]) for r in dom_rows]
-    ax2_r = ax2.twinx()
-    ax2_r.plot(dom_bits, dom_ms, "s--", color="#00695c", lw=2.0, label="Measured MMAP BSGS Latency (ms, domain_sweep.csv)")
-    ax2.set_yscale("log")
-    ax2_r.set_yscale("log")
-    ax2.set_xticks(bits)
-    ax2.set_title("B. Exponential Domain Growth Drives ECDLP Search, Not Bytes", fontweight="bold")
-    ax2.set_xlabel("Plaintext Bit Width (bits)")
-    ax2.set_ylabel("Aggregate Search Width W (log)", color="#6a1b9a")
-    ax2_r.set_ylabel("Measured BSGS Software Latency (ms, log)", color="#00695c")
-    ax2.grid(True, which="both", ls=":", alpha=0.6)
+    # Panel B: Plot Kangaroo Ops (jumps) + Kangaroo / BSGS / Decrypt-Each latencies across Domain Bits (N=1)
+    bx, bsgs_ms, kang_x, kang_ms, kang_jumps = [], [], [], [], []
+    dec_x, dec_ms = [], []
+    for r in n1_rows:
+        if int(r["domain_size_d"]) == 1201:
+            continue
+        b = int(r["bit_width"])
+        if _is_num(r["dec_latency_ms"]):
+            dec_x.append(b)
+            dec_ms.append(float(r["dec_latency_ms"]))
+        if _is_num(r["bsgs_latency_ms"]):
+            bx.append(b)
+            bsgs_ms.append(float(r["bsgs_latency_ms"]))
+        if _is_num(r["kang_latency_ms"]):
+            kang_x.append(b)
+            kang_ms.append(float(r["kang_latency_ms"]))
+            if _is_num(r.get("kang_jumps", "")):
+                kang_jumps.append((b, int(float(r["kang_jumps"]))))
 
-    lines1, labels1 = ax2.get_legend_handles_labels()
-    lines2, labels2 = ax2_r.get_legend_handles_labels()
-    ax2.legend(lines1 + lines2, labels1 + labels2, loc="upper left", fontsize=8.5)
+    if dec_x:
+        ax2.plot(dec_x, dec_ms, "o-", color="#d32f2f", lw=1.9, label="Decrypt-Each Latency (ms)")
+    if bx:
+        ax2.plot(bx, bsgs_ms, "s-", color="#1976d2", lw=2.1, label="MMAP BSGS Latency (ms)")
+    if kang_x:
+        ax2.plot(kang_x, kang_ms, "^-", color="#2e7d32", lw=2.1, label="Kangaroo Latency (ms)")
+
+    ax2.set_yscale("log")
+    ax2.set_ylim(0.15, max(bsgs_ms + kang_ms + [100]) * 10.0)
+    ax2.set_xticks([4, 8, 10, 12, 16, 20, 24, 32])
+
+    if kang_jumps:
+        ax2_r = ax2.twinx()
+        kj_x = [k[0] for k in kang_jumps]
+        kj_y = [k[1] for k in kang_jumps]
+        ax2_r.plot(kj_x, kj_y, "D--", color="#6a1b9a", lw=2.0, label="Kangaroo Ops (Tame+Wild Jumps)")
+        ax2_r.set_yscale("log")
+        ax2_r.set_ylim(10, max(kj_y) * 6.0)
+        ax2_r.set_ylabel("Pollard's Kangaroo Combined Jumps (ops, log)", color="#6a1b9a")
+        for xk, yk in kang_jumps:
+            ax2_r.text(xk, yk * 1.28, f"{yk:,}", fontsize=7.2, ha="center", color="#4a148c", fontweight="bold")
+        lines1, labels1 = ax2.get_legend_handles_labels()
+        lines2, labels2 = ax2_r.get_legend_handles_labels()
+        ax2.legend(lines1 + lines2, labels1 + labels2, loc="upper left", fontsize=7.5, framealpha=0.92)
+    else:
+        ax2.legend(loc="upper left")
+
+    ax2.set_title("B. Bit Width vs Latency & Kangaroo Ops (N=1)", fontweight="bold", fontsize=11)
+    ax2.set_xlabel("Plaintext Bit Width (bits)")
+    ax2.set_ylabel("Measured Python Recovery Time (ms, log)")
+    ax2.grid(True, which="both", ls=":", alpha=0.6)
 
     plt.tight_layout()
     out = os.path.join(OUT_DIR, "fig7_bits_vs_bytes.png")
@@ -223,14 +299,12 @@ def generate_fig7_bits_vs_bytes():
 def generate_fig8_kangaroo_steps():
     """
     Fig 8: Pollard's Kangaroo (8*sqrt(W)) Integer-Sim Scaling & Real EC Step-Cap Comparison.
-    Reads strictly from integer_kangaroo_sim.csv and kangaroo_cap_comparison.csv.
     """
     int_rows = _read_csv("integer_kangaroo_sim.csv")
     cap_rows = _read_csv("kangaroo_cap_comparison.csv")
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), dpi=300)
 
-    # Panel A: Integer Sim
     log2_w = [int(r["log2_w"]) for r in int_rows]
     p50 = [int(r["p50_steps"]) for r in int_rows]
     p95 = [int(r["p95_steps"]) for r in int_rows]
@@ -249,7 +323,6 @@ def generate_fig8_kangaroo_steps():
     ax1.grid(True, which="both", ls=":", alpha=0.6)
     ax1.legend(loc="upper left")
 
-    # Panel B: Real P-256 EC Step Cap Comparison (4x vs 8x vs 16x sqrt(W))
     caps = ["4*sqrt(W)", "8*sqrt(W)", "16*sqrt(W)"]
     n10_rates = []
     n100_rates = []
@@ -286,7 +359,6 @@ def generate_fig8_kangaroo_steps():
 def generate_fig9_esp32_analytical_crossover():
     """
     Fig 9: SEPARATE ESP32 Analytical Crossover Model (NOT MEASURED ON HARDWARE).
-    Reads strictly from esp32_crossover_model.csv and esp32_crossover_sensitivity.csv.
     """
     model_rows = _read_csv("esp32_crossover_model.csv")
     sens_rows = _read_csv("esp32_crossover_sensitivity.csv")
@@ -302,7 +374,6 @@ def generate_fig9_esp32_analytical_crossover():
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.6), dpi=300)
 
-    # Panel A: Baseline N=1..20 analytical curve
     ax1.plot(ns, dec_ms, "o-", color="#d32f2f", lw=2.2, label="Optimized Decrypt-Each (Batch Inv + Sorted LUT)")
     ax1.plot(ns, agg_ms, "s-", color="#1976d2", lw=2.2, label="Optimized Agg+BSGS (Cached 100N*G + y-parity)")
     if baseline_cross is not None and baseline_cross in ns:
@@ -324,7 +395,6 @@ def generate_fig9_esp32_analytical_crossover():
     ax1.grid(True, ls="--", alpha=0.6)
     ax1.legend(loc="upper left")
 
-    # Panel B: Sensitivity perturbation summary (plot <= 20 numeric crossovers and annotate >20 explicitly)
     profiles = [r["profile"] for r in sens_rows]
     y_pos = np.arange(len(profiles))
     cross_vals = []

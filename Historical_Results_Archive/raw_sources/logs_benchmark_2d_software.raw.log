@@ -1,0 +1,149 @@
+2D Software Benchmark Started: 2026-12-23 19:53:19 (seed=20261223, M=208333)
+  -> LUT built: 16 entries in 2.1 ms (~0.00 MB Python dict peak)
+  N=1     W=16             | Dec=0.7194    (10/10) | BSGS=2.1711    (10/10, GS=1) | Kang=41.4572   (5/5, jumps=45, dp=1) -> Fastest: Decrypt-Each
+  N=2     W=31             | Dec=2.2264    (10/10) | BSGS=1.4289    (10/10, GS=1) | Kang=40.5715   (5/5, jumps=52, dp=1) -> Fastest: MMAP BSGS
+  N=5     W=76             | Dec=3.2173    (10/10) | BSGS=1.3352    (10/10, GS=1) | Kang=20.5342   (5/5, jumps=20, dp=1) -> Fastest: MMAP BSGS
+  N=6     W=91             | Dec=3.3231    (10/10) | BSGS=1.1529    (10/10, GS=1) | Kang=16.9146   (5/5, jumps=18, dp=2) -> Fastest: MMAP BSGS
+  N=10    W=151            | Dec=4.493     (10/10) | BSGS=1.1584    (10/10, GS=1) | Kang=21.5893   (5/5, jumps=30, dp=2) -> Fastest: MMAP BSGS
+  N=25    W=376            | Dec=11.8744   (5/5) | BSGS=1.0209    (10/10, GS=1) | Kang=31.1852   (5/5, jumps=44, dp=1) -> Fastest: MMAP BSGS
+  N=50    W=751            | Dec=23.209    (5/5) | BSGS=1.1202    (10/10, GS=1) | Kang=62.813    (5/5, jumps=109, dp=5) -> Fastest: MMAP BSGS
+  N=100   W=1,501          | Dec=61.5893   (5/5) | BSGS=1.3504    (10/10, GS=1) | Kang=67.5414   (5/5, jumps=90, dp=4) -> Fastest: MMAP BSGS
+  N=250   W=3,751          | Dec=260.4488  (3/3) | BSGS=3.0185    (10/10, GS=1) | Kang=361.9226  (5/5, jumps=346, dp=19) -> Fastest: MMAP BSGS
+  N=500   W=7,501          | Dec=282.1601  (3/3) | BSGS=1.2085    (10/10, GS=1) | Kang=457.8653  (5/5, jumps=847, dp=47) -> Fastest: MMAP BSGS
+  N=1000  W=15,001         | Dec=510.0661  (3/3) | BSGS=1.3301    (10/10, GS=1) | Kang=273.9798  (5/5, jumps=489, dp=30) -> Fastest: MMAP BSGS
+  N=2432  W=36,481         | Dec=1215.5568 (2/2) | BSGS=1.1215    (10/10, GS=1) | Kang=293.9331  (3/3, jumps=535, dp=36) -> Fastest: MMAP BSGS
+  N=2500  W=37,501         | Dec=1347.7282 (2/2) | BSGS=1.2761    (10/10, GS=1) | Kang=623.6721  (3/3, jumps=1189, dp=78) -> Fastest: MMAP BSGS
+  N=5000  W=75,001         | Dec=2537.8867 (1/1) | BSGS=1.0422    (10/10, GS=1) | Kang=576.2521  (3/3, jumps=1090, dp=72) -> Fastest: MMAP BSGS
+  N=10000 W=150,001        | Dec=4957.7814 (1/1) | BSGS=1.0896    (10/10, GS=1) | Kang=259.3863  (3/3, jumps=491, dp=35) -> Fastest: MMAP BSGS
+  -> LUT built: 256 entries in 5.7 ms (~0.02 MB Python dict peak)
+  N=1     W=256            | Dec=0.5527    (10/10) | BSGS=1.7024    (10/10, GS=1) | Kang=33.5496   (5/5, jumps=42, dp=1) -> Fastest: Decrypt-Each
+  N=2     W=511            | Dec=0.923     (10/10) | BSGS=1.2615    (10/10, GS=1) | Kang=40.8974   (5/5, jumps=60, dp=1) -> Fastest: Decrypt-Each
+  N=5     W=1,276          | Dec=3.3268    (10/10) | BSGS=1.5166    (10/10, GS=1) | Kang=85.5744   (5/5, jumps=148, dp=7) -> Fastest: MMAP BSGS
+  N=6     W=1,531          | Dec=2.9293    (10/10) | BSGS=1.0541    (10/10, GS=1) | Kang=43.1518   (5/5, jumps=71, dp=6) -> Fastest: MMAP BSGS
+  N=10    W=2,551          | Dec=4.9227    (10/10) | BSGS=1.0321    (10/10, GS=1) | Kang=79.425    (5/5, jumps=149, dp=6) -> Fastest: MMAP BSGS
+  N=25    W=6,376          | Dec=13.6568   (5/5) | BSGS=1.097     (10/10, GS=1) | Kang=179.0122  (5/5, jumps=331, dp=19) -> Fastest: MMAP BSGS
+  N=50    W=12,751         | Dec=25.9324   (5/5) | BSGS=1.0398    (10/10, GS=1) | Kang=397.3997  (5/5, jumps=768, dp=43) -> Fastest: MMAP BSGS
+  N=100   W=25,501         | Dec=51.8022   (5/5) | BSGS=1.0162    (10/10, GS=1) | Kang=123.9782  (3/3, jumps=234, dp=19) -> Fastest: MMAP BSGS
+  N=250   W=63,751         | Dec=130.5125  (3/3) | BSGS=2.0858    (10/10, GS=1) | Kang=387.4253  (3/3, jumps=539, dp=33) -> Fastest: MMAP BSGS
+  N=500   W=127,501        | Dec=299.2331  (3/3) | BSGS=2.0905    (10/10, GS=1) | Kang=660.9128  (3/3, jumps=1044, dp=64) -> Fastest: MMAP BSGS
+  N=1000  W=255,001        | Dec=602.4528  (3/3) | BSGS=1.896     (10/10, GS=2) | Kang=914.5057  (3/3, jumps=962, dp=60) -> Fastest: MMAP BSGS
+  N=2432  W=620,161        | Dec=2339.3275 (2/2) | BSGS=4.6571    (10/10, GS=3) | Kang=2598.661  (2/2, jumps=2270, dp=142) -> Fastest: MMAP BSGS
+  N=2500  W=637,501        | Dec=2800.8149 (2/2) | BSGS=4.7304    (10/10, GS=4) | Kang=1825.997  (2/2, jumps=1656, dp=111) -> Fastest: MMAP BSGS
+  N=5000  W=1,275,001      | Dec=5271.19   (1/1) | BSGS=7.2       (10/10, GS=7) | Kang=1237.8087 (2/2, jumps=1102, dp=64) -> Fastest: MMAP BSGS
+  N=10000 W=2,550,001      | Dec=9963.6212 (1/1) | BSGS=12.6061   (5/5, GS=13) | Kang=2628.8474 (2/2, jumps=2574, dp=146) -> Fastest: MMAP BSGS
+  -> LUT built: 1,024 entries in 32.7 ms (~0.11 MB Python dict peak)
+  N=1     W=1,024          | Dec=1.1762    (10/10) | BSGS=2.8504    (10/10, GS=1) | Kang=96.6913   (5/5, jumps=98, dp=5) -> Fastest: Decrypt-Each
+  N=2     W=2,047          | Dec=0.9983    (10/10) | BSGS=1.5955    (10/10, GS=1) | Kang=79.2808   (5/5, jumps=138, dp=3) -> Fastest: Decrypt-Each
+  N=5     W=5,116          | Dec=2.4286    (10/10) | BSGS=1.41      (10/10, GS=1) | Kang=385.0091  (5/5, jumps=674, dp=38) -> Fastest: MMAP BSGS
+  N=6     W=6,139          | Dec=3.3175    (10/10) | BSGS=1.8251    (10/10, GS=1) | Kang=56.0875   (5/5, jumps=90, dp=5) -> Fastest: MMAP BSGS
+  N=10    W=10,231         | Dec=5.3646    (10/10) | BSGS=1.3888    (10/10, GS=1) | Kang=110.4259  (5/5, jumps=190, dp=13) -> Fastest: MMAP BSGS
+  N=25    W=25,576         | Dec=12.8204   (5/5) | BSGS=1.3154    (10/10, GS=1) | Kang=348.2432  (3/3, jumps=655, dp=46) -> Fastest: MMAP BSGS
+  N=50    W=51,151         | Dec=25.9941   (5/5) | BSGS=1.3948    (10/10, GS=1) | Kang=103.8785  (3/3, jumps=180, dp=16) -> Fastest: MMAP BSGS
+  N=100   W=102,301        | Dec=49.8237   (5/5) | BSGS=1.3473    (10/10, GS=1) | Kang=421.6332  (3/3, jumps=743, dp=52) -> Fastest: MMAP BSGS
+  N=250   W=255,751        | Dec=141.565   (3/3) | BSGS=2.2262    (10/10, GS=2) | Kang=676.3265  (3/3, jumps=637, dp=43) -> Fastest: MMAP BSGS
+  N=500   W=511,501        | Dec=506.1107  (3/3) | BSGS=3.6827    (10/10, GS=3) | Kang=1238.4305 (2/2, jumps=1647, dp=108) -> Fastest: MMAP BSGS
+  N=1000  W=1,023,001      | Dec=557.0744  (3/3) | BSGS=2.3913    (10/10, GS=5) | Kang=1838.8207 (2/2, jumps=3314, dp=230) -> Fastest: MMAP BSGS
+  N=2432  W=2,487,937      | Dec=1451.6604 (2/2) | BSGS=4.594     (5/5, GS=12) | Kang=3843.2343 (2/2, jumps=3830, dp=245) -> Fastest: MMAP BSGS
+  N=2500  W=2,557,501      | Dec=2584.2144 (2/2) | BSGS=7.947     (5/5, GS=13) | Kang=983.9225  (2/2, jumps=962, dp=62) -> Fastest: MMAP BSGS
+  N=5000  W=5,115,001      | Dec=4789.5053 (1/1) | BSGS=11.0817   (5/5, GS=25) | Kang=1671.7281 (1/1, jumps=1519, dp=85) -> Fastest: MMAP BSGS
+  N=10000 W=10,230,001     | Dec=10135.8875 (1/1) | BSGS=22.6794   (5/5, GS=50) | Kang=10360.8696 (1/1, jumps=10329, dp=607) -> Fastest: MMAP BSGS
+  -> LUT built: 1,201 entries in 554.3 ms (~0.13 MB Python dict peak)
+  N=1     W=1,201          | Dec=0.9347    (10/10) | BSGS=2.2577    (10/10, GS=1) | Kang=156.3727  (5/5, jumps=155, dp=5) -> Fastest: Decrypt-Each
+  N=2     W=2,401          | Dec=1.4304    (10/10) | BSGS=3.0042    (10/10, GS=1) | Kang=45.4915   (5/5, jumps=35, dp=2) -> Fastest: Decrypt-Each
+  N=5     W=6,001          | Dec=5.3       (10/10) | BSGS=2.6687    (10/10, GS=1) | Kang=271.5509  (5/5, jumps=242, dp=9) -> Fastest: MMAP BSGS
+  N=6     W=7,201          | Dec=6.8088    (10/10) | BSGS=1.9547    (10/10, GS=1) | Kang=547.773   (5/5, jumps=498, dp=29) -> Fastest: MMAP BSGS
+  N=10    W=12,001         | Dec=10.8548   (10/10) | BSGS=3.1826    (10/10, GS=1) | Kang=124.9129  (5/5, jumps=123, dp=4) -> Fastest: MMAP BSGS
+  N=25    W=30,001         | Dec=27.5188   (5/5) | BSGS=2.6598    (10/10, GS=1) | Kang=196.3643  (3/3, jumps=176, dp=9) -> Fastest: MMAP BSGS
+  N=50    W=60,001         | Dec=50.7476   (5/5) | BSGS=2.8969    (10/10, GS=1) | Kang=1275.3937 (3/3, jumps=1217, dp=67) -> Fastest: MMAP BSGS
+  N=100   W=120,001        | Dec=101.5418  (5/5) | BSGS=3.0061    (10/10, GS=1) | Kang=394.9592  (3/3, jumps=345, dp=26) -> Fastest: MMAP BSGS
+  N=250   W=300,001        | Dec=260.57    (3/3) | BSGS=3.1669    (10/10, GS=2) | Kang=994.6462  (2/2, jumps=956, dp=63) -> Fastest: MMAP BSGS
+  N=500   W=600,001        | Dec=519.9448  (3/3) | BSGS=3.0005    (10/10, GS=3) | Kang=1148.9031 (2/2, jumps=1111, dp=70) -> Fastest: MMAP BSGS
+  N=1000  W=1,200,001      | Dec=1076.5497 (3/3) | BSGS=4.741     (10/10, GS=6) | Kang=1947.7594 (2/2, jumps=1813, dp=114) -> Fastest: MMAP BSGS
+  N=2432  W=2,918,401      | Dec=2537.2332 (2/2) | BSGS=12.3041   (5/5, GS=15) | Kang=2777.3554 (2/2, jumps=2696, dp=150) -> Fastest: MMAP BSGS
+  N=2500  W=3,000,001      | Dec=2662.3342 (2/2) | BSGS=15.4034   (5/5, GS=15) | Kang=3526.529  (2/2, jumps=3295, dp=222) -> Fastest: MMAP BSGS
+  N=5000  W=6,000,001      | Dec=5149.5363 (1/1) | BSGS=20.8712   (5/5, GS=29) | Kang=4368.0878 (1/1, jumps=4293, dp=259) -> Fastest: MMAP BSGS
+  N=10000 W=12,000,001     | Dec=10301.5697 (1/1) | BSGS=44.4596   (5/5, GS=58) | Kang=11803.5458 (1/1, jumps=11472, dp=708) -> Fastest: MMAP BSGS
+  -> LUT built: 4,096 entries in 123.6 ms (~0.49 MB Python dict peak)
+  N=1     W=4,096          | Dec=1.1664    (10/10) | BSGS=2.4765    (10/10, GS=1) | Kang=152.7197  (5/5, jumps=139, dp=6) -> Fastest: Decrypt-Each
+  N=2     W=8,191          | Dec=1.583     (10/10) | BSGS=2.6965    (10/10, GS=1) | Kang=129.9653  (5/5, jumps=109, dp=8) -> Fastest: Decrypt-Each
+  N=5     W=20,476         | Dec=5.6529    (10/10) | BSGS=2.6491    (10/10, GS=1) | Kang=329.5513  (3/3, jumps=302, dp=23) -> Fastest: MMAP BSGS
+  N=6     W=24,571         | Dec=5.9871    (10/10) | BSGS=2.797     (10/10, GS=1) | Kang=1648.0283 (3/3, jumps=1605, dp=83) -> Fastest: MMAP BSGS
+  N=10    W=40,951         | Dec=9.2113    (10/10) | BSGS=2.6988    (10/10, GS=1) | Kang=384.3794  (3/3, jumps=367, dp=19) -> Fastest: MMAP BSGS
+  N=25    W=102,376        | Dec=22.5289   (5/5) | BSGS=2.8583    (10/10, GS=1) | Kang=1331.6879 (3/3, jumps=1332, dp=96) -> Fastest: MMAP BSGS
+  N=50    W=204,751        | Dec=49.4616   (5/5) | BSGS=2.8038    (10/10, GS=1) | Kang=1462.5216 (3/3, jumps=1409, dp=92) -> Fastest: MMAP BSGS
+  N=100   W=409,501        | Dec=107.6842  (5/5) | BSGS=2.6396    (10/10, GS=2) | Kang=2611.3174 (2/2, jumps=2391, dp=163) -> Fastest: MMAP BSGS
+  N=250   W=1,023,751      | Dec=275.0376  (3/3) | BSGS=4.7401    (10/10, GS=5) | Kang=3390.1404 (2/2, jumps=3207, dp=238) -> Fastest: MMAP BSGS
+  N=500   W=2,047,501      | Dec=507.2824  (3/3) | BSGS=7.4788    (10/10, GS=10) | Kang=1693.6613 (2/2, jumps=1591, dp=79) -> Fastest: MMAP BSGS
+  N=1000  W=4,095,001      | Dec=1075.6371 (3/3) | BSGS=15.2      (5/5, GS=20) | Kang=12890.0962 (1/1, jumps=12394, dp=775) -> Fastest: MMAP BSGS
+  N=2432  W=9,959,041      | Dec=2425.7078 (2/2) | BSGS=25.3304   (5/5, GS=48) | Kang=6928.4046 (1/1, jumps=6693, dp=405) -> Fastest: MMAP BSGS
+  N=2500  W=10,237,501     | Dec=2480.0654 (2/2) | BSGS=48.1277   (5/5, GS=50) | Kang=10166.4454 (1/1, jumps=10477, dp=619) -> Fastest: MMAP BSGS
+  N=5000  W=20,475,001     | Dec=4980.4781 (1/1) | BSGS=38.3418   (5/5, GS=99) | Kang=14275.1075 (1/1, jumps=14381, dp=897) -> Fastest: MMAP BSGS
+  N=10000 W=40,950,001     | Dec=9998.7254 (1/1) | BSGS=79.6098   (5/5, GS=197) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  -> LUT built: 65,536 entries in 1875.7 ms (~8.24 MB Python dict peak)
+  N=1     W=65,536         | Dec=0.9463    (10/10) | BSGS=2.7249    (10/10, GS=1) | Kang=895.7308  (3/3, jumps=930, dp=61) -> Fastest: Decrypt-Each
+  N=2     W=131,071        | Dec=1.6993    (10/10) | BSGS=1.9016    (10/10, GS=1) | Kang=690.8264  (3/3, jumps=660, dp=56) -> Fastest: Decrypt-Each
+  N=5     W=327,676        | Dec=4.9677    (10/10) | BSGS=2.6627    (10/10, GS=2) | Kang=288.9945  (2/2, jumps=274, dp=22) -> Fastest: MMAP BSGS
+  N=6     W=393,211        | Dec=6.0519    (10/10) | BSGS=2.5127    (10/10, GS=2) | Kang=579.4169  (2/2, jumps=866, dp=60) -> Fastest: MMAP BSGS
+  N=10    W=655,351        | Dec=5.1136    (10/10) | BSGS=1.8735    (10/10, GS=4) | Kang=2796.0739 (2/2, jumps=3888, dp=231) -> Fastest: MMAP BSGS
+  N=25    W=1,638,376      | Dec=15.7625   (5/5) | BSGS=6.475     (10/10, GS=8) | Kang=1384.0861 (2/2, jumps=1822, dp=92) -> Fastest: MMAP BSGS
+  N=50    W=3,276,751      | Dec=47.6456   (5/5) | BSGS=8.2665    (5/5, GS=16) | Kang=5476.5236 (2/2, jumps=6792, dp=428) -> Fastest: MMAP BSGS
+  N=100   W=6,553,501      | Dec=67.7057   (5/5) | BSGS=11.5062   (5/5, GS=32) | Kang=1927.6821 (1/1, jumps=2619, dp=161) -> Fastest: MMAP BSGS
+  N=250   W=16,383,751     | Dec=234.0462  (3/3) | BSGS=45.4385   (5/5, GS=79) | Kang=5886.8206 (1/1, jumps=10003, dp=619) -> Fastest: MMAP BSGS
+  N=500   W=32,767,501     | Dec=289.4788  (3/3) | BSGS=44.3599   (5/5, GS=158) | Kang=6946.7011 (1/1, jumps=10950, dp=679) -> Fastest: MMAP BSGS
+  N=1000  W=65,535,001     | Dec=567.725   (3/3) | BSGS=108.9078  (3/3, GS=315) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=2432  W=159,381,121    | Dec=1504.4307 (2/2) | BSGS=276.783   (3/3, GS=766) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=2500  W=163,837,501    | Dec=1558.5652 (2/2) | BSGS=173.8049  (3/3, GS=787) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=5000  W=327,675,001    | Dec=3163.0929 (1/1) | BSGS=579.8701  (3/3, GS=1573) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=10000 W=655,350,001    | Dec=5923.682  (1/1) | BSGS=1018.0159 (2/2, GS=3146) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  -> LUT built: 1,048,576 entries in 20325.5 ms (~131.99 MB Python dict peak)
+  N=1     W=1,048,576      | Dec=0.7367    (10/10) | BSGS=1.8258    (10/10, GS=6) | Kang=616.9928  (2/2, jumps=1094, dp=60) -> Fastest: Decrypt-Each
+  N=2     W=2,097,151      | Dec=1.037     (10/10) | BSGS=3.2965    (5/5, GS=11) | Kang=1945.3443 (2/2, jumps=3442, dp=220) -> Fastest: Decrypt-Each
+  N=5     W=5,242,876      | Dec=2.7461    (10/10) | BSGS=7.2614    (5/5, GS=26) | Kang=1160.1656 (1/1, jumps=2018, dp=120) -> Fastest: Decrypt-Each
+  N=6     W=6,291,451      | Dec=3.1123    (10/10) | BSGS=8.7964    (5/5, GS=31) | Kang=4972.8863 (1/1, jumps=8913, dp=536) -> Fastest: Decrypt-Each
+  N=10    W=10,485,751     | Dec=5.5181    (10/10) | BSGS=18.0312   (5/5, GS=51) | Kang=4317.2105 (1/1, jumps=7342, dp=451) -> Fastest: Decrypt-Each
+  N=25    W=26,214,376     | Dec=15.3134   (5/5) | BSGS=37.8391   (5/5, GS=126) | Kang=4441.8994 (1/1, jumps=7809, dp=507) -> Fastest: Decrypt-Each
+  N=50    W=52,428,751     | Dec=27.3061   (5/5) | BSGS=2.6606    (3/3, GS=252) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=100   W=104,857,501    | Dec=56.9608   (5/5) | BSGS=73.5199   (3/3, GS=504) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: Decrypt-Each
+  N=250   W=262,143,751    | Dec=136.855   (3/3) | BSGS=451.2749  (3/3, GS=1259) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: Decrypt-Each
+  N=500   W=524,287,501    | Dec=292.8493  (3/3) | BSGS=452.5821  (2/2, GS=2517) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: Decrypt-Each
+  N=1000  W=1,048,575,001  | Dec=577.4946  (3/3) | BSGS=655.2719  (2/2, GS=5034) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: Decrypt-Each
+  N=2432  W=2,550,134,401  | Dec=1380.158  (2/2) | BSGS=4350.558  (1/1, GS=12241) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: Decrypt-Each
+  N=2500  W=2,621,437,501  | Dec=1419.8855 (2/2) | BSGS=72.3011   (1/1, GS=12583) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=5000  W=5,242,875,001  | Dec=2872.8864 (1/1) | BSGS=10585.2711 (1/1, GS=25166) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: Decrypt-Each
+  N=10000 W=10,485,750,001 | Dec=5835.222  (1/1) | BSGS=Cap exceeded (0/0, GS=50332) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: Decrypt-Each
+
+[Domain 24-bit (ADC24), D=16,777,216] Infeasible LUT (16,777,216 entries > 1,048,576 practical Python RAM/init limit)
+  N=1     W=16,777,216     | Dec=Infeasible (0/0) | BSGS=7.8594    (5/5, GS=81) | Kang=5371.1053 (1/1, jumps=9290, dp=606) -> Fastest: MMAP BSGS
+  N=2     W=33,554,431     | Dec=Infeasible (0/0) | BSGS=32.0371   (5/5, GS=162) | Kang=53953.4818 (0/1, jumps=92688, dp=1024) -> Fastest: MMAP BSGS
+  N=5     W=83,886,076     | Dec=Infeasible (0/0) | BSGS=130.9579  (3/3, GS=403) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=6     W=100,663,291    | Dec=Infeasible (0/0) | BSGS=132.5023  (3/3, GS=484) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=10    W=167,772,151    | Dec=Infeasible (0/0) | BSGS=271.1864  (3/3, GS=806) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=25    W=419,430,376    | Dec=Infeasible (0/0) | BSGS=529.2814  (2/2, GS=2014) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=50    W=838,860,751    | Dec=Infeasible (0/0) | BSGS=1086.3181 (2/2, GS=4027) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=100   W=1,677,721,501  | Dec=Infeasible (0/0) | BSGS=2091.9417 (2/2, GS=8054) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=250   W=4,194,303,751  | Dec=Infeasible (0/0) | BSGS=3426.4952 (1/1, GS=20133) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=500   W=8,388,607,501  | Dec=Infeasible (0/0) | BSGS=11458.5721 (1/1, GS=40266) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=1000  W=16,777,215,001 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=80531) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=2432  W=40,802,186,881 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=195851) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=2500  W=41,943,037,501 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=201327) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=5000  W=83,886,075,001 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=402654) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=10000 W=167,772,150,001 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=805308) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+
+[Domain 32-bit (Unsigned32), D=4,294,967,296] Infeasible LUT (4,294,967,296 entries > 1,048,576 practical Python RAM/init limit)
+  N=1     W=4,294,967,296  | Dec=Infeasible (0/0) | BSGS=5108.4219 (1/1, GS=20616) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=2     W=8,589,934,591  | Dec=Infeasible (0/0) | BSGS=5742.9088 (1/1, GS=41232) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: MMAP BSGS
+  N=5     W=21,474,836,476 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=103080) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=6     W=25,769,803,771 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=123696) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=10    W=42,949,672,951 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=206159) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=25    W=107,374,182,376 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=515397) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=50    W=214,748,364,751 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=1030794) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=100   W=429,496,729,501 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=2061588) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=250   W=1,073,741,823,751 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=5153970) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=500   W=2,147,483,647,501 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=10307939) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=1000  W=4,294,967,295,001 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=20615877) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=2432  W=10,445,360,461,441 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=50137811) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=2500  W=10,737,418,237,501 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=51539691) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=5000  W=21,474,836,475,001 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=103079381) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+  N=10000 W=42,949,672,950,001 | Dec=Infeasible (0/0) | BSGS=Cap exceeded (0/0, GS=206158761) | Kang=Cap exceeded (0/0, jumps=N/A, dp=N/A) -> Fastest: None feasible in cap
+
+Completed 135 2D cells in 587.77s.

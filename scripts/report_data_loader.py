@@ -100,6 +100,7 @@ def load_full_report_context() -> Dict[str, Any]:
     int_rows = _read_csv_dicts(os.path.join(RESULTS_DIR, "integer_kangaroo_sim.csv"))
     syn_rows = _read_csv_dicts(os.path.join(RESULTS_DIR, "synthetic_scaling.csv"))
     cap2d_rows = _read_csv_dicts(os.path.join(RESULTS_DIR, "capacity_search_2d.csv"))
+    bench2d_rows = _read_csv_dicts(os.path.join(RESULTS_DIR, "benchmark_2d_software.csv"))
     g2_rows = _read_csv_dicts(os.path.join(RESULTS_DIR, "graph2_quantization_error.csv"))
     g3_rows = _read_csv_dicts(os.path.join(RESULTS_DIR, "graph3_aggregation_correctness.csv"))
     g4_rows = _read_csv_dicts(os.path.join(RESULTS_DIR, "graph4_edge_case_boundaries.csv"))
@@ -262,10 +263,41 @@ def load_full_report_context() -> Dict[str, Any]:
         "machine_env": _read_text(os.path.join(LOGS_DIR, "machine_env.txt")),
         "pytest_all": _read_text(os.path.join(LOGS_DIR, "pytest_all.log")),
         "benchmark_software": _read_text(os.path.join(LOGS_DIR, "benchmark_software.raw.log")),
+        "benchmark_2d_software": _read_text(os.path.join(LOGS_DIR, "benchmark_2d_software.raw.log")),
         "sweep": _read_text(os.path.join(LOGS_DIR, "sweep.raw.log")),
         "cross": _read_text(os.path.join(LOGS_DIR, "cross.raw.log")),
         "esp32_model": _read_text(os.path.join(LOGS_DIR, "esp32_crossover_model.log")),
     }
+
+    # Summarize max measured software domain & aggregate range by participating nodes N + transmitted bytes
+    def _is_f(val: str) -> bool:
+        try:
+            float(val)
+            return True
+        except (TypeError, ValueError):
+            return False
+
+    node_capacity_summary = []
+    seen_ns = sorted({int(r["sensors_n"]) for r in cap2d_rows})
+    for n_val in seen_ns:
+        rows_n = [r for r in cap2d_rows if int(r["sensors_n"]) == n_val]
+        dec_ok_rows = [r for r in rows_n if _is_f(r.get("dec_latency_ms", "")) and not str(r.get("dec_status", "")).startswith("0/")]
+        bsgs_ok_rows = [r for r in rows_n if _is_f(r.get("bsgs_latency_ms", "")) and not str(r.get("bsgs_ok", "")).startswith("0/")]
+        kang_ok_rows = [r for r in rows_n if _is_f(r.get("kang_latency_ms", "")) and not str(r.get("kang_ec_ok", "")).startswith("0/")]
+        max_dec = max(dec_ok_rows, key=lambda x: int(x["domain_size_d"])) if dec_ok_rows else None
+        max_bsgs = max(bsgs_ok_rows, key=lambda x: int(x["domain_size_d"])) if bsgs_ok_rows else None
+        max_kang = max(kang_ok_rows, key=lambda x: int(x["domain_size_d"])) if kang_ok_rows else None
+        hop2_b = 208 + math.ceil(n_val / 8)
+        node_capacity_summary.append({
+            "n": n_val,
+            "hop1_cum_bytes": 210 * n_val,
+            "hop2_bytes": hop2_b,
+            "within_512b": "Yes (<=512B)" if hop2_b <= 512 else f"Over ({hop2_b}B>512B)",
+            "temp_w": n_val * 1200 + 1,
+            "dec_max": f"{max_dec['bit_width']}b (W={int(max_dec['search_width_w']):,})" if max_dec else "LUT RAM Cap",
+            "bsgs_max": f"{max_bsgs['bit_width']}b (W={int(max_bsgs['search_width_w']):,})" if max_bsgs else "GS Cap",
+            "kang_max": f"{max_kang['bit_width']}b (W={int(max_kang['search_width_w']):,}, {max_kang.get('kang_jumps','?')} ops)" if max_kang else "Step/Budget Cap",
+        })
 
     return {
         "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -282,6 +314,8 @@ def load_full_report_context() -> Dict[str, Any]:
         "int_rows": int_rows,
         "syn_rows": syn_rows,
         "cap2d_rows": cap2d_rows,
+        "bench2d_rows": bench2d_rows,
+        "node_capacity_summary": node_capacity_summary,
         "g3_rows": g3_rows,
         "g4_rows": g4_rows,
         "sec_rows": sec_rows,

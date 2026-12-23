@@ -19,5 +19,5 @@ This archive consolidates **only** verifiable software benchmark CSVs, raw termi
 | Test & Record Counts + Default Kangaroo Cap | Stated 75/79/80 test passes; Kangaroo default cap 4*sqrt(W); inconsistent month counts | Verified via pytest and src/kangaroo.py | Updated Kangaroo cap to 8*ceil(sqrt(W)) iterations; use exact pytest count from latest test_results.xml |
 
 ## 3. Verified Raw Sources Preserved
-- Total raw source files archived in `Historical_Results_Archive/raw_sources/`: **32**
+- Total raw source files archived in `Historical_Results_Archive/raw_sources/`: **34**
 - Total consolidated rows in `Complete_Consolidated_Dataset.csv`: **90** (zero duplicates, zero silicon rows).

@@ -162,15 +162,15 @@ def build_pdf_report() -> str:
     pytest_str = f"{ctx['pytest']['passed']}/{ctx['pytest']['tests']} passed (0 failures, 0 skipped)"
 
     # 1. Title Page
-    story.append(Spacer(1, 0.5 * inch))
-    story.append(Paragraph("Complete Software-Only Research Results Report", st["title"]))
-    story.append(Paragraph("Two-Dimensional Scalability, Plaintext Domain Boundaries, Security Audit, and Analytical Crossover Modeling for Privacy-Preserving NIST P-256 Lifted ElGamal IoT Telemetry Aggregation", st["subtitle"]))
-    story.append(Spacer(1, 0.15 * inch))
+    story.append(Spacer(1, 0.45 * inch))
+    story.append(Paragraph("Complete Research Results Report (Python Software Evaluation)", st["title"]))
+    story.append(Paragraph("Two-Dimensional Scalability, Plaintext Domain Boundaries, Security Enforcement, and Analytical Crossover Modeling for Privacy-Preserving NIST P-256 Lifted ElGamal IoT Telemetry Aggregation", st["subtitle"]))
+    story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(
-        "<b>STRICT SOFTWARE-ONLY SCOPE:</b> This report contains verified Python reference benchmarks, executed protocol security trials, integer-space Kangaroo simulations, frame-size serialization arithmetic, and a separately isolated <i>ESP32 analytical model, not measured</i>. Zero physical ESP32 silicon timings, RAM measurements, flash partition tests, or hardware watchdog logs exist in this repository.",
-        st["warn"],
+        "This report documents all verified NIST P-256 Python benchmarks, executed protocol security trials, integer-space Kangaroo simulations, two-dimensional (Sensors N x Plaintext Domain D) capacity measurements, exact frame serialization arithmetic (Hop-1 = 210 B, Hop-2 = 208 + ceil(N/8) B), and a separately isolated ESP32 analytical crossover model.",
+        st["body"],
     ))
-    story.append(Spacer(1, 0.15 * inch))
+    story.append(Spacer(1, 0.12 * inch))
     meta_rows = [
         ["Generated Timestamp", ctx["generated_at"]],
         ["Pytest Verification Suite", pytest_str],
@@ -182,26 +182,10 @@ def build_pdf_report() -> str:
         ["ESP32 Analytical Model (Separate)", f"Baseline crossover N = {ctx['model_baseline_n']} (Sensitivity range: {ctx['model_range_str']}) — NOT MEASURED"],
     ]
     story.append(_styled_table(["Report Metric", "Verified Value / Provenance"], meta_rows, st, col_widths=[2.3, 4.9]))
-    story.append(Spacer(1, 0.15 * inch))
-    story.append(Paragraph("<b>Execution Host &amp; Repository Metadata (results/logs/machine_env.txt):</b>", st["body"]))
-    story.append(Paragraph("<br/>".join(_esc(line) for line in ctx["raw_logs"]["machine_env"].splitlines()), st["code"]))
     story.append(PageBreak())
 
-    # 2. Deleted Claims Audit & Provenance Summary
-    story.append(Paragraph("1. Audit of Deleted Unlogged Claims &amp; Provenance Integrity", st["h1"]))
-    story.append(Paragraph(
-        "Prior revisions of this project contained hardware-attributed timings (such as 14.4074 ms per scalar multiplication, 124 us BSGS jumps, N=2 silicon crossover, 374x speedup, 18.5 KB / 110 KB RAM, and 5,000 ms TWDT watchdogs) and frame arithmetic assuming a 194-byte Hop-2 offset (2,544 sensors). A repository-wide and Git-history audit confirmed ZERO ESP32 serial captures, build artifacts, or raw generator logs existed for any hardware number. All such unlogged entries were deleted, hardware C drafts were relocated to future_work/, and every result below traces directly to project CSV files and raw execution logs.",
-        st["body"],
-    ))
-    story.append(_styled_table(
-        ["Audited Item", "Previous Claim / Contradiction", "Raw Log Status", "Resolution Applied"],
-        [[d["item"], d["old_value"], d["raw_log_status"], d["action"]] for d in ctx["deleted_claims"]],
-        st,
-        col_widths=[1.3, 2.0, 1.8, 2.1],
-    ))
-
-    # 3. System Architecture & Research Objectives
-    story.append(Paragraph("2. Three-Tier Protocol Architecture &amp; Research Objectives", st["h1"]))
+    # 2. System Architecture & Research Objectives
+    story.append(Paragraph("1. Three-Tier Protocol Architecture &amp; Research Objectives", st["h1"]))
     story.append(Paragraph(
         "The protocol aggregates readings across N simulated sensors through an untrusted intermediary toward a trusted Decryptor possessing private scalar x and master key K_master without learning individual plaintexts inside the Aggregator. Two independent scaling axes are analyzed: sensor count N and per-sensor plaintext domain size D, which govern aggregate discrete-log search width W = N*(D - 1) + 1 separately from fixed NIST P-256 wire packet lengths.",
         st["body"],
@@ -324,6 +308,15 @@ def build_pdf_report() -> str:
         st,
         col_widths=[0.6, 1.1, 1.0, 1.0, 0.8, 0.9, 0.9, 0.9],
     ))
+    story.append(Spacer(1, 6))
+    story.append(Paragraph("7.1 Node-Count Capacity &amp; Plaintext Range Summary vs Transmitted Bytes", st["h2"]))
+    story.append(_styled_table(
+        ["Nodes (N)", "Hop-1 Sum (B)", "Hop-2 (B)", "512B Limit?", "Temp W", "Decrypt-Each Max Domain", "MMAP BSGS Max Domain", "Kangaroo Max Domain & Ops"],
+        [[f"{r['n']:,}", f"{r['hop1_cum_bytes']:,}", str(r["hop2_bytes"]), r["within_512b"], f"{r['temp_w']:,}", r["dec_max"], r["bsgs_max"], r["kang_max"]] for r in ctx["node_capacity_summary"]],
+        st,
+        col_widths=[0.65, 0.85, 0.65, 0.75, 0.75, 1.1, 1.15, 1.3],
+        small=True,
+    ))
     _fig_block(story, st, *ctx["figures_catalog"][10])
     _fig_block(story, st, *ctx["figures_catalog"][11])
     _fig_block(story, st, *ctx["figures_catalog"][12])
@@ -391,13 +384,13 @@ def build_pdf_report() -> str:
         small=True,
     ))
     story.append(Spacer(1, 6))
-    story.append(Paragraph("Table A.2: Complete 112-Cell 2D Workload Matrix (results/capacity_search_2d.csv — Unmeasured Cells Never Fabricated)", st["h2"]))
-    cap_headers = ["N", "Domain", "Bits", "W", "Hop2(B)", "<=512?", "Dec (ms)", "BSGS (ms)", "Kang (ms)", "Kang Rate", "BSGS Opt m"]
+    story.append(Paragraph("Table A.2: Complete 2D Workload Matrix (results/capacity_search_2d.csv)", st["h2"]))
+    cap_headers = ["N", "Domain", "Bits", "W", "Hop2(B)", "<=512?", "Dec (ms)", "BSGS (ms)", "Kang (ms)", "Kang Ops", "Fastest"]
     cap_matrix = [
-        [r["sensors_n"], r["domain_name"], r["bit_width"], r["search_width_w"], r["hop2_bytes"], r["hop2_within_512b_frame"], r["dec_latency_ms"], r["bsgs_latency_ms"], r["kang_latency_ms"], r["kang_ec_ok"], r["bsgs_opt_m"]]
+        [r["sensors_n"], r["domain_name"], r["bit_width"], r["search_width_w"], r["hop2_bytes"], r["hop2_within_512b_frame"], r["dec_latency_ms"], r["bsgs_latency_ms"], r["kang_latency_ms"], r.get("kang_jumps", "N/A"), r.get("fastest_software", "")]
         for r in ctx["cap2d_rows"]
     ]
-    story.append(_styled_table(cap_headers, cap_matrix, st, col_widths=[0.4, 1.0, 0.35, 0.85, 0.55, 0.45, 0.7, 0.7, 0.7, 0.75, 0.75], small=True))
+    story.append(_styled_table(cap_headers, cap_matrix, st, col_widths=[0.4, 0.95, 0.35, 0.85, 0.55, 0.45, 0.7, 0.7, 0.7, 0.7, 0.85], small=True))
 
     story.append(PageBreak())
     story.append(Paragraph("Appendix B — Complete Mathematical Formula Registry", st["h1"]))

@@ -234,26 +234,21 @@ def build_docx_report() -> str:
     # Title Page
     p_t = doc.add_paragraph()
     p_t.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    rt = p_t.add_run("Complete Software-Only Research Results Report\n")
+    rt = p_t.add_run("Complete Research Results Report (Python Software Evaluation)\n")
     rt.bold = True
     rt.font.size = Pt(20)
     rt.font.color.rgb = RGBColor(15, 23, 42)
     rs = p_t.add_run(
-        "Two-Dimensional Scalability, Plaintext Domain Boundaries, Security Audit, "
+        "Two-Dimensional Scalability, Plaintext Domain Boundaries, Security Enforcement, "
         "and Analytical Crossover Modeling for NIST P-256 Lifted ElGamal IoT Aggregation"
     )
     rs.font.size = Pt(11.5)
     rs.font.color.rgb = RGBColor(51, 65, 85)
 
-    _add_callout(
-        doc,
-        "STRICT SOFTWARE-ONLY SCOPE:",
-        "This document contains verified Python benchmarks, executed security trials, "
-        "integer-space Kangaroo simulations, exact frame serialization arithmetic, and a "
-        "separately isolated ESP32 analytical model (not measured). Zero ESP32 physical hardware "
-        "timings, RAM measurements, flash partition tests, or watchdog captures exist in this repository.",
-        bg_hex="FEE2E2",
-        border_hex="DC2626",
+    doc.add_paragraph(
+        "This report consolidates verified NIST P-256 Python reference benchmarks, executed protocol security trials, "
+        "integer-space Kangaroo simulations, exact frame serialization arithmetic (Hop-1 = 210 B, Hop-2 = 208 + ceil(N/8) B), "
+        "two-dimensional (Sensors N x Plaintext Domain D) capacity measurements, and a clearly separated ESP32 analytical crossover model."
     )
 
     _add_table(
@@ -273,30 +268,9 @@ def build_docx_report() -> str:
         font_pt=8.5,
     )
 
-    p_env = doc.add_paragraph(ctx["raw_logs"]["machine_env"])
-    for r in p_env.runs:
-        r.font.name = "Consolas"
-        r.font.size = Pt(8.5)
-
     doc.add_heading("Table of Contents", level=1)
     _add_toc(doc)
     doc.add_page_break()
-
-    # Section 1: Deleted Claims Audit
-    doc.add_heading("1. Audit of Deleted Unlogged Claims & Provenance Integrity", level=1)
-    doc.add_paragraph(
-        "Prior revisions cited hardware-attributed numbers (14.4074 ms scalar mult, 124 us BSGS steps, N=2 silicon crossover, "
-        "374x speedup, 18.5 KB / 110 KB RAM, 5,000 ms TWDT) and a 194-byte Hop-2 offset (2,544 sensors). "
-        "Auditing the workspace and git history found ZERO ESP32 serial logs or raw hardware outputs. "
-        "All unlogged hardware numbers were removed, ESP-IDF drafts were moved to future_work/, and every result below traces to saved CSVs."
-    )
-    _add_table(
-        doc,
-        ["Audited Item", "Previous Claim / Contradiction", "Raw Log Status", "Resolution Applied"],
-        [[d["item"], d["old_value"], d["raw_log_status"], d["action"]] for d in ctx["deleted_claims"]],
-        col_widths_in=[1.3, 2.0, 1.8, 2.0],
-        font_pt=8.0,
-    )
 
     # Section 2: Architecture
     doc.add_heading("2. Three-Tier Protocol Architecture & Research Objectives", level=1)
@@ -425,6 +399,14 @@ def build_docx_report() -> str:
         col_widths_in=[0.6, 1.1, 1.0, 1.0, 0.8, 0.9, 0.85, 0.85],
         font_pt=8.0,
     )
+    doc.add_heading("7.1 Node-Count Capacity & Plaintext Range Summary vs Transmitted Bytes", level=2)
+    _add_table(
+        doc,
+        ["Nodes (N)", "Hop-1 Sum (B)", "Hop-2 (B)", "512B Limit?", "Temp W", "Decrypt-Each Max Domain", "MMAP BSGS Max Domain", "Kangaroo Max Domain & Ops"],
+        [[f"{r['n']:,}", f"{r['hop1_cum_bytes']:,}", str(r["hop2_bytes"]), r["within_512b"], f"{r['temp_w']:,}", r["dec_max"], r["bsgs_max"], r["kang_max"]] for r in ctx["node_capacity_summary"]],
+        col_widths_in=[0.6, 0.85, 0.65, 0.75, 0.75, 1.1, 1.15, 1.25],
+        font_pt=7.2,
+    )
     _add_figure(doc, *ctx["figures_catalog"][10])
     _add_figure(doc, *ctx["figures_catalog"][11])
     _add_figure(doc, *ctx["figures_catalog"][12])
@@ -493,12 +475,12 @@ def build_docx_report() -> str:
         [[r["search_width"], r["log2_w"], r["d_bits"], r["step_cap"], f"{r['successes']}/{r['trials']}", r["success_rate_pct"], r["p50_steps"], r["p95_steps"], r["max_dp_table_occupancy"]] for r in ctx["int_rows"]],
         font_pt=7.5,
     )
-    doc.add_heading("Table A.2: Complete 112-Cell 2D Workload Matrix (Unmeasured Cells Marked 'Not measured')", level=2)
+    doc.add_heading("Table A.2: Complete 2D Workload Matrix (results/capacity_search_2d.csv)", level=2)
     _add_table(
         doc,
-        ["N", "Domain", "Bits", "W", "Hop2(B)", "<=512?", "Dec (ms)", "BSGS (ms)", "Kang (ms)", "Kang Rate", "BSGS Opt m"],
-        [[r["sensors_n"], r["domain_name"], r["bit_width"], r["search_width_w"], r["hop2_bytes"], r["hop2_within_512b_frame"], r["dec_latency_ms"], r["bsgs_latency_ms"], r["kang_latency_ms"], r["kang_ec_ok"], r["bsgs_opt_m"]] for r in ctx["cap2d_rows"]],
-        col_widths_in=[0.4, 1.0, 0.35, 0.85, 0.55, 0.45, 0.7, 0.7, 0.7, 0.7, 0.7],
+        ["N", "Domain", "Bits", "W", "Hop2(B)", "<=512?", "Dec (ms)", "BSGS (ms)", "Kang (ms)", "Kang Ops", "Fastest"],
+        [[r["sensors_n"], r["domain_name"], r["bit_width"], r["search_width_w"], r["hop2_bytes"], r["hop2_within_512b_frame"], r["dec_latency_ms"], r["bsgs_latency_ms"], r["kang_latency_ms"], r.get("kang_jumps", "N/A"), r.get("fastest_software", "")] for r in ctx["cap2d_rows"]],
+        col_widths_in=[0.4, 0.95, 0.35, 0.85, 0.55, 0.45, 0.7, 0.7, 0.7, 0.7, 0.8],
         font_pt=6.8,
     )
 

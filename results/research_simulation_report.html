@@ -89,7 +89,7 @@
     <span class="badge b-ok">PYTEST: 87/87 PASSED</span>
     <span class="badge b-info">NIST P-256 PYTHON BENCHMARK (2D N &times; D)</span>
     <span class="badge b-info">CROSSOVER: N = 6 (BSGS 1.312 ms &lt; Dec 1.418 ms)</span>
-    <span class="badge b-muted">Generated: 2026-12-23 20:11:15</span>
+    <span class="badge b-muted">Generated: 2026-12-23 20:37:01</span>
   </div>
   <h1>Privacy-Preserving NIST P-256 Bounded ECDLP IoT Aggregation — 2D Scalability Dashboard</h1>
   <p style="margin:8px 0 0; color:#cbd5e1; font-size:0.93rem;">
@@ -221,8 +221,9 @@
       Move Slider 1 (<strong>N</strong>) or Slider 2 (<strong>Domain D</strong>) to inspect the live crossover cursor and Kangaroo jump scaling.
     </div>
     <div class="btn-group" style="margin-top:0;">
-      <button class="btn active" id="modeZoom">Crossover Zoom (N &le; 25)</button>
-      <button class="btn" id="modeFull">Full Range Log-Log (N = 1..10,000)</button>
+      <button class="btn active" id="modeDyn">Follow Slider (1..N)</button>
+      <button class="btn" id="modeZoom">Fixed Zoom (N &le; 25)</button>
+      <button class="btn" id="modeFull">Full Range (N = 1..10,000)</button>
     </div>
   </div>
   <div class="charts-grid">
@@ -331,7 +332,7 @@ const DOM_PRESETS = [
 
 let curN = 2;
 let curMin = 0, curMax = 1023, curD = 1024, curBits = 10, curLabel = "10-bit (ADC10) (D=1,024)", curDomIdx = 2;
-let crossMode = "zoom";
+let crossMode = "dynamic";
 let matrixView = "winner";
 
 // Index capacity_2d and crossover_sweep lookups
@@ -644,22 +645,44 @@ function drawLogOrLinearChart(canvasId, titleCfg, xs, xLabels, series, markerXIn
 
 function drawCrossoverChart(crossN) {
   const domObj = DOM_PRESETS[curDomIdx] || DOM_PRESETS[2];
+  const modeLabel = crossMode === "dynamic" ? `Dynamic 1..${curN.toLocaleString()}` : (crossMode === "zoom" ? "Fixed N <= 25" : "Full Log Scale");
   document.getElementById("titleCross").textContent =
-    `A. Software Crossover vs N — ${domObj.name} (${crossMode === "zoom" ? "N <= 25 Zoom" : "Full Log Scale"})`;
+    `A. Software Crossover vs N — ${domObj.name} (${modeLabel})`;
 
-  const nsAll = crossMode === "zoom" ? N_STEPS.filter(n => n <= 25) : N_STEPS;
-  const rows = nsAll.map(n => gridMap[`${n}|${domObj.d}`]).filter(Boolean);
-  const xs = rows.map(r => parseInt(r.sensors_n, 10));
-  const labels = xs.map(x => String(x));
-  const decYs = rows.map(r => isNum(r.dec_latency_ms) ? parseFloat(r.dec_latency_ms) : null);
-  const bsgsYs = rows.map(r => isNum(r.bsgs_latency_ms) ? parseFloat(r.bsgs_latency_ms) : null);
-  const kangYs = rows.map(r => isNum(r.kang_latency_ms) ? parseFloat(r.kang_latency_ms) : null);
+  let xs = [], decYs = [], bsgsYs = [], kangYs = [];
+  if (domObj.d === 1201 && (crossMode === "zoom" || (crossMode === "dynamic" && curN <= 25))) {
+    const upperN = crossMode === "zoom" ? 25 : Math.max(2, curN);
+    const mergedNs = Array.from(new Set([
+      ...DATA.crossover_sweep.map(r => parseInt(r.N, 10)),
+      ...N_STEPS
+    ])).filter(n => n <= upperN).sort((a, b) => a - b);
+    for (const n of mergedNs) {
+      const cr = crossMap[n];
+      const gr = gridMap[`${n}|1201`];
+      if (!cr && !gr) continue;
+      xs.push(n);
+      decYs.push(cr ? parseFloat(cr.decrypt_each_ms) : (gr && isNum(gr.dec_latency_ms) ? parseFloat(gr.dec_latency_ms) : null));
+      bsgsYs.push(cr ? parseFloat(cr.bsgs_ms) : (gr && isNum(gr.bsgs_latency_ms) ? parseFloat(gr.bsgs_latency_ms) : null));
+      kangYs.push(gr && isNum(gr.kang_latency_ms) ? parseFloat(gr.kang_latency_ms) : null);
+    }
+  } else {
+    const nsAll = crossMode === "zoom"
+      ? N_STEPS.filter(n => n <= 25)
+      : (crossMode === "dynamic" ? N_STEPS.filter(n => n <= Math.max(2, curN)) : N_STEPS);
+    const rows = nsAll.map(n => gridMap[`${n}|${domObj.d}`]).filter(Boolean);
+    xs = rows.map(r => parseInt(r.sensors_n, 10));
+    decYs = rows.map(r => isNum(r.dec_latency_ms) ? parseFloat(r.dec_latency_ms) : null);
+    bsgsYs = rows.map(r => isNum(r.bsgs_latency_ms) ? parseFloat(r.bsgs_latency_ms) : null);
+    kangYs = rows.map(r => isNum(r.kang_latency_ms) ? parseFloat(r.kang_latency_ms) : null);
+  }
+  const labels = xs.map(x => x >= 1000 ? `${(x/1000).toFixed(x === 2432 ? 2 : 1)}k` : String(x));
+  const useLogY = crossMode === "full" || xs[xs.length - 1] > 25 || Math.max(...decYs.filter(Boolean), ...kangYs.filter(Boolean), 1) / Math.max(0.1, Math.min(...bsgsYs.filter(Boolean), ...decYs.filter(Boolean), 1)) > 25;
 
   const markerIdx = xs.indexOf(curN);
   const crossIdx = crossN ? xs.indexOf(crossN) : -1;
   drawLogOrLinearChart(
     "chartCross",
-    {logY: true},
+    {logY: useLogY},
     xs,
     labels,
     [
@@ -877,16 +900,25 @@ document.getElementById("applyCust").addEventListener("click", () => {
 });
 document.getElementById("inspectSid").addEventListener("input", renderDashboard);
 
+document.getElementById("modeDyn").addEventListener("click", () => {
+  crossMode = "dynamic";
+  document.getElementById("modeDyn").classList.add("active");
+  document.getElementById("modeZoom").classList.remove("active");
+  document.getElementById("modeFull").classList.remove("active");
+  drawCrossoverChart(computeDomainCrossover(curD).n);
+});
 document.getElementById("modeZoom").addEventListener("click", () => {
   crossMode = "zoom";
+  document.getElementById("modeDyn").classList.remove("active");
   document.getElementById("modeZoom").classList.add("active");
   document.getElementById("modeFull").classList.remove("active");
   drawCrossoverChart(computeDomainCrossover(curD).n);
 });
 document.getElementById("modeFull").addEventListener("click", () => {
   crossMode = "full";
-  document.getElementById("modeFull").classList.add("active");
+  document.getElementById("modeDyn").classList.remove("active");
   document.getElementById("modeZoom").classList.remove("active");
+  document.getElementById("modeFull").classList.add("active");
   drawCrossoverChart(computeDomainCrossover(curD).n);
 });
 document.querySelectorAll("#matrixTabs button").forEach(btn => {

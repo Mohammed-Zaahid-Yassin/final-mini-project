@@ -11,7 +11,7 @@
 
 #define POINT_SEC1_LEN          65
 #define HMAC_DIGEST_LEN         32
-#define MAX_SENSORS_SUPPORTED   2544
+#define MAX_SENSORS_SUPPORTED   2432 /* 208 fixed bytes + ceil(2432/8) = 512 bytes (excl. MQTT header) */
 #define MIN_QUORUM_DEFAULT      5
 
 /*

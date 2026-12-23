@@ -5,7 +5,7 @@ Additive homomorphic encryption for IoT sensor aggregation.
 
 from dataclasses import dataclass
 import secrets
-from typing import Tuple, Dict, Any
+from typing import Tuple, Dict, Any, Optional
 from fastecdsa.curve import P256
 from fastecdsa.point import Point
 from src.config import (

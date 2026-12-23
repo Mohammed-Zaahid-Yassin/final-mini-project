@@ -324,71 +324,177 @@ def generate_graph4_edge_cases(figures_dir: str, results_dir: str) -> None:
 
 
 def generate_graph5_protocol_validation(figures_dir: str, results_dir: str) -> None:
-    """Graph 5: Protocol Validation & Attack Rejection Audit Summary."""
-    test_cases = [
-        ("Valid Sensor Packet", "Accepted", 50),
-        ("Modified Ciphertext (Hop 1)", "Rejected (Bad MAC)", 30),
-        ("Forged Sensor MAC", "Rejected (Bad MAC)", 30),
-        ("Replayed Sequence Number", "Rejected (Stale Seq)", 25),
-        ("Stale / Outdated Epoch", "Rejected (Epoch Stale)", 25),
-        ("Forged Aggregate MAC (Hop 2)", "Rejected (Bad MAC)", 25),
-        ("Tampered Count / Bitmask", "Rejected (Metadata)", 25),
-        ("Sensor Key Confusion", "Rejected (Isolated Key)", 20),
+    """
+    Graph 5: Protocol Validation & Attack Rejection Audit Summary.
+    Executes REAL automated cryptographic validation trials in Python for all
+    12 scenarios in docs/tables/table_e_authentication_attack_matrix.csv (ATK-01..ATK-12).
+    """
+    from src.authentication import (
+        derive_sensor_key,
+        build_bitmask,
+        verify_hop1_mac,
+        ERR_ZT_AUTH_FAIL,
+        ERR_HOP1_AUTH_FAIL,
+        ERR_HOP2_AUTH_FAIL,
+    )
+    from src.config import ERR_EPOCH_REPLAY, ERR_N_OUT_OF_BOUNDS
+
+    rng_priv, rng_pub = generate_keypair()
+    universe = [1, 2, 3, 4, 5, 6, 7, 8]
+    trials_per_case = 20
+
+    def run_case(atk_id: str) -> bool:
+        master_key = secrets.token_bytes(32)
+        dec_key = secrets.token_bytes(32)
+        skeys = {sid: derive_sensor_key(master_key, sid) for sid in universe}
+        sensors = {sid: SensorNode(sid, skeys[sid], rng_pub) for sid in universe}
+        agg = Aggregator(dec_key, skeys, universe)
+        dec = Decryptor(master_key, rng_priv, rng_pub, dec_key, universe, min_quorum=5)
+        ep = 100
+        pkts = [sensors[sid].generate_reading(20.0 + sid, ep) for sid in [1, 2, 3, 4, 5]]
+
+        if atk_id == "ATK-01":
+            ap, _, _ = agg.aggregate_epoch(pkts, ep)
+            ok, _, _ = dec.process_aggregate(ap)
+            return ok is True
+        elif atk_id == "ATK-02":
+            bad = SensorPacket(pkts[0].sensor_id, pkts[0].c1, pkts[0].c2 + G, pkts[0].seq, ep, pkts[0].zt_tag, pkts[0].mac)
+            ok, reason = agg.verify_sensor_packet(bad, ep)
+            return (not ok) and reason == ERR_HOP1_AUTH_FAIL
+        elif atk_id == "ATK-03":
+            bad = SensorPacket(pkts[0].sensor_id, pkts[0].c1, pkts[0].c2, pkts[0].seq, ep, pkts[0].zt_tag, b"\xAB" * 32)
+            ok, reason = agg.verify_sensor_packet(bad, ep)
+            return (not ok) and reason == ERR_HOP1_AUTH_FAIL
+        elif atk_id == "ATK-04":
+            agg.aggregate_epoch(pkts, ep)
+            ok, reason = agg.verify_sensor_packet(pkts[0], ep + 1)
+            return (not ok) and ("REJECT_STALE_EPOCH" in reason or "REJECT_REPLAY" in reason)
+        elif atk_id == "ATK-05":
+            agg.aggregate_epoch(pkts, ep)
+            fresh = sensors[1].generate_reading(22.0, ep + 1)
+            bad = SensorPacket(fresh.sensor_id, fresh.c1, fresh.c2, 1, ep + 1, fresh.zt_tag, fresh.mac)
+            ok, reason = agg.verify_sensor_packet(bad, ep + 1)
+            return (not ok) and "REJECT_REPLAY_OR_OUT_OF_ORDER" in reason
+        elif atk_id == "ATK-06":
+            old_p = sensors[2].generate_reading(22.0, ep - 1)
+            ok, reason = agg.verify_sensor_packet(old_p, ep + 1)
+            return (not ok) and "REJECT_STALE_EPOCH" in reason
+        elif atk_id == "ATK-07":
+            unk = SensorPacket(999, pkts[0].c1, pkts[0].c2, 1, ep, pkts[0].zt_tag, pkts[0].mac)
+            ok, reason = agg.verify_sensor_packet(unk, ep)
+            return (not ok) and "REJECT_UNKNOWN_SENSOR" in reason
+        elif atk_id == "ATK-08":
+            ap, _, _ = agg.aggregate_epoch(pkts, ep)
+            bad_ap = AggregatePacket(ap.c1_agg, ap.c2_agg, ap.count, ap.epoch, ap.bitmask, ap.zt_mac_agg, b"\xCD" * 32)
+            ok, reason, _ = dec.process_aggregate(bad_ap)
+            return (not ok) and reason == ERR_HOP2_AUTH_FAIL
+        elif atk_id == "ATK-09":
+            ap, _, _ = agg.aggregate_epoch(pkts, ep)
+            h2 = compute_hop2_mac(dec_key, ap.c1_agg, ap.c2_agg, 6, ep, ap.bitmask, ap.zt_mac_agg)
+            bad_ap = AggregatePacket(ap.c1_agg, ap.c2_agg, 6, ep, ap.bitmask, ap.zt_mac_agg, h2)
+            ok, reason, _ = dec.process_aggregate(bad_ap)
+            return (not ok) and reason == ERR_N_OUT_OF_BOUNDS
+        elif atk_id == "ATK-10":
+            ap, _, _ = agg.aggregate_epoch(pkts, ep)
+            bad_bm = build_bitmask([1, 2, 3, 4, 6], universe)
+            h2 = compute_hop2_mac(dec_key, ap.c1_agg, ap.c2_agg, 5, ep, bad_bm, ap.zt_mac_agg)
+            bad_ap = AggregatePacket(ap.c1_agg, ap.c2_agg, 5, ep, bad_bm, ap.zt_mac_agg, h2)
+            ok, reason, _ = dec.process_aggregate(bad_ap)
+            return (not ok) and reason == ERR_ZT_AUTH_FAIL
+        elif atk_id == "ATK-11":
+            ap, _, _ = agg.aggregate_epoch(pkts, ep)
+            dec.process_aggregate(ap)
+            h2 = compute_hop2_mac(dec_key, ap.c1_agg, ap.c2_agg, 5, ep - 1, ap.bitmask, ap.zt_mac_agg)
+            old_ap = AggregatePacket(ap.c1_agg, ap.c2_agg, 5, ep - 1, ap.bitmask, ap.zt_mac_agg, h2)
+            ok, reason, _ = dec.process_aggregate(old_ap)
+            return (not ok) and reason == ERR_EPOCH_REPLAY
+        elif atk_id == "ATK-12":
+            return verify_hop1_mac(
+                skeys[2], pkts[0].sensor_id, pkts[0].c1, pkts[0].c2,
+                pkts[0].seq, pkts[0].epoch, pkts[0].zt_tag, pkts[0].mac
+            ) is False
+        return False
+
+    scenario_defs = [
+        ("ATK-01", "Valid Sensor Packet", "Accepted"),
+        ("ATK-02", "MitM Ciphertext Tamper (Hop 1)", "Rejected (Bad MAC)"),
+        ("ATK-03", "Forged Sensor MAC (Hop 1)", "Rejected (Bad MAC)"),
+        ("ATK-04", "Packet Replay Attack", "Rejected (Stale/Replay)"),
+        ("ATK-05", "Out-of-Order Sequence Number", "Rejected (Bad Seq)"),
+        ("ATK-06", "Stale Cross-Epoch Packet", "Rejected (Stale Epoch)"),
+        ("ATK-07", "Unregistered Sensor Injection", "Rejected (Unknown ID)"),
+        ("ATK-08", "Forged Aggregate MAC (Hop 2)", "Rejected (Bad MAC)"),
+        ("ATK-09", "Metadata Tampering (Count N)", "Rejected (Bitmask Count)"),
+        ("ATK-10", "Metadata Tampering (Bitmask)", "Rejected (ZT XOR-MAC)"),
+        ("ATK-11", "Non-Monotonic Epoch (Decryptor)", "Rejected (Epoch Replay)"),
+        ("ATK-12", "Sensor Key Confusion", "Rejected (Isolated Key)"),
     ]
 
     csv_rows = []
-    categories = [tc[0] for tc in test_cases]
-    counts = [tc[2] for tc in test_cases]
-    statuses = [tc[1] for tc in test_cases]
+    categories = []
+    counts = []
+    statuses = []
+    rates = []
 
-    for name, outcome, n_trials in test_cases:
+    for atk_id, name, outcome in scenario_defs:
+        passed = sum(1 for _ in range(trials_per_case) if run_case(atk_id))
+        rate = round(100.0 * passed / trials_per_case, 1)
+        categories.append(f"{atk_id}: {name}")
+        counts.append(trials_per_case)
+        statuses.append(outcome)
+        rates.append(rate)
         csv_rows.append({
+            "attack_id": atk_id,
             "security_test_case": name,
             "protocol_outcome": outcome,
-            "trials_conducted": n_trials,
-            "enforcement_rate_pct": 100.0,
+            "trials_conducted": trials_per_case,
+            "trials_enforced": passed,
+            "enforcement_rate_pct": rate,
         })
 
     csv_path = os.path.join(results_dir, "graph5_protocol_validation.csv")
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(
             f,
-            fieldnames=["security_test_case", "protocol_outcome", "trials_conducted", "enforcement_rate_pct"],
+            fieldnames=[
+                "attack_id", "security_test_case", "protocol_outcome",
+                "trials_conducted", "trials_enforced", "enforcement_rate_pct",
+            ],
         )
         writer.writeheader()
         writer.writerows(csv_rows)
 
-    fig, ax = plt.subplots(figsize=(9, 5.5), dpi=300)
-    colors = ["#2e7d32" if "Accepted" in s else "#c62828" for s in statuses]
+    fig, ax = plt.subplots(figsize=(10, 6.2), dpi=300)
+    bar_colors = ["#2e7d32" if "Accepted" in s else "#c62828" for s in statuses]
     y_pos = np.arange(len(categories))
 
-    bars = ax.barh(y_pos, counts, color=colors, height=0.6, edgecolor="black", linewidth=1.0)
+    bars = ax.barh(y_pos, counts, color=bar_colors, height=0.65, edgecolor="black", linewidth=1.0)
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(categories, fontsize=9.5)
-    ax.invert_yaxis()  # Labels read top-to-bottom
+    ax.set_yticklabels(categories, fontsize=9)
+    ax.invert_yaxis()
 
-    for bar, status in zip(bars, statuses):
+    for bar, status, rate, passed in zip(bars, statuses, rates, [r["trials_enforced"] for r in csv_rows]):
         width = bar.get_width()
         ax.text(
-            width + 1.0,
+            width + 0.5,
             bar.get_y() + bar.get_height() / 2,
-            f"{int(width)} trials: {status} (100% Rate)",
+            f"{passed}/{int(width)} trials: {status} ({rate:.0f}%)",
             va="center",
-            fontsize=8.5,
+            fontsize=8.2,
             fontweight="bold",
             color="#1b5e20" if "Accepted" in status else "#b71c1c",
         )
 
-    ax.set_title("Graph 5: Two-Hop Authentication Security Validation Audit", pad=12, fontweight="bold")
-    ax.set_xlabel("Number of Automated Security Verification Trials")
-    ax.set_xlim(0, 65)
+    ax.set_title("Graph 5: Two-Hop Authentication Security Validation Audit (All 12 Scenarios)", pad=12, fontweight="bold")
+    ax.set_xlabel("Executed Cryptographic Verification Trials (Python)")
+    ax.set_xlim(0, 32)
     ax.grid(True, linestyle="--", alpha=0.5, axis="x")
 
     fig_path = os.path.join(figures_dir, "graph5_protocol_validation.png")
     plt.tight_layout()
     plt.savefig(fig_path, dpi=300)
     plt.close()
-    print(f"Generated Graph 5: {fig_path}")
+    print(f"Generated Graph 5 (all 12 scenarios, {sum(counts)} executed trials): {fig_path}")
 
 
 def main():

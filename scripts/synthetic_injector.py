@@ -121,13 +121,23 @@ def run_synthetic_benchmark(
 
 
 def main():
+    import csv, os
     parser = argparse.ArgumentParser(description="Synthetic workload scaling experiment")
     parser.add_argument("--sizes", nargs="+", type=int, default=[100, 1000, 5000], help="Workload sizes N")
+    parser.add_argument("--csv", type=str, default="results/synthetic_scaling.csv", help="Output CSV path")
     args = parser.parse_args()
 
     print("Running Synthetic Scaling Experiments...")
+    rows = []
     for n in args.sizes:
-        run_synthetic_benchmark(n_count=n, universe_size=n)
+        rows.append(run_synthetic_benchmark(n_count=n, universe_size=n))
+
+    os.makedirs(os.path.dirname(args.csv), exist_ok=True)
+    with open(args.csv, "w", newline="", encoding="utf-8") as f:
+        wtr = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        wtr.writeheader()
+        wtr.writerows(rows)
+    print(f"Saved: {args.csv}")
 
 
 if __name__ == "__main__":

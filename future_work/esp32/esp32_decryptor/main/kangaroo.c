@@ -56,9 +56,9 @@ ppa_status_t kangaroo_solve(
     }
 
     uint32_t sqrt_w = (uint32_t)ceil(sqrt((double)search_width));
-    uint32_t step_cap = 4 * sqrt_w;
+    uint32_t step_cap = 8 * sqrt_w;
 
-    /* Calibrate d_bits so expected DPs ~ 4*sqrt(W)/2^d <= 1024 */
+    /* Calibrate d_bits so expected DPs ~ 8*sqrt(W)/2^d <= 1024 */
     uint32_t d_bits = 2;
     if (search_width > 65536) d_bits = 4;
     if (search_width > 1000000) d_bits = 6;

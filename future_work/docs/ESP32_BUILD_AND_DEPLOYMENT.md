@@ -1,108 +1,17 @@
-# ESP32 Build and Deployment Guide
+# ESP32 Build and Deployment Guide (Future Work — Untested)
 
-This guide provides instructions for configuring, compiling, flashing, and testing the ESP32 sensor and decryptor nodes using ESP-IDF v5.1.
+> [!WARNING]
+> **UNTESTED DRAFT GUIDE.** The C source files in `future_work/esp32/` have not been built, flashed, or executed on ESP32 hardware. Treat this file solely as future-work scaffolding.
 
----
+## Planned Directory Layout (`future_work/`)
+- `future_work/esp32/partitions.csv`: Custom 4 MB partition table with `bsgs_data` (`0x280000` at `0x110000`).
+- `future_work/esp32/common/`: Shared C types (`crypto_types.h`) and Zero-Trust XOR-MAC (`zt_mac.c`).
+- `future_work/esp32/esp32_sensor/`: Draft sensor node firmware.
+- `future_work/esp32/esp32_decryptor/`: Draft decryptor firmware (`decrypt_each.c`, `flash_bsgs.c`, `kangaroo.c`, `main.c`).
+- `future_work/common/include/kangaroo_params.h`: Parameter table exported from Python integer-space simulation.
 
-## 1. Prerequisites
-- **Toolchain:** ESP-IDF v5.1 (`xtensa-esp32-elf-gcc`)
-- **Python:** 3.10+ with `esptool.py` and `pyserial`
-- **Target Microcontrollers:**
-  - Node 1: ESP32 DevKitC / WROOM-32 (Sensor Node with DHT22)
-  - Node 2: ESP32 DevKitC / WROOM-32 (Decryptor Node with Flash-BSGS & Kangaroo)
-
----
-
-## 2. Directory Layout
-```text
-esp32/
-├── partitions.csv               # Custom 4 MB partition table with 2.5 MB bsgs_data
-├── common/                      # Shared cryptographic structs, math, and ZT MACs
-│   ├── include/
-│   │   ├── crypto_types.h       # Point, Ciphertext, and packet structs
-│   │   ├── zt_mac.h             # Zero-Trust XOR-MAC evaluation
-│   │   └── kangaroo_params.h    # Calibrated Kangaroo parameters
-│   └── src/
-│       └── zt_mac.c
-├── esp32_sensor/                # Sensor Node Firmware
-│   ├── CMakeLists.txt
-│   ├── sdkconfig.defaults
-│   └── main/
-│       ├── main.c              # Reading DHT22, Lifted ElGamal encrypt, Hop-1 MAC
-│       └── dht22.c
-└── esp32_decryptor/             # Decryptor Node Firmware
-    ├── CMakeLists.txt
-    ├── sdkconfig.defaults
-    └── main/
-        ├── main.c              # Core-1 crypto task, MQTT client, state machine
-        ├── flash_bsgs.c        # Mapped flash table binary search
-        ├── kangaroo.c          # Jacobian Pollard's Kangaroo with DPs
-        └── decrypt_each.c      # 1,201-entry baseline
-```
-
----
-
-## 3. Configuration & Compilation
-
-### Step 1: Export ESP-IDF Environment
-```bash
-# Linux / macOS / WSL
-. $HOME/esp/esp-idf/export.sh
-
-# Windows PowerShell
-& $env:USERPROFILE\esp\esp-idf\export.ps1
-```
-
-### Step 2: Build and Flash BSGS Binary Table
-Generate `bsgs_table.bin` from Python:
-```bash
-python scripts/build_flash_table.py --output benchmarks/bsgs_table.bin
-```
-Flash binary table directly to offset `0x110000`:
-```bash
-esptool.py --chip esp32 --port COM_DECRYPTOR --baud 921600 write_flash 0x110000 benchmarks/bsgs_table.bin
-```
-
-### Step 3: Build & Flash Decryptor Firmware
-```bash
-cd esp32/esp32_decryptor
-idf.py set-target esp32
-idf.py build
-idf.py -p COM_DECRYPTOR flash monitor
-```
-
-### Step 4: Build & Flash Sensor Firmware
-```bash
-cd esp32/esp32_sensor
-idf.py set-target esp32
-idf.py build
-idf.py -p COM_SENSOR flash monitor
-```
-
----
-
-## 4. Hardware Verification & Serial Logging
-Outputs are formatted with epoch headers and machine-readable execution times:
-```text
-====================================================
-Privacy-Preserving IoT Aggregation — Epoch Summary
-====================================================
-Epoch ID:                  42
-Sensors accepted:          8
-Duplicate packets:         1
-Authentication failures:  0
-Aggregation status:        SUCCESS
-
-Recovery algorithm:        Pollard's Kangaroo
-Search width:              9,601
-Search steps:              [measured]
-Recovery latency:          [measured] ms
-Peak algorithm memory:     [measured] bytes
-
-Recovered encoded sum:     [measured]
-Average temperature:       [measured] °C
-
-Result verification:       PASS
-====================================================
-```
-
+## Planned ESP-IDF Steps (Not Yet Executed)
+1. Generate `benchmarks/bsgs_table.bin` in Python (`python -m scripts.build_flash_table --entries 208333 --output benchmarks/bsgs_table.bin`).
+2. Flash `benchmarks/bsgs_table.bin` to `0x110000` using `esptool.py`.
+3. Update `future_work/esp32/esp32_decryptor/main/flash_bsgs.c` (`i < ceil(W/m)` loop fix) and `kangaroo.c` (`8 * sqrt(W)` step cap) before compilation.
+4. Build and flash `esp32_decryptor` and `esp32_sensor` with ESP-IDF v5.1 and capture raw serial logs for verification.

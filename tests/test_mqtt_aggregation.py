@@ -141,3 +141,10 @@ class TestMQTTAggregatorAndSerialization:
             mac=rec_hop2_mac,
         ) is True
 
+    def test_hop2_frame_208_plus_bitmask_ceiling_2432(self):
+        from src.config import MAX_SENSORS
+        import math
+        assert MAX_SENSORS == 2432
+        assert 208 + math.ceil(2432 / 8) == 512
+        assert 208 + math.ceil(2433 / 8) == 513
+

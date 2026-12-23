@@ -105,9 +105,9 @@ def solve_kangaroo(
     if is_infinity(target_point):
         return 0, metrics
 
-    # 2. Determine step cap: S_max = 4 * ceil(sqrt(W))
+    # 2. Determine step cap: S_max = 8 * ceil(sqrt(W)) loop iterations (2 steps/iter)
     sqrt_w = math.ceil(math.sqrt(search_width))
-    step_cap = max_steps if max_steps is not None else 4 * sqrt_w
+    step_cap = max_steps if max_steps is not None else 8 * sqrt_w
 
     # 3. Precompute jump table
     jump_distances, jump_points = build_jump_table(k_jumps, search_width)

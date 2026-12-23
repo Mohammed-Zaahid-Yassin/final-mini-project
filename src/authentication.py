@@ -78,8 +78,13 @@ def compute_zt_tag(sensor_key: bytes, sensor_id: Union[int, str], epoch: int) ->
         T_i = HMAC_SHA256(K_i, pack_>I(sensor_id) || pack_>Q(epoch))
 
     Purpose:
-        Cryptographically proves that sensor_id was live and submitted a reading
-        during this specific epoch.
+        Cryptographically indicates that sensor_id holds K_i and generated a tag
+        for this specific epoch, enabling detection of claimed offline participants.
+
+    Security Limitation:
+        The XOR participation tag does NOT cover the ciphertext (C1_i, C2_i).
+        Therefore, it does NOT prove that the aggregate ciphertext contains the exact
+        readings from the listed sensors or that homomorphic addition was performed honestly.
     """
     if len(sensor_key) < 16:
         raise ValueError("Sensor key must be at least 16 bytes")

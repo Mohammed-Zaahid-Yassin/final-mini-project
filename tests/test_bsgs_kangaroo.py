@@ -55,3 +55,29 @@ class TestBSGSAndKangarooAlgorithms:
         # Target x = 2000 is outside W = 1000
         target = 2000 * G
         assert solve_bsgs(target, search_width=1000) is None
+
+    def test_kangaroo_default_step_cap_is_8_sqrt_w(self):
+        # Force timeout on an impossible point outside search_width (or verify cap by monkeypatching)
+        # Verify default step cap == 8 * ceil(sqrt(W)) using a scalar outside [0, W-1]
+        import math
+        w = 400
+        impossible_target = 999 * G
+        recovered, metrics = solve_kangaroo(impossible_target, search_width=w, d_bits=1)
+        assert recovered is None
+        assert metrics["timed_out"] is True
+        assert metrics["total_steps"] == 8 * math.ceil(math.sqrt(w))
+
+    def test_bsgs_table_bin_sort_order_and_mmap_lookup(self):
+        import os
+        from src.bsgs import verify_packed_table_sort_order, solve_bsgs_mmap
+        bin_path = "benchmarks/bsgs_table.bin"
+        if not os.path.exists(bin_path):
+            pytest.skip("benchmarks/bsgs_table.bin not present")
+        le_sorted, byte_sorted, count = verify_packed_table_sort_order(bin_path)
+        assert count == 208333
+        assert le_sorted is True
+        assert byte_sorted is False  # Stored little-endian uint64 (<Q), not big-endian byte order
+
+        # Test lookup inside first block (i = 0) and across multiple strides (cand > 208333, +/-Y)
+        for k, w in [(0, 1201), (735, 1201), (208332, 300000), (208333, 300000), (416600, 500000), (416700, 500000)]:
+            assert solve_bsgs_mmap(k * G, w, bin_path, count) == k

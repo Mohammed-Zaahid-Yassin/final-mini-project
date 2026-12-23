@@ -170,3 +170,87 @@ class TestProtocolPipeline:
         success, reason, _ = decryptor.process_aggregate(agg_pkt)
         assert success is False
         assert reason == ERR_N_OUT_OF_BOUNDS
+
+    def test_all_12_attack_matrix_scenarios(self, environment):
+        """Verifies all 12 scenarios in docs/tables/table_e_authentication_attack_matrix.csv."""
+        from src.authentication import compute_hop1_mac, compute_hop2_mac, verify_hop1_mac
+        sensors = environment["sensors"]
+        aggregator = environment["aggregator"]
+        decryptor = environment["decryptor"]
+        skeys = environment["sensor_keys"]
+        dec_key = environment["decryptor_auth_key"]
+        universe = environment["sensor_ids"]
+
+        # ATK-01: Valid Sensor Packet
+        epoch = 50
+        pkts = [sensors[sid].generate_reading(21.0 + sid, epoch) for sid in [1, 2, 3, 4, 5]]
+        ok1, _ = aggregator.verify_sensor_packet(pkts[0], epoch)
+        assert ok1 is True
+
+        # ATK-02: MitM Ciphertext Tamper (C2 + G)
+        tampered_c2 = SensorPacket(pkts[0].sensor_id, pkts[0].c1, pkts[0].c2 + G, pkts[0].seq, epoch, pkts[0].zt_tag, pkts[0].mac)
+        ok2, reason2 = aggregator.verify_sensor_packet(tampered_c2, epoch)
+        assert ok2 is False and reason2 == ERR_HOP1_AUTH_FAIL
+
+        # ATK-03: Hop-1 MAC Forgery
+        forged_h1 = SensorPacket(pkts[0].sensor_id, pkts[0].c1, pkts[0].c2, pkts[0].seq, epoch, pkts[0].zt_tag, b"\xAB" * 32)
+        ok3, reason3 = aggregator.verify_sensor_packet(forged_h1, epoch)
+        assert ok3 is False and reason3 == ERR_HOP1_AUTH_FAIL
+
+        # Process valid epoch 50 so last_seq advances and decryptor last_seen_epoch = 50
+        agg_pkt, _, _ = aggregator.aggregate_epoch(pkts, epoch)
+        assert agg_pkt is not None
+        ok_dec, _, _ = decryptor.process_aggregate(agg_pkt)
+        assert ok_dec is True
+
+        # ATK-04: Packet Replay Attack (re-submit epoch-50 pkt at epoch 51)
+        ok4, reason4 = aggregator.verify_sensor_packet(pkts[0], epoch + 1)
+        assert ok4 is False and ("REJECT_STALE_EPOCH" in reason4 or "REJECT_REPLAY" in reason4)
+
+        # ATK-05: Out-of-Order Sequence Number (seq <= last_seq at current epoch 51)
+        fresh = sensors[1].generate_reading(22.0, epoch + 1)
+        stale_seq = SensorPacket(fresh.sensor_id, fresh.c1, fresh.c2, 1, epoch + 1, fresh.zt_tag, fresh.mac)
+        ok5, reason5 = aggregator.verify_sensor_packet(stale_seq, epoch + 1)
+        assert ok5 is False and "REJECT_REPLAY_OR_OUT_OF_ORDER" in reason5
+
+        # ATK-06: Stale Cross-Epoch Packet (fresh seq, past epoch)
+        old_epoch_pkt = sensors[2].generate_reading(22.0, epoch - 1)
+        ok6, reason6 = aggregator.verify_sensor_packet(old_epoch_pkt, epoch + 1)
+        assert ok6 is False and "REJECT_STALE_EPOCH" in reason6
+
+        # ATK-07: Unregistered Sensor Injection
+        unknown_pkt = SensorPacket(999, pkts[0].c1, pkts[0].c2, 1, epoch + 1, b"\x01" * 32, b"\x02" * 32)
+        ok7, reason7 = aggregator.verify_sensor_packet(unknown_pkt, epoch + 1)
+        assert ok7 is False and "REJECT_UNKNOWN_SENSOR" in reason7
+
+        # ATK-08: Hop-2 Aggregate Forgery
+        forged_h2_pkt = AggregatePacket(agg_pkt.c1_agg, agg_pkt.c2_agg, agg_pkt.count, agg_pkt.epoch, agg_pkt.bitmask, agg_pkt.zt_mac_agg, b"\xCD" * 32)
+        ok8, reason8, _ = decryptor.process_aggregate(forged_h2_pkt)
+        assert ok8 is False and reason8 == ERR_HOP2_AUTH_FAIL
+
+        # ATK-09: Metadata Tampering (Count N altered with valid Hop-2 key to isolate Hamming check)
+        bm5 = agg_pkt.bitmask
+        h2_bad_n = compute_hop2_mac(dec_key, agg_pkt.c1_agg, agg_pkt.c2_agg, 6, epoch, bm5, agg_pkt.zt_mac_agg)
+        bad_n_pkt = AggregatePacket(agg_pkt.c1_agg, agg_pkt.c2_agg, 6, epoch, bm5, agg_pkt.zt_mac_agg, h2_bad_n)
+        ok9, reason9, _ = decryptor.process_aggregate(bad_n_pkt)
+        assert ok9 is False and reason9 == ERR_N_OUT_OF_BOUNDS
+
+        # ATK-10: Metadata Tampering (Bitmask altered -> ZT XOR-MAC or Hop-2 fails)
+        bad_bm = build_bitmask([1, 2, 3, 4, 6], universe)
+        h2_bad_bm = compute_hop2_mac(dec_key, agg_pkt.c1_agg, agg_pkt.c2_agg, 5, epoch, bad_bm, agg_pkt.zt_mac_agg)
+        bad_bm_pkt = AggregatePacket(agg_pkt.c1_agg, agg_pkt.c2_agg, 5, epoch, bad_bm, agg_pkt.zt_mac_agg, h2_bad_bm)
+        ok10, reason10, _ = decryptor.process_aggregate(bad_bm_pkt)
+        assert ok10 is False and reason10 == ERR_ZT_AUTH_FAIL
+
+        # ATK-11: Non-Monotonic Epoch at Decryptor (epoch < last_seen_epoch)
+        h2_old_ep = compute_hop2_mac(dec_key, agg_pkt.c1_agg, agg_pkt.c2_agg, 5, epoch - 1, bm5, agg_pkt.zt_mac_agg)
+        old_ep_pkt = AggregatePacket(agg_pkt.c1_agg, agg_pkt.c2_agg, 5, epoch - 1, bm5, agg_pkt.zt_mac_agg, h2_old_ep)
+        ok11, reason11, _ = decryptor.process_aggregate(old_ep_pkt)
+        assert ok11 is False and reason11 == ERR_EPOCH_REPLAY
+
+        # ATK-12: Sensor Key Confusion / Substitution
+        assert verify_hop1_mac(
+            sensor_key=skeys[2], sensor_id=pkts[0].sensor_id,
+            c1=pkts[0].c1, c2=pkts[0].c2, seq=pkts[0].seq,
+            epoch=pkts[0].epoch, zt_tag=pkts[0].zt_tag, mac=pkts[0].mac
+        ) is False

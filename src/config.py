@@ -53,7 +53,10 @@ SENSOR_ID_MAX_LEN: int = 32
 
 # Zero-Trust Protocol Quorum & Network Boundaries
 MIN_QUORUM: int = 5         # Default minimum quorum (k = 5)
-MAX_SENSORS: int = 2544     # Network buffer capacity ceiling (N_network = 2,544)
+# Aggregate frame = 208 fixed bytes + ceil(N/8) bitmask bytes (see scripts/aggregator_mqtt.py).
+# Under a 512-byte payload budget (excluding MQTT topic and header overhead):
+# 208 + ceil(N/8) <= 512 => ceil(N/8) <= 304 => N <= 2,432 sensor identities.
+MAX_SENSORS: int = 2432
 
 # Machine-Readable Error Codes
 ERR_ZT_AUTH_FAIL: str = "ERR_ZT_AUTH_FAIL"

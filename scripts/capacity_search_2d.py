@@ -1,302 +1,257 @@
 """
-Two-Dimensional Scalability and Plaintext Domain Search Benchmark.
-Systematically explores the 2D configuration space:
-    Dimension 1: Participating Sensors (N) in [1, 10000]
-    Dimension 2: Plaintext Data Range (D) from 4-bit to 32-bit
+Software-Only Two-Dimensional Workload & Framing Analysis (N Sensors vs Plaintext Domain D).
 
-Evaluates computational, memory (SRAM), persistent storage (Flash), and network limits
-on the ESP32 (Xtensa Dual-Core LX6 @ 240 MHz).
-Outputs structured CSV and JSON datasets for the research dashboard.
+Strictly merges ONLY:
+  1. Real observed Python software benchmarks from:
+       - results/software_benchmark.csv
+       - results/crossover_sweep.csv
+       - results/domain_sweep.csv
+       - results/kangaroo_cap_comparison.csv
+       - results/integer_kangaroo_sim.csv
+  2. Exact deterministic protocol / structure arithmetic:
+       - Search width: W = N * (D - 1) + 1
+       - Hop-1 packet size: 210 bytes (C1[65] + C2[65] + Seq[8] + Epoch[8] + ZT_tag[32] + MAC1[32])
+       - Hop-2 aggregate frame size: 208 + ceil(N / 8) bytes (excluding MQTT topic/header)
+       - 512-byte Hop-2 payload ceiling -> max 2,432 sensor identities
+       - BSGS optimal baby steps: m_opt = ceil(sqrt(W)); 12-byte entry size = 12 * m_opt bytes
+       - Precomputed table (`benchmarks/bsgs_table.bin`): M = 208,333 entries (2,499,996 B) -> ceil(W / M) giant steps
+       - Kangaroo (src/kangaroo.py): step_cap_iter = 8 * ceil(sqrt(W)), DP table cap = 1,024 * 16 = 16,384 B
+
+Zero fabricated timings and zero ESP32 silicon / RAM / Flash / TWDT claims.
+Any (N, D) cell without a saved software benchmark is explicitly marked "Not measured".
 """
 
-import os
-import sys
-import json
 import csv
+import json
 import math
-import time
-from typing import Dict, Any, List, Tuple
+import os
+from typing import Dict, List, Any, Optional, Tuple
 
-# Add workspace root to sys.path
 WORKSPACE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if WORKSPACE_DIR not in sys.path:
-    sys.path.insert(0, WORKSPACE_DIR)
+RESULTS_DIR = os.path.join(WORKSPACE_DIR, "results")
 
-from src.domain_mapping import (
-    DomainSpec, ConfigurableDomainMapper,
-    PRESET_TEMPERATURE, PRESET_4BIT, PRESET_8BIT, PRESET_10BIT,
-    PRESET_12BIT, PRESET_16BIT_UNSIGNED, PRESET_20BIT, PRESET_24BIT_ADC, PRESET_32BIT
-)
+PRECOMPUTED_BSGS_M = 208333
+BSGS_ENTRY_BYTES = 12
+BSGS_BIN_BYTES = PRECOMPUTED_BSGS_M * BSGS_ENTRY_BYTES  # 2,499,996 bytes
+KANGAROO_MAX_DP_RECORDS = 1024
+KANGAROO_DP_RECORD_BYTES = 16
+KANGAROO_DP_BYTES = KANGAROO_MAX_DP_RECORDS * KANGAROO_DP_RECORD_BYTES  # 16,384 bytes
+HOP1_FIXED_BYTES = 210
+HOP2_FIXED_BYTES = 208
+HOP2_BUDGET_BYTES = 512
+HOP2_MAX_IDENTITIES = (HOP2_BUDGET_BYTES - HOP2_FIXED_BYTES) * 8  # 2,432
 
-# ESP32 Target Hardware Constraints (Xtensa LX6 @ 240 MHz)
-ESP32_INTERNAL_SRAM_TOTAL = 520 * 1024         # 520 KB
-ESP32_FREE_HEAP_BASELINE = 280 * 1024          # ~280 KB free before crypto task
-ESP32_MAX_CONTIGUOUS_HEAP = 110 * 1024         # ~110 KB max single malloc
-ESP32_KANGAROO_RAM_RECORDS = 1024 * 16         # 16 KB static DP table
-ESP32_BSGS_FLASH_PARTITION = 2499996           # 2.5 MB bsgs_data partition
-ESP32_BSGS_MAX_M = 208333                      # 2,499,996 / 12 bytes
-ESP32_WATCHDOG_TIMEOUT_MS = 5000.0             # 5.0s FreeRTOS TWDT default
-ESP32_MQTT_MAX_BUFFER_BYTES = 512              # Standard IoT MQTT buffer
+SENSOR_GRID = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2432, 2500, 5000, 10000]
 
-# Empirical Timing Constants (ESP32 @ 240 MHz silicon measurements)
-TIME_P256_UNMASK_MS = 14.4074                  # 1 scalar point multiplication (k * G)
-TIME_BSGS_GIANT_STEP_MS = 0.0200               # 1 point addition + binary search in flash mmap
-TIME_KANGAROO_STEP_MS = 0.1240                 # 1 point addition + SHA-256 hash + DP trap check
-TIME_ZT_VERIFY_PER_SENSOR_MS = 0.0480          # HMAC-SHA256 key-tag derivation + XOR
-
-# Test grid definition
-TEST_SENSORS_N = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]
-
-TEST_DOMAINS = [
-    DomainSpec("4-bit (Flags)", 0, 15, 1.0, 0.0, False, "4-bit (D=16)"),
-    DomainSpec("8-bit (Byte)", 0, 255, 1.0, 0.0, False, "8-bit (D=256)"),
-    DomainSpec("10-bit (ADC10)", 0, 1023, 1.0, 0.0, False, "10-bit (D=1,024)"),
-    PRESET_TEMPERATURE, # D=1,201 (Reference scenario)
-    DomainSpec("12-bit (ESP32 ADC)", 0, 4095, 1.0, 0.0, False, "12-bit (D=4,096)"),
-    DomainSpec("14-bit (Mid-Res)", 0, 16383, 1.0, 0.0, False, "14-bit (D=16,384)"),
-    DomainSpec("16-bit (IMU/Word)", 0, 65535, 1.0, 0.0, False, "16-bit (D=65,536)"),
-    DomainSpec("20-bit (Precision)", 0, 1000000, 1.0, 0.0, False, "20-bit (D=1,000,001)"),
-    DomainSpec("24-bit (ADC24)", 0, 16777215, 1.0, 0.0, False, "24-bit (D=16,777,216)"),
-    DomainSpec("32-bit (Full Range)", 0, 4294967295, 1.0, 0.0, False, "32-bit (D=4.29×10^9)")
+DOMAIN_GRID: List[Tuple[str, int, int]] = [
+    ("4-bit (Flags)", 16, 4),
+    ("8-bit (Byte)", 256, 8),
+    ("10-bit (ADC10)", 1024, 10),
+    ("Temperature (Reference)", 1201, 11),
+    ("12-bit (ADC12)", 4096, 12),
+    ("16-bit (Unsigned16)", 65536, 16),
+    ("20-bit (Large Fixed)", 1048576, 20),
+    ("32-bit (Unsigned32)", 4294967296, 32),
 ]
 
 
-def evaluate_workload(n: int, domain: DomainSpec) -> Dict[str, Any]:
-    """
-    Evaluates Decrypt-Each, Flash-BSGS, and Kangaroo for a specific (N, Domain) workload.
-    """
-    d = domain.domain_size
-    bit_width = domain.bit_width
-    mapper = ConfigurableDomainMapper(domain)
-    w = mapper.get_search_width(n)
-    
-    # Network metrics
-    hop1_bytes = 210
-    bitmask_bytes = math.ceil(n / 8)
-    hop2_bytes = 194 + bitmask_bytes
-    net_buffer_overflow = hop2_bytes > ESP32_MQTT_MAX_BUFFER_BYTES
+def _load_csv_dict(filename: str) -> List[Dict[str, str]]:
+    path = os.path.join(RESULTS_DIR, filename)
+    if not os.path.exists(path):
+        return []
+    with open(path, "r", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
 
-    # -------------------------------------------------------------
-    # 1. NAIVE DECRYPT-EACH EVALUATION
-    # -------------------------------------------------------------
-    # Decrypt-Each builds a RAM table of size D entries (12 bytes/entry: 8B SHA fingerprint + 4B scalar)
-    dec_table_bytes = d * 12
-    dec_total_ram = dec_table_bytes + 4096 # Table + working buffers
-    dec_flash_bytes = 0
-    dec_latency_ms = n * TIME_P256_UNMASK_MS
 
-    dec_feasible = True
-    dec_failure_reason = "OK"
+def load_observed_measurements() -> Dict[str, Any]:
+    sw_by_n: Dict[int, Dict[str, str]] = {}
+    for row in _load_csv_dict("software_benchmark.csv"):
+        sw_by_n[int(row["N"])] = row
 
-    if dec_table_bytes > ESP32_MAX_CONTIGUOUS_HEAP:
-        dec_feasible = False
-        dec_failure_reason = f"RAM OOM (Table {dec_table_bytes // 1024} KB exceeds max heap block 110 KB)"
-    elif dec_latency_ms > ESP32_WATCHDOG_TIMEOUT_MS:
-        dec_feasible = False
-        dec_failure_reason = f"TWDT Timeout ({dec_latency_ms:.1f} ms exceeds 5000 ms watchdog)"
+    cross_by_n: Dict[int, Dict[str, str]] = {}
+    for row in _load_csv_dict("crossover_sweep.csv"):
+        cross_by_n[int(row["N"])] = row
 
-    # -------------------------------------------------------------
-    # 2. FLASH-RESIDENT BSGS EVALUATION
-    # -------------------------------------------------------------
-    # Baby step count: ideal m = ceil(sqrt(W))
-    ideal_m = math.ceil(math.sqrt(w))
-    m_stored = min(ideal_m, ESP32_BSGS_MAX_M)
-    bsgs_flash_bytes = m_stored * 12
-    giant_steps = math.ceil(w / m_stored)
-    bsgs_ram_bytes = 4096 # Minimal zero-copy mmap
-    bsgs_latency_ms = TIME_P256_UNMASK_MS + (giant_steps * TIME_BSGS_GIANT_STEP_MS)
+    domain_by_bits: Dict[int, Dict[str, str]] = {}
+    for row in _load_csv_dict("domain_sweep.csv"):
+        domain_by_bits[int(row["bits"])] = row
 
-    bsgs_feasible = True
-    bsgs_failure_reason = "OK"
+    kang_cap_8x: Dict[int, Dict[str, str]] = {}
+    for row in _load_csv_dict("kangaroo_cap_comparison.csv"):
+        if row.get("step_cap_formula") == "8*sqrt(W)":
+            kang_cap_8x[int(row["N"])] = row
 
-    if net_buffer_overflow:
-        bsgs_feasible = False
-        bsgs_failure_reason = f"Network Buffer Overflow ({hop2_bytes} B > 512 B)"
-    elif bsgs_latency_ms > ESP32_WATCHDOG_TIMEOUT_MS:
-        bsgs_feasible = False
-        bsgs_failure_reason = f"TWDT Timeout ({bsgs_latency_ms:.1f} ms exceeds 5000 ms watchdog)"
-    elif ideal_m > ESP32_BSGS_MAX_M and giant_steps > 500000:
-        bsgs_feasible = False
-        bsgs_failure_reason = f"Giant-Step Explosion ({giant_steps:,} steps exceed 10s budget)"
-
-    # -------------------------------------------------------------
-    # 3. POLLARD'S KANGAROO EVALUATION
-    # -------------------------------------------------------------
-    # Bounded DP table: 1024 records * 16 bytes = 16,384 bytes
-    kang_ram_bytes = ESP32_KANGAROO_RAM_RECORDS
-    kang_flash_bytes = 0
-    expected_steps = round(1.1 * math.sqrt(w))
-    kang_latency_ms = TIME_P256_UNMASK_MS + (expected_steps * TIME_KANGAROO_STEP_MS)
-
-    kang_feasible = True
-    kang_failure_reason = "OK"
-
-    if net_buffer_overflow:
-        kang_feasible = False
-        kang_failure_reason = f"Network Buffer Overflow ({hop2_bytes} B > 512 B)"
-    elif kang_latency_ms > ESP32_WATCHDOG_TIMEOUT_MS:
-        kang_feasible = False
-        kang_failure_reason = f"TWDT Timeout ({kang_latency_ms:.1f} ms exceeds 5000 ms watchdog)"
-    elif w > (1 << 32):
-        kang_feasible = False
-        kang_failure_reason = "ECDLP Boundary (> 32-bit integer range causes DP trap collision starvation)"
-
-    # Status determination: Validated, Feasible with constraints, Infeasible
-    def get_status(feasible: bool, reason: str, is_silicon_tested: bool) -> str:
-        if not feasible:
-            return "Infeasible"
-        if is_silicon_tested:
-            return "Validated Feasible"
-        return "Simulation Feasible"
-
-    # Reference temp domain up to N=1000 was validated directly on ESP32 silicon
-    is_temp = (domain.name == PRESET_TEMPERATURE.name)
-    silicon_baseline = is_temp and n <= 1000
+    int_sim_by_w: Dict[int, Dict[str, str]] = {}
+    for row in _load_csv_dict("integer_kangaroo_sim.csv"):
+        int_sim_by_w[int(row["search_width"])] = row
 
     return {
-        "sensors_n": n,
-        "domain_name": domain.name,
-        "domain_size_d": d,
-        "bit_width": bit_width,
-        "val_min": domain.val_min,
-        "val_max": domain.val_max,
-        "search_width_w": w,
-        "hop1_payload_bytes": hop1_bytes,
-        "hop2_payload_bytes": hop2_bytes,
-        "net_buffer_pct": min(100.0, (hop2_bytes / ESP32_MQTT_MAX_BUFFER_BYTES) * 100),
-        "decrypt_each": {
-            "feasible": dec_feasible,
-            "status": get_status(dec_feasible, dec_failure_reason, silicon_baseline and dec_feasible),
-            "failure_reason": dec_failure_reason,
-            "latency_ms": round(dec_latency_ms, 2),
-            "ram_bytes": dec_total_ram,
-            "flash_bytes": dec_flash_bytes,
-            "lookup_table_entries": d
-        },
-        "flash_bsgs": {
-            "feasible": bsgs_feasible,
-            "status": get_status(bsgs_feasible, bsgs_failure_reason, silicon_baseline and bsgs_feasible),
-            "failure_reason": bsgs_failure_reason,
-            "latency_ms": round(bsgs_latency_ms, 2),
-            "ram_bytes": bsgs_ram_bytes,
-            "flash_bytes": bsgs_flash_bytes,
-            "baby_steps_stored": m_stored,
-            "giant_steps": giant_steps
-        },
-        "pollard_kangaroo": {
-            "feasible": kang_feasible,
-            "status": get_status(kang_feasible, kang_failure_reason, silicon_baseline and kang_feasible),
-            "failure_reason": kang_failure_reason,
-            "latency_ms": round(kang_latency_ms, 2),
-            "ram_bytes": kang_ram_bytes,
-            "flash_bytes": kang_flash_bytes,
-            "expected_steps": expected_steps
-        }
+        "sw_by_n": sw_by_n,
+        "cross_by_n": cross_by_n,
+        "domain_by_bits": domain_by_bits,
+        "kang_cap_8x": kang_cap_8x,
+        "int_sim_by_w": int_sim_by_w,
     }
 
 
-def run_2d_search():
-    """Executes the full 2D scalability search and writes CSV/JSON outputs."""
-    print("=" * 70)
-    print("EXECUTING 2D SCALABILITY & PLAINTEXT DOMAIN SEARCH BENCHMARK")
-    print(f"Target Hardware: ESP32 Xtensa Dual-Core LX6 @ 240 MHz")
-    print(f"Internal SRAM: {ESP32_INTERNAL_SRAM_TOTAL // 1024} KB | Flash Partition: {ESP32_BSGS_FLASH_PARTITION / (1024*1024):.2f} MB")
-    print("=" * 70)
+def evaluate_2d_workload(n_sensors: int, domain_name: str, d_size: int, bit_width: int, obs: Dict[str, Any]) -> Dict[str, Any]:
+    search_width = n_sensors * (d_size - 1) + 1
+    hop1_bytes = HOP1_FIXED_BYTES
+    hop2_bytes = HOP2_FIXED_BYTES + math.ceil(n_sensors / 8)
+    frame_ok_512b = hop2_bytes <= HOP2_BUDGET_BYTES
 
-    all_results = []
-    csv_rows = []
+    bsgs_opt_m = math.ceil(math.sqrt(search_width))
+    bsgs_opt_table_bytes = bsgs_opt_m * BSGS_ENTRY_BYTES
+    bsgs_giant_steps_precomputed = math.ceil(search_width / PRECOMPUTED_BSGS_M)
+    kang_step_cap_iter = 8 * bsgs_opt_m
 
-    start_time = time.time()
+    # Lookup actual measured software timings only if exact workload exists in CSVs
+    dec_latency_ms: Optional[float] = None
+    bsgs_latency_ms: Optional[float] = None
+    kang_latency_ms: Optional[float] = None
+    bsgs_ok_str = "Not measured"
+    kang_ok_str = "Not measured"
+    dec_provenance = "Not measured (software timing omitted)"
+    bsgs_provenance = "Not measured (software timing omitted)"
+    kang_provenance = "Not measured (software timing omitted)"
 
-    for domain in TEST_DOMAINS:
-        for n in TEST_SENSORS_N:
-            res = evaluate_workload(n, domain)
-            all_results.append(res)
+    if d_size == 1201:
+        if n_sensors in obs["sw_by_n"]:
+            r = obs["sw_by_n"][n_sensors]
+            dec_latency_ms = float(r["decrypt_each_ms"])
+            bsgs_latency_ms = float(r["bsgs_ms"])
+            kang_latency_ms = float(r["kangaroo_ms"])
+            bsgs_ok_str = r["bsgs_ok"]
+            kang_ok_str = r["kangaroo_ok"]
+            src = f"results/software_benchmark.csv (N={n_sensors}, trials={r['trials']})"
+            dec_provenance = f"Measured Python ({src})"
+            bsgs_provenance = f"Measured Python ({src})"
+            kang_provenance = f"Measured Python ({src})"
+        elif n_sensors in obs["cross_by_n"]:
+            r = obs["cross_by_n"][n_sensors]
+            dec_latency_ms = float(r["decrypt_each_ms"])
+            bsgs_latency_ms = float(r["bsgs_ms"])
+            src = f"results/crossover_sweep.csv (N={n_sensors}, trials={r['trials']})"
+            dec_provenance = f"Measured Python ({src})"
+            bsgs_provenance = f"Measured Python ({src})"
+    elif n_sensors == 1 and d_size == (1 << bit_width) and bit_width in obs["domain_by_bits"]:
+        # domain_sweep.csv tests W = 2^bits for 15 random scalars in [1, 2^bits - 1]
+        r = obs["domain_by_bits"][bit_width]
+        bsgs_latency_ms = float(r["bsgs_ms"])
+        bsgs_ok_str = r["ok"]
+        bsgs_provenance = f"Measured Python Domain Sweep (results/domain_sweep.csv, W=2^{bit_width}, trials=15)"
 
-            # Flatten for CSV
-            csv_rows.append({
-                "sensors_n": res["sensors_n"],
-                "domain_name": res["domain_name"],
-                "domain_size_d": res["domain_size_d"],
-                "bit_width": res["bit_width"],
-                "search_width_w": res["search_width_w"],
-                "hop1_bytes": res["hop1_payload_bytes"],
-                "hop2_bytes": res["hop2_payload_bytes"],
-                "dec_feasible": res["decrypt_each"]["feasible"],
-                "dec_status": res["decrypt_each"]["status"],
-                "dec_latency_ms": res["decrypt_each"]["latency_ms"],
-                "dec_ram_bytes": res["decrypt_each"]["ram_bytes"],
-                "dec_failure": res["decrypt_each"]["failure_reason"],
-                "bsgs_feasible": res["flash_bsgs"]["feasible"],
-                "bsgs_status": res["flash_bsgs"]["status"],
-                "bsgs_latency_ms": res["flash_bsgs"]["latency_ms"],
-                "bsgs_flash_bytes": res["flash_bsgs"]["flash_bytes"],
-                "bsgs_failure": res["flash_bsgs"]["failure_reason"],
-                "kang_feasible": res["pollard_kangaroo"]["feasible"],
-                "kang_status": res["pollard_kangaroo"]["status"],
-                "kang_latency_ms": res["pollard_kangaroo"]["latency_ms"],
-                "kang_ram_bytes": res["pollard_kangaroo"]["ram_bytes"],
-                "kang_failure": res["pollard_kangaroo"]["failure_reason"]
-            })
+    if d_size == 1201 and n_sensors in obs["kang_cap_8x"] and kang_ok_str == "Not measured":
+        r = obs["kang_cap_8x"][n_sensors]
+        kang_ok_str = r["rate_str"]
+        kang_provenance = f"Measured Python Reliability (results/kangaroo_cap_comparison.csv, cap=8*sqrt(W), trials={r['trials']})"
 
-    elapsed = time.time() - start_time
-    print(f"Evaluated {len(all_results)} combinations across {len(TEST_DOMAINS)} domains and {len(TEST_SENSORS_N)} sensor workloads in {elapsed:.2f}s.")
+    # Note integer-space simulation when W matches W = 2^k
+    int_sim_ok_str = "Not measured"
+    if search_width in obs["int_sim_by_w"]:
+        r = obs["int_sim_by_w"][search_width]
+        int_sim_ok_str = f"{r['successes']}/{r['trials']} ({r['success_rate_pct']}%)"
 
-    # Write CSV
-    csv_path = os.path.join(WORKSPACE_DIR, "results", "capacity_search_2d.csv")
-    os.makedirs(os.path.dirname(csv_path), exist_ok=True)
+    # Structural / software-only status (never ESP32 hardware claims)
+    dec_lookup_table_bytes_12b = d_size * BSGS_ENTRY_BYTES
+    dec_status = "Measured (Python CSV)" if dec_latency_ms is not None else "Not measured (arithmetic structure only)"
+    bsgs_status = "Measured (Python CSV)" if bsgs_latency_ms is not None else "Not measured (arithmetic structure only)"
+    kang_status = (
+        "Measured (Python CSV)" if kang_latency_ms is not None
+        else ("Integer-Sim Only" if int_sim_ok_str != "Not measured" else "Not measured (arithmetic structure only)")
+    )
+
+    frame_note = "OK (<=512B)" if frame_ok_512b else f"Exceeds 512B Hop-2 frame budget ({hop2_bytes} B > 512 B, excl. MQTT headers)"
+
+    return {
+        "sensors_n": n_sensors,
+        "domain_name": domain_name,
+        "domain_size_d": d_size,
+        "bit_width": bit_width,
+        "search_width_w": search_width,
+        "hop1_bytes": hop1_bytes,
+        "hop2_bytes": hop2_bytes,
+        "hop2_within_512b_frame": frame_ok_512b,
+        "hop2_frame_note": frame_note,
+        "dec_status": dec_status,
+        "dec_latency_ms": dec_latency_ms if dec_latency_ms is not None else "Not measured",
+        "dec_lookup_entries": d_size,
+        "dec_lookup_table_bytes_est": dec_lookup_table_bytes_12b,
+        "dec_provenance": dec_provenance,
+        "bsgs_status": bsgs_status,
+        "bsgs_latency_ms": bsgs_latency_ms if bsgs_latency_ms is not None else "Not measured",
+        "bsgs_ok": bsgs_ok_str,
+        "bsgs_opt_m": bsgs_opt_m,
+        "bsgs_opt_table_bytes": bsgs_opt_table_bytes,
+        "bsgs_precomputed_table_bytes": BSGS_BIN_BYTES,
+        "bsgs_giant_steps_precomputed": bsgs_giant_steps_precomputed,
+        "bsgs_provenance": bsgs_provenance,
+        "kang_status": kang_status,
+        "kang_latency_ms": kang_latency_ms if kang_latency_ms is not None else "Not measured",
+        "kang_ec_ok": kang_ok_str,
+        "kang_int_sim_ok": int_sim_ok_str,
+        "kang_step_cap_iter": kang_step_cap_iter,
+        "kang_dp_table_cap_bytes": KANGAROO_DP_BYTES,
+        "kang_provenance": kang_provenance,
+    }
+
+
+def run_2d_analysis() -> Dict[str, Any]:
+    obs = load_observed_measurements()
+    rows: List[Dict[str, Any]] = []
+
+    for domain_name, d_size, bit_width in DOMAIN_GRID:
+        for n in SENSOR_GRID:
+            rows.append(evaluate_2d_workload(n, domain_name, d_size, bit_width, obs))
+
+    csv_path = os.path.join(RESULTS_DIR, "capacity_search_2d.csv")
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(csv_rows[0].keys()))
-        writer.writeheader()
-        writer.writerows(csv_rows)
-    print(f"Saved CSV: {csv_path}")
+        wtr = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        wtr.writeheader()
+        wtr.writerows(rows)
 
-    # Write JSON
-    json_path = os.path.join(WORKSPACE_DIR, "results", "capacity_search_2d.json")
+    measured_sw_ns = sorted(obs["sw_by_n"].keys())
+    measured_cross_ns = sorted(obs["cross_by_n"].keys())
+    measured_domain_bits = sorted(obs["domain_by_bits"].keys())
+
+    summary = {
+        "provenance_policy": "SOFTWARE-ONLY (strictly CSV-driven; unmeasured cells marked 'Not measured'; zero ESP32 hardware claims)",
+        "packet_framing_arithmetic": {
+            "hop1_bytes": HOP1_FIXED_BYTES,
+            "hop2_fixed_bytes": HOP2_FIXED_BYTES,
+            "hop2_formula": "208 + ceil(N / 8) bytes (excluding MQTT topic and MQTT fixed/variable headers)",
+            "hop2_max_identities_at_512b": HOP2_MAX_IDENTITIES,
+        },
+        "measured_workloads_present": {
+            "software_benchmark_temp_d1201_N": measured_sw_ns,
+            "crossover_sweep_temp_d1201_N": measured_cross_ns,
+            "domain_sweep_bsgs_W_2pow_bits": measured_domain_bits,
+            "integer_kangaroo_sim_W_2pow": sorted(obs["int_sim_by_w"].keys()),
+        },
+        "grid_dimensions": {
+            "sensors": SENSOR_GRID,
+            "domains": [d[0] for d in DOMAIN_GRID],
+            "total_rows": len(rows),
+        },
+        "rows": rows,
+    }
+
+    json_path = os.path.join(RESULTS_DIR, "capacity_search_2d.json")
     with open(json_path, "w", encoding="utf-8") as f:
-        json.dump({
-            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "target_hardware": "ESP32 Xtensa Dual-Core LX6 @ 240 MHz",
-            "provenance": "Empirical silicon benchmarks + deterministic boundary models",
-            "records_count": len(all_results),
-            "data": all_results
-        }, f, indent=2)
-    print(f"Saved JSON: {json_path}")
+        json.dump(summary, f, indent=2)
 
-    # Display key answers to research questions
-    print("\n" + "=" * 70)
-    print("ANSWERS TO MAXIMUM CAPACITY RESEARCH QUESTIONS")
-    print("=" * 70)
-    for target_n in [1, 10, 100, 1000]:
-        print(f"\n--- At Sensor Workload N = {target_n} ---")
-        
-        # Max domain for Decrypt-Each
-        dec_domains = [r for r in all_results if r["sensors_n"] == target_n and r["decrypt_each"]["feasible"]]
-        max_dec = max(dec_domains, key=lambda x: x["domain_size_d"]) if dec_domains else None
-        if max_dec:
-            print(f"  * Decrypt-Each Max Domain: {max_dec['domain_name']} ({max_dec['bit_width']} bits, D={max_dec['domain_size_d']:,}) | Reason: Limited by RAM lookup table")
-        else:
-            print(f"  * Decrypt-Each Max Domain: INFEASIBLE (Watchdog timeout > 5000 ms)")
-
-        # Max domain for Flash-BSGS
-        bsgs_domains = [r for r in all_results if r["sensors_n"] == target_n and r["flash_bsgs"]["feasible"]]
-        max_bsgs = max(bsgs_domains, key=lambda x: x["domain_size_d"]) if bsgs_domains else None
-        if max_bsgs:
-            print(f"  * Flash-BSGS Max Domain:   {max_bsgs['domain_name']} ({max_bsgs['bit_width']} bits, D={max_bsgs['domain_size_d']:,}) | Latency: {max_bsgs['flash_bsgs']['latency_ms']} ms")
-        else:
-            print(f"  * Flash-BSGS Max Domain:   INFEASIBLE")
-
-        # Max domain for Kangaroo
-        kang_domains = [r for r in all_results if r["sensors_n"] == target_n and r["pollard_kangaroo"]["feasible"]]
-        max_kang = max(kang_domains, key=lambda x: x["domain_size_d"]) if kang_domains else None
-        if max_kang:
-            print(f"  * Kangaroo Max Domain:     {max_kang['domain_name']} ({max_kang['bit_width']} bits, D={max_kang['domain_size_d']:,}) | Latency: {max_kang['pollard_kangaroo']['latency_ms']} ms")
-        else:
-            print(f"  * Kangaroo Max Domain:     INFEASIBLE")
-
-    print("\n" + "=" * 70)
+    print("=" * 80)
+    print("  SOFTWARE-ONLY 2D WORKLOAD & FRAMING ANALYSIS SUMMARY")
+    print("=" * 80)
+    print(f"Total Grid Rows Generated: {len(rows)} ({len(SENSOR_GRID)} N x {len(DOMAIN_GRID)} domains)")
+    print(f"Hop-1 Frame: {HOP1_FIXED_BYTES} bytes | Hop-2 Frame: 208 + ceil(N/8) bytes")
+    print(f"Hop-2 512-byte Frame Ceiling: N <= {HOP2_MAX_IDENTITIES:,} identities (excluding MQTT header/topic)")
+    print(f"Measured Temp (D=1201) N sets: {measured_sw_ns}")
+    print(f"Measured Crossover Sweep N sets: {measured_cross_ns}")
+    print(f"Measured Domain Sweep BSGS bits: {measured_domain_bits} (precomputed M={PRECOMPUTED_BSGS_M:,}, {BSGS_BIN_BYTES:,} B)")
+    print(f"Saved: {csv_path} and {json_path}")
+    return summary
 
 
 if __name__ == "__main__":
-    run_2d_search()
-
+    run_2d_analysis()

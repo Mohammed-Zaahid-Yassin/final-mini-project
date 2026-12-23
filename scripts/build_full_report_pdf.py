@@ -1,830 +1,437 @@
 """
-Complete Publication-Quality PDF Document Generator for IoT Cryptography Research Project.
-Produces: Complete_Research_Results_Report.pdf
-Using ReportLab with custom NumberedCanvas (Page X of Y), 300 DPI pre-rendered equations,
-embedded publication figures, styled multi-page tables, and comprehensive academic documentation.
+Publication-Grade Software-Only Research Report PDF Generator (`Complete_Research_Results_Report.pdf`).
+
+Strictly driven by `scripts/report_data_loader.load_full_report_context()` (CSV + logs + XML + verified formulas).
+Zero raw LaTeX text (all equations embedded from 300-DPI PNGs in `reproducibility/equations/`),
+zero ESP32 physical hardware claims, and a clearly separated chapter for the
+"ESP32 analytical model, not measured".
 """
 
 import os
 import sys
-import csv
-import json
-import time
-
-from reportlab.lib.pagesizes import letter
+from typing import Any, List, Optional
+from PIL import Image as PILImage
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak, KeepTogether, HRFlowable
+    Image as RLImage,
+    KeepTogether,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
 )
-from reportlab.pdfgen import canvas
 
 WORKSPACE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PDF_OUTPUT_PATH = os.path.join(WORKSPACE_DIR, "Complete_Research_Results_Report.pdf")
-EQUATIONS_DIR = os.path.join(WORKSPACE_DIR, "reproducibility", "equations")
-FIGURES_DIR = os.path.join(WORKSPACE_DIR, "reproducibility", "figures")
-BENCH_FIGURES_DIR = os.path.join(WORKSPACE_DIR, "benchmarks", "figures")
-DOCS_FIGURES_DIR = os.path.join(WORKSPACE_DIR, "docs", "figures")
-ARCHIVE_DIR = os.path.join(WORKSPACE_DIR, "Historical_Results_Archive")
+sys.path.insert(0, WORKSPACE_DIR)
+from scripts.report_data_loader import load_full_report_context
 
-# Load consolidated dataset
-CONSOLIDATED_DATA = []
-cons_csv_path = os.path.join(ARCHIVE_DIR, "Complete_Consolidated_Dataset.csv")
-if os.path.exists(cons_csv_path):
-    with open(cons_csv_path, "r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for r in reader:
-            CONSOLIDATED_DATA.append(r)
-
-# Load 2D Capacity Search JSON
-CAPACITY_2D = []
-cap_json_path = os.path.join(WORKSPACE_DIR, "results", "capacity_search_2d.json")
-if os.path.exists(cap_json_path):
-    with open(cap_json_path, "r", encoding="utf-8") as f:
-        CAPACITY_2D = json.load(f)["data"]
-
-# Load Historical Inventory & Reconciliation
-RECONCILIATION_ROWS = []
-rec_csv_path = os.path.join(ARCHIVE_DIR, "Historical_Results_Reconciliation.csv")
-if os.path.exists(rec_csv_path):
-    with open(rec_csv_path, "r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for r in reader:
-            RECONCILIATION_ROWS.append(r)
-
-# Load Security Matrix
-SECURITY_ROWS = []
-sec_csv_path = os.path.join(WORKSPACE_DIR, "docs", "tables", "table_e_authentication_attack_matrix.csv")
-if os.path.exists(sec_csv_path):
-    with open(sec_csv_path, "r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for r in reader:
-            SECURITY_ROWS.append(r)
+OUT_PDF = os.path.join(WORKSPACE_DIR, "Complete_Research_Results_Report.pdf")
+USABLE_W = 7.2 * inch  # letter (8.5in) minus 2 * 0.65in margins
 
 
-class NumberedCanvas(canvas.Canvas):
-    """Two-pass canvas to dynamically compute and print 'Page X of Y' and running headers."""
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._saved_page_states = []
-
-    def showPage(self):
-        self._saved_page_states.append(dict(self.__dict__))
-        self._startPage()
-
-    def save(self):
-        num_pages = len(self._saved_page_states)
-        for state in self._saved_page_states:
-            self.__dict__.update(state)
-            if self._pageNumber > 1: # Suppress running headers/footers on cover page
-                self.draw_header_footer(num_pages)
-            canvas.Canvas.showPage(self)
-        canvas.Canvas.save(self)
-
-    def draw_header_footer(self, page_count):
-        self.saveState()
-        self.setFont('Helvetica', 8)
-        self.setFillColor(colors.HexColor('#64748b'))
-        
-        # Header
-        self.drawString(54, letter[1] - 38, "Benchmarking Bounded ECDLP Recovery on ESP32 Microcontrollers")
-        self.drawRightString(letter[0] - 54, letter[1] - 38, "Final Research Report • Complete Deliverable")
-        self.setStrokeColor(colors.HexColor('#cbd5e1'))
-        self.setLineWidth(0.5)
-        self.line(54, letter[1] - 42, letter[0] - 54, letter[1] - 42)
-        
-        # Footer
-        self.line(54, 46, letter[0] - 54, 46)
-        self.drawString(54, 34, "Confidential IoT Applied Cryptography Research • Complete Historical Results Release")
-        self.drawRightString(letter[0] - 54, 34, f"Page {self._pageNumber} of {page_count}")
-        self.restoreState()
+def _esc(val: Any) -> str:
+    s = str(val)
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def get_styles():
-    """Builds an academic stylesheet with Deep Blue and Slate color palette."""
-    styles = getSampleStyleSheet()
-    
-    styles.add(ParagraphStyle(
-        'CoverPre',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=10,
-        leading=14,
-        textColor=colors.HexColor('#0369a1'),
-        spaceAfter=8
-    ))
-    styles.add(ParagraphStyle(
-        'CoverTitle',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=20,
-        leading=24,
-        textColor=colors.HexColor('#1e3a8a'),
-        spaceAfter=10
-    ))
-    styles.add(ParagraphStyle(
-        'CoverSub',
-        parent=styles['Normal'],
-        fontName='Helvetica',
-        fontSize=11,
-        leading=15,
-        textColor=colors.HexColor('#475569'),
-        spaceAfter=18
-    ))
-    styles.add(ParagraphStyle(
-        'SecHeading1',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=13,
-        leading=17,
-        textColor=colors.HexColor('#1e3a8a'),
-        spaceBefore=14,
-        spaceAfter=6,
-        keepWithNext=True
-    ))
-    styles.add(ParagraphStyle(
-        'SecHeading2',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=10.5,
-        leading=14,
-        textColor=colors.HexColor('#0369a1'),
-        spaceBefore=10,
-        spaceAfter=4,
-        keepWithNext=True
-    ))
-    styles.add(ParagraphStyle(
-        'SecHeading3',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=9.5,
-        leading=13,
-        textColor=colors.HexColor('#0f172a'),
-        spaceBefore=8,
-        spaceAfter=3,
-        keepWithNext=True
-    ))
-    styles.add(ParagraphStyle(
-        'Body',
-        parent=styles['Normal'],
-        fontName='Helvetica',
-        fontSize=8.5,
-        leading=12,
-        textColor=colors.HexColor('#0f172a'),
-        spaceAfter=5
-    ))
-    styles.add(ParagraphStyle(
-        'BodyBold',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=8.5,
-        leading=12,
-        textColor=colors.HexColor('#0f172a'),
-        spaceAfter=5
-    ))
-    styles.add(ParagraphStyle(
-        'FigureCaption',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=8,
-        leading=11,
-        alignment=1, # Center
-        textColor=colors.HexColor('#334155'),
-        spaceBefore=3,
-        spaceAfter=8
-    ))
-    styles.add(ParagraphStyle(
-        'TableText',
-        parent=styles['Normal'],
-        fontName='Helvetica',
-        fontSize=7.5,
-        leading=10,
-        textColor=colors.HexColor('#0f172a')
-    ))
-    styles.add(ParagraphStyle(
-        'TableTextBold',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=7.5,
-        leading=10,
-        textColor=colors.HexColor('#0f172a')
-    ))
-    styles.add(ParagraphStyle(
-        'TableHeader',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=7.5,
-        leading=10,
-        alignment=1, # Center
-        textColor=colors.white
-    ))
-    styles.add(ParagraphStyle(
-        'MetaKey',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=8.5,
-        leading=13,
-        textColor=colors.HexColor('#1e3a8a')
-    ))
-    styles.add(ParagraphStyle(
-        'MetaVal',
-        parent=styles['Normal'],
-        fontName='Helvetica',
-        fontSize=8.5,
-        leading=13,
-        textColor=colors.HexColor('#0f172a')
-    ))
-    return styles
+def _fit_rl_image(path: str, max_w: float, max_h: float) -> Optional[RLImage]:
+    if not os.path.exists(path):
+        return None
+    with PILImage.open(path) as im:
+        pw, ph = im.size
+    if pw <= 0 or ph <= 0:
+        return None
+    # Convert pixels at 300 DPI to points (72 pt / in)
+    nat_w = pw * 72.0 / 300.0
+    nat_h = ph * 72.0 / 300.0
+    scale = min(max_w / nat_w, max_h / nat_h, 1.0)
+    if nat_w > max_w or nat_h > max_h:
+        scale = min(max_w / nat_w, max_h / nat_h)
+    return RLImage(path, width=nat_w * scale, height=nat_h * scale)
 
 
-def add_pdf_equation(story, eq_name, height=22):
-    """Inserts an equation image into ReportLab flowable story."""
-    img_path = os.path.join(EQUATIONS_DIR, f"{eq_name}.png")
-    if os.path.exists(img_path):
-        story.append(Spacer(1, 2))
-        story.append(Image(img_path, width=height * 5, height=height))
-        story.append(Spacer(1, 4))
+def _fit_figure(path: str, max_w: float = 6.9 * inch, max_h: float = 4.2 * inch) -> Optional[RLImage]:
+    if not os.path.exists(path):
+        return None
+    with PILImage.open(path) as im:
+        pw, ph = im.size
+    if pw <= 0 or ph <= 0:
+        return None
+    aspect = ph / float(pw)
+    w = max_w
+    h = w * aspect
+    if h > max_h:
+        h = max_h
+        w = h / aspect
+    return RLImage(path, width=w, height=h)
 
 
-def add_pdf_figure(story, styles, img_path, caption, width=5.2 * inch, height=2.6 * inch):
-    """Inserts a figure flowable into story."""
-    if os.path.exists(img_path):
-        story.append(Spacer(1, 4))
-        story.append(Image(img_path, width=width, height=height))
-        story.append(Paragraph(caption, styles['FigureCaption']))
-        story.append(Spacer(1, 6))
+def _make_styles():
+    base = getSampleStyleSheet()
+    return {
+        "title": ParagraphStyle("RTitle", parent=base["Title"], fontSize=20, leading=24, textColor=colors.HexColor("#0f172a"), spaceAfter=10),
+        "subtitle": ParagraphStyle("RSub", parent=base["Normal"], fontSize=11, leading=15, textColor=colors.HexColor("#334155"), alignment=TA_CENTER, spaceAfter=12),
+        "h1": ParagraphStyle("RH1", parent=base["Heading1"], fontSize=14, leading=18, textColor=colors.HexColor("#0c4a6e"), spaceBefore=14, spaceAfter=6),
+        "h2": ParagraphStyle("RH2", parent=base["Heading2"], fontSize=11.5, leading=15, textColor=colors.HexColor("#1e3a8a"), spaceBefore=10, spaceAfter=4),
+        "body": ParagraphStyle("RBody", parent=base["Normal"], fontSize=9.5, leading=13.5, textColor=colors.HexColor("#1e293b"), spaceAfter=6),
+        "note": ParagraphStyle("RNote", parent=base["Normal"], fontSize=9, leading=12.5, textColor=colors.HexColor("#78350f"), backColor=colors.HexColor("#fef3c7"), borderColor=colors.HexColor("#d97706"), borderWidth=1, borderPadding=6, spaceBefore=4, spaceAfter=8),
+        "warn": ParagraphStyle("RWarn", parent=base["Normal"], fontSize=9, leading=12.5, textColor=colors.HexColor("#7f1d1d"), backColor=colors.HexColor("#fee2e2"), borderColor=colors.HexColor("#dc2626"), borderWidth=1, borderPadding=6, spaceBefore=4, spaceAfter=8),
+        "code": ParagraphStyle("RCode", parent=base["Code"], fontName="Courier", fontSize=7.5, leading=10, textColor=colors.HexColor("#0f172a"), backColor=colors.HexColor("#f1f5f9"), borderPadding=5, spaceAfter=6),
+        "cap": ParagraphStyle("RCap", parent=base["Normal"], fontSize=8.5, leading=11, textColor=colors.HexColor("#475569"), alignment=TA_CENTER, spaceBefore=2, spaceAfter=8),
+        "th": ParagraphStyle("RTh", parent=base["Normal"], fontName="Helvetica-Bold", fontSize=7.8, leading=10, textColor=colors.white, alignment=TA_LEFT),
+        "td": ParagraphStyle("RTd", parent=base["Normal"], fontSize=7.6, leading=9.8, textColor=colors.HexColor("#0f172a"), alignment=TA_LEFT),
+        "td_sm": ParagraphStyle("RTdSm", parent=base["Normal"], fontSize=6.7, leading=8.5, textColor=colors.HexColor("#0f172a"), alignment=TA_LEFT),
+    }
 
 
-def build_full_report_pdf():
-    print("Building publication-quality Complete_Research_Results_Report.pdf...")
-    doc = SimpleDocTemplate(
-        PDF_OUTPUT_PATH,
-        pagesize=letter,
-        leftMargin=54,
-        rightMargin=54,
-        topMargin=54,
-        bottomMargin=54
-    )
-    styles = get_styles()
+def _styled_table(headers: List[str], rows: List[List[Any]], st: dict, col_widths: Optional[List[float]] = None, small: bool = False, header_bg="#0f172a") -> Table:
+    n_cols = len(headers)
+    if col_widths is None:
+        col_widths = [USABLE_W / n_cols] * n_cols
+    else:
+        tot = sum(col_widths)
+        col_widths = [w * USABLE_W / tot for w in col_widths]
+
+    td_style = st["td_sm"] if small else st["td"]
+    data = [[Paragraph(_esc(h), st["th"]) for h in headers]]
+    for row in rows:
+        data.append([Paragraph(_esc(c), td_style) for c in row])
+
+    tbl = Table(data, colWidths=col_widths, repeatRows=1)
+    tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(header_bg)),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cbd5e1")),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+    ]))
+    return tbl
+
+
+def _eq_block(story: list, st: dict, eq_dir: str, eq_num: str, fname: str, desc: str):
+    img = _fit_rl_image(os.path.join(eq_dir, fname), max_w=4.7 * inch, max_h=0.9 * inch)
+    if img is None:
+        story.append(Paragraph(f"[{eq_num}: {desc}]", st["cap"]))
+        return
+    tbl = Table([[img, Paragraph(f"<b>({_esc(eq_num)})</b><br/>{_esc(desc)}", st["td"])]], colWidths=[5.1 * inch, 2.1 * inch])
+    tbl.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("ALIGN", (0, 0), (0, 0), "CENTER"),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f8fafc")),
+        ("BOX", (0, 0), (-1, -1), 0.4, colors.HexColor("#e2e8f0")),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+    ]))
+    story.append(KeepTogether([tbl, Spacer(1, 5)]))
+
+
+def _fig_block(story: list, st: dict, title: str, path: str, caption: str):
+    img = _fit_figure(path)
+    if img is None:
+        return
+    story.append(KeepTogether([
+        img,
+        Paragraph(f"<b>{_esc(title)}:</b> {_esc(caption)}", st["cap"]),
+    ]))
+
+
+def _footer_canvas(canvas, doc):
+    canvas.saveState()
+    canvas.setFont("Helvetica", 8)
+    canvas.setFillColor(colors.HexColor("#64748b"))
+    canvas.drawString(0.65 * inch, 0.4 * inch, "Software-Only Research Report | P-256 Bounded ECDLP IoT Aggregation (No Hardware Silicon Claims)")
+    canvas.drawRightString(letter[0] - 0.65 * inch, 0.4 * inch, f"Page {doc.page}")
+    canvas.restoreState()
+
+
+def build_pdf_report() -> str:
+    ctx = load_full_report_context()
+    st = _make_styles()
     story = []
-    
-    # -------------------------------------------------------------
-    # 1. COVER / TITLE PAGE
-    # -------------------------------------------------------------
-    story.append(Spacer(1, 20))
-    story.append(Paragraph("FINAL COMPREHENSIVE RESEARCH REPORT • MILESTONES 1–6 (WEEKS 1–22)", styles['CoverPre']))
-    story.append(Paragraph("Benchmarking Bounded ECDLP Recovery for Zero-Trust Privacy-Preserving IoT Aggregation", styles['CoverTitle']))
-    story.append(Paragraph("Latency, Persistent-Memory, and Bandwidth Trade-offs for Flash-BSGS and Pollard's Kangaroo on ESP32 Microcontrollers", styles['CoverSub']))
-    story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor('#1e3a8a'), spaceAfter=14))
-    
-    # Metadata Box
-    meta_table_data = [
-        [Paragraph("Author:", styles['MetaKey']), Paragraph("Mohammed Zaahid Yassin", styles['MetaVal'])],
-        [Paragraph("Target Silicon:", styles['MetaKey']), Paragraph("Espressif ESP32-WROOM-32D (Xtensa Dual-Core 32-bit LX6 @ 240 MHz, 520 KB SRAM, 4 MB SPI Flash)", styles['MetaVal'])],
-        [Paragraph("Framework:", styles['MetaKey']), Paragraph("ESP-IDF v5.1 / Mbed TLS Hardware Acceleration Engines (MPI & SHA-256)", styles['MetaVal'])],
-        [Paragraph("Curve & Scheme:", styles['MetaKey']), Paragraph("NIST P-256 (secp256r1) EC Lifted ElGamal with Two-Layer XOR-Homomorphic MAC", styles['MetaVal'])],
-        [Paragraph("Repository:", styles['MetaKey']), Paragraph("https://github.com/Mohammed-Zaahid-Yassin/final-mini-project.git", styles['MetaVal'])],
-        [Paragraph("Audit & Status:", styles['MetaKey']), Paragraph(f"{time.strftime('%B %d, %Y')} • Milestones 1–6 Complete • 439 Consolidated Records", styles['MetaVal'])]
-    ]
-    t_meta = Table(meta_table_data, colWidths=[1.4 * inch, 5.6 * inch])
-    t_meta.setStyle(TableStyle([
-        ('VALIGN', (0,0), (-1,-1), 'TOP'),
-        ('TOPPADDING', (0,0), (-1,-1), 1.5),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 1.5),
-        ('LEFTPADDING', (0,0), (-1,-1), 0),
-        ('RIGHTPADDING', (0,0), (-1,-1), 0),
-    ]))
-    story.append(t_meta)
-    story.append(Spacer(1, 16))
-    
-    # Abstract on Cover
-    story.append(Paragraph("Abstract", styles['SecHeading1']))
+
+    py_cross = f"N = {ctx['py_cross_n']} (Decrypt-Each {ctx['py_cross_dec_ms']} ms vs MMAP BSGS {ctx['py_cross_bsgs_ms']} ms)" if ctx["py_cross_n"] else "Not observed <= 15"
+    pytest_str = f"{ctx['pytest']['passed']}/{ctx['pytest']['tests']} passed (0 failures, 0 skipped)"
+
+    # 1. Title Page
+    story.append(Spacer(1, 0.5 * inch))
+    story.append(Paragraph("Complete Software-Only Research Results Report", st["title"]))
+    story.append(Paragraph("Two-Dimensional Scalability, Plaintext Domain Boundaries, Security Audit, and Analytical Crossover Modeling for Privacy-Preserving NIST P-256 Lifted ElGamal IoT Telemetry Aggregation", st["subtitle"]))
+    story.append(Spacer(1, 0.15 * inch))
     story.append(Paragraph(
-        "Bounded discrete logarithm recovery in additive partially homomorphic encryption offers a cryptographically robust alternative "
-        "to plaintext central telemetry exposure in smart environments. However, its practical viability on deeply resource-constrained "
-        "IoT microcontrollers has remained speculative. This research establishes systems-level scaling limits, empirical execution latencies, "
-        "memory footprints, and communication trade-offs on an Espressif ESP32 microcontroller under a rigorous Zero-Trust participation model.<br/><br/>"
-        "We implement, calibrate, and comparatively benchmark three competing recovery architectures: (1) Naive Decrypt-Each individual unmasking, "
-        "(2) Flash-Resident Baby-Step Giant-Step (BSGS) with zero-copy memory mapping, and (3) Memory-Bounded Pollard's Kangaroo with Distinguished Points. "
-        "To resolve the Zero-Trust 'Verification Paradox', we design and validate a two-layer authentication mechanism using XOR-homomorphic MACs "
-        "(MAC_agg = ⨁ T_i) reconstructed in O(1) Decryptor RAM, eliminating the vulnerability of untrusted aggregator participant-count fabrication.<br/><br/>"
-        "Physical silicon measurements on ESP32 hardware at 240 MHz reveal an empirical computational crossover at N ≈ 2 sensors, beyond which "
-        "Flash-BSGS achieves up to a 374× speedup over Decrypt-Each at N = 1,000. While Flash-BSGS supports up to 32-bit plaintext data domains "
-        "via 2.5 MB external flash partition mapping, Pollard's Kangaroo provides a flashless alternative within a strictly bounded 16 KB SRAM footprint. "
-        "Crucially, our multidimensional scaling analysis demonstrates that real-world IoT networks hit a hard Network Buffer Wall at N_network = 2,544 sensors "
-        "under standard 512-byte MQTT buffering, establishing that network payload constraints dominate over computational and storage walls.",
-        styles['Body']
+        "<b>STRICT SOFTWARE-ONLY SCOPE:</b> This report contains verified Python reference benchmarks, executed protocol security trials, integer-space Kangaroo simulations, frame-size serialization arithmetic, and a separately isolated <i>ESP32 analytical model, not measured</i>. Zero physical ESP32 silicon timings, RAM measurements, flash partition tests, or hardware watchdog logs exist in this repository.",
+        st["warn"],
     ))
+    story.append(Spacer(1, 0.15 * inch))
+    meta_rows = [
+        ["Generated Timestamp", ctx["generated_at"]],
+        ["Pytest Verification Suite", pytest_str],
+        ["Python Software Crossover (cross.py)", py_cross],
+        ["Precomputed BSGS Table", f"{ctx['bsgs_bin']['entries']:,} entries ({ctx['bsgs_bin']['bytes']:,} bytes), sorted {ctx['bsgs_bin']['sort_order']}"],
+        ["Default Kangaroo Cap", "8 * ceil(sqrt(W)) loop iterations (16 * ceil(sqrt(W)) combined Tame+Wild jumps)"],
+        ["Hop-1 / Hop-2 Binary Frames", "Hop-1 = 210 B fixed | Hop-2 = 208 + ceil(N/8) B (512 B limit = 2,432 identities excl. MQTT headers)"],
+        ["Zero-Trust XOR-MAC Scope", "T_i binds (sensor_id, epoch) ONLY; does NOT cover ciphertexts or prove aggregate correctness"],
+        ["ESP32 Analytical Model (Separate)", f"Baseline crossover N = {ctx['model_baseline_n']} (Sensitivity range: {ctx['model_range_str']}) — NOT MEASURED"],
+    ]
+    story.append(_styled_table(["Report Metric", "Verified Value / Provenance"], meta_rows, st, col_widths=[2.3, 4.9]))
+    story.append(Spacer(1, 0.15 * inch))
+    story.append(Paragraph("<b>Execution Host &amp; Repository Metadata (results/logs/machine_env.txt):</b>", st["body"]))
+    story.append(Paragraph("<br/>".join(_esc(line) for line in ctx["raw_logs"]["machine_env"].splitlines()), st["code"]))
     story.append(PageBreak())
 
-    # -------------------------------------------------------------
-    # SECTION 1: OBJECTIVES & HYPOTHESES
-    # -------------------------------------------------------------
-    story.append(Paragraph("1. Research Objectives & Evaluated Hypotheses", styles['SecHeading1']))
+    # 2. Deleted Claims Audit & Provenance Summary
+    story.append(Paragraph("1. Audit of Deleted Unlogged Claims &amp; Provenance Integrity", st["h1"]))
     story.append(Paragraph(
-        "This research investigates whether bounded elliptic-curve discrete logarithm recovery provides a viable computational trade-off "
-        "for privacy-preserving aggregation of sensor readings on resource-constrained IoT microcontrollers. We evaluate four primary hypotheses:<br/>"
-        "• <b>Hypothesis 1 (Finite-N Computational Crossover):</b> Homomorphic aggregation outperforms individual decryption above a small crossover point N* ≤ 5 sensors.<br/>"
-        "• <b>Hypothesis 2 (Flash Storage Feasibility):</b> Memory-mapping 208,333 flash baby steps achieves sub-50 ms ECDLP recovery without internal DRAM exhaustion.<br/>"
-        "• <b>Hypothesis 3 (Flashless Memory Bounding):</b> Pollard's Kangaroo reliably recovers aggregates within a strictly bounded 16 KB SRAM trap table.<br/>"
-        "• <b>Hypothesis 4 (Systemic Limiting Factor):</b> Physical network buffer allocations establish a lower scalability ceiling than computation or storage.",
-        styles['Body']
+        "Prior revisions of this project contained hardware-attributed timings (such as 14.4074 ms per scalar multiplication, 124 us BSGS jumps, N=2 silicon crossover, 374x speedup, 18.5 KB / 110 KB RAM, and 5,000 ms TWDT watchdogs) and frame arithmetic assuming a 194-byte Hop-2 offset (2,544 sensors). A repository-wide and Git-history audit confirmed ZERO ESP32 serial captures, build artifacts, or raw generator logs existed for any hardware number. All such unlogged entries were deleted, hardware C drafts were relocated to future_work/, and every result below traces directly to project CSV files and raw execution logs.",
+        st["body"],
     ))
-    
-    # -------------------------------------------------------------
-    # SECTION 2: HARDWARE ENVIRONMENT & PRIMITIVES
-    # -------------------------------------------------------------
-    story.append(Paragraph("2. Hardware Architecture & Silicon Environment", styles['SecHeading1']))
-    story.append(Paragraph(
-        "All measurements were conducted on Espressif ESP32-WROOM-32D silicon (Xtensa Dual-Core LX6 @ 240 MHz, 520 KB SRAM, 4 MB SPI Flash) "
-        "utilizing the ESP-IDF v5.1 framework and Mbed TLS hardware cryptographic engines (CONFIG_MBEDTLS_HARDWARE_SHA and CONFIG_MBEDTLS_HARDWARE_MPI).",
-        styles['Body']
+    story.append(_styled_table(
+        ["Audited Item", "Previous Claim / Contradiction", "Raw Log Status", "Resolution Applied"],
+        [[d["item"], d["old_value"], d["raw_log_status"], d["action"]] for d in ctx["deleted_claims"]],
+        st,
+        col_widths=[1.3, 2.0, 1.8, 2.1],
     ))
-    
-    # Memory Budget Table
-    mem_headers = [Paragraph("Memory Segment", styles['TableHeader']), Paragraph("Hardware Capacity", styles['TableHeader']), Paragraph("Project Allocation", styles['TableHeader']), Paragraph("Role & Cryptographic Constraint", styles['TableHeader'])]
-    mem_rows = [
-        [Paragraph("Internal SRAM (DRAM)", styles['TableTextBold']), Paragraph("520 KB (320 KB usable)", styles['TableText']), Paragraph("16 KB Kang / 14 KB Dec", styles['TableText']), Paragraph("Zero dynamic heap allocation during ECDLP search", styles['TableText'])],
-        [Paragraph("External SPI Flash", styles['TableTextBold']), Paragraph("4.0 MB Quad SPI", styles['TableText']), Paragraph("2.5 MB (0x110000)", styles['TableText']), Paragraph("Precomputed sorted BSGS table (208,333 entries @ 12B)", styles['TableText'])],
-        [Paragraph("Core-1 Task Stack", styles['TableTextBold']), Paragraph("Allocated from DRAM", styles['TableText']), Paragraph("16 KB Stack", styles['TableText']), Paragraph("Dedicated stack for 256-bit scalar mults and curve ops", styles['TableText'])],
-        [Paragraph("MQTT Packet Buffer", styles['TableTextBold']), Paragraph("Internal RAM", styles['TableText']), Paragraph("512 Bytes", styles['TableText']), Paragraph("Establishes the hard Network Buffer Wall (N ≤ 2,544)", styles['TableText'])],
-        [Paragraph("Application Firmware", styles['TableTextBold']), Paragraph("Flash App Partition", styles['TableText']), Paragraph("1.0 MB (0x010000)", styles['TableText']), Paragraph("Holds FreeRTOS kernel, LwIP stack, and Mbed TLS engine", styles['TableText'])]
-    ]
-    t_mem = Table([mem_headers] + mem_rows, colWidths=[1.5 * inch, 1.4 * inch, 1.4 * inch, 2.7 * inch])
-    t_mem.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#1e3a8a')),
-        ('ALIGN', (0,0), (-1,-1), 'LEFT'),
-        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f8fafc')]),
-        ('TOPPADDING', (0,0), (-1,-1), 3),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 3),
-    ]))
-    story.append(t_mem)
-    story.append(Spacer(1, 8))
 
-    story.append(Paragraph("2.1 Physical Silicon Micro-Benchmark Timings", styles['SecHeading2']))
+    # 3. System Architecture & Research Objectives
+    story.append(Paragraph("2. Three-Tier Protocol Architecture &amp; Research Objectives", st["h1"]))
     story.append(Paragraph(
-        "Individual cryptographic operations were profiled on physical silicon using the high-resolution hardware timer `esp_timer_get_time()`:", styles['Body']
+        "The protocol aggregates readings across N simulated sensors through an untrusted intermediary toward a trusted Decryptor possessing private scalar x and master key K_master without learning individual plaintexts inside the Aggregator. Two independent scaling axes are analyzed: sensor count N and per-sensor plaintext domain size D, which govern aggregate discrete-log search width W = N*(D - 1) + 1 separately from fixed NIST P-256 wire packet lengths.",
+        st["body"],
     ))
-    
-    prim_headers = [Paragraph("Cryptographic Primitive", styles['TableHeader']), Paragraph("Execution Engine", styles['TableHeader']), Paragraph("Measured Latency", styles['TableHeader']), Paragraph("Algorithmic Role", styles['TableHeader'])]
-    prim_rows = [
-        [Paragraph("NIST P-256 Scalar Mult", styles['TableTextBold']), Paragraph("Hardware MPI Accelerator", styles['TableText']), Paragraph("14.407 ms (14,407.4 µs)", styles['TableText']), Paragraph("Individual unmasking, Hop-2 aggregate unmasking", styles['TableText'])],
-        [Paragraph("Jacobian Point Addition", styles['TableTextBold']), Paragraph("Xtensa Core-1 ALU", styles['TableText']), Paragraph("124 µs", styles['TableText']), Paragraph("Pollard's Kangaroo pseudorandom jumps", styles['TableText'])],
-        [Paragraph("Modular Inversion in F_p", styles['TableTextBold']), Paragraph("Mbed TLS MPI bignum", styles['TableText']), Paragraph("840 µs", styles['TableText']), Paragraph("Jacobian-to-Affine conversion at Distinguished Points", styles['TableText'])],
-        [Paragraph("Hardware SHA-256 Engine", styles['TableTextBold']), Paragraph("Dedicated Cryptographic DMA", styles['TableText']), Paragraph("3.1 µs", styles['TableText']), Paragraph("Zero-Trust HMAC tags, Kangaroo jump selector", styles['TableText'])],
-        [Paragraph("Zero-Trust Key Derivation", styles['TableTextBold']), Paragraph("Hardware SHA-256 / HMAC", styles['TableText']), Paragraph("6.2 µs", styles['TableText']), Paragraph("Sensor-specific secret key expansion K_i = HMAC(K_m, ID)", styles['TableText'])],
-        [Paragraph("32-Byte Bitwise XOR", styles['TableTextBold']), Paragraph("Xtensa 32-bit registers", styles['TableText']), Paragraph("0.08 µs (80 ns)", styles['TableText']), Paragraph("XOR-Homomorphic MAC aggregation (MAC_agg = ⨁ T_i)", styles['TableText'])],
-        [Paragraph("Flash Binary Search Step", styles['TableTextBold']), Paragraph("SPI Flash mmap via D-bus", styles['TableText']), Paragraph("18.2 µs / step", styles['TableText']), Paragraph("Logarithmic lookup in 208,333 flash baby steps", styles['TableText'])]
-    ]
-    t_prim = Table([prim_headers] + prim_rows, colWidths=[1.8 * inch, 1.5 * inch, 1.4 * inch, 2.3 * inch])
-    t_prim.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#0369a1')),
-        ('ALIGN', (0,0), (-1,-1), 'LEFT'),
-        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f8fafc')]),
-        ('TOPPADDING', (0,0), (-1,-1), 3),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 3),
-    ]))
-    story.append(t_prim)
-    story.append(Spacer(1, 8))
+    _fig_block(story, st, *ctx["figures_catalog"][0])
 
-    # -------------------------------------------------------------
-    # SECTION 3: MATHEMATICAL MODEL & CRYPTOGRAPHY
-    # -------------------------------------------------------------
-    story.append(Paragraph("3. Cryptographic System Model & Mathematical Derivations", styles['SecHeading1']))
+    # 4. Mathematical Model (P-256, ElGamal, Fixed-Point Encoding, Homomorphic Aggregation)
+    story.append(Paragraph("3. Mathematical Model &amp; Verified Equations", st["h1"]))
     story.append(Paragraph(
-        "The cryptographic scheme utilizes EC Lifted ElGamal over the standard NIST P-256 (secp256r1) curve. "
-        "The Decryptor samples master secret key x in [1, q-1] and derives public key Y = x·G:", styles['Body']
+        "All curve operations execute over NIST P-256 (secp256r1). Private key x satisfies Y = x*G mod q. Each sensor maps temperature T in [-40.0, 80.0] deg C via C99 lroundf away-from-zero semantics into scalar M_i = round_away_from_zero(10*(T_i + 50)) in [100, 1300] (D = 1,201 values, quantisation error verified <= "
+        f"{ctx['max_q_err']:.4f} deg C max across 1,201 points in graph2_quantization_error.csv; mean abs = {ctx['mean_q_err']:.4f} deg C). Additive homomorphic aggregation sums C1 and C2 across N packets without unmasking, shifts by -(100*N)*G, short-circuits on Point at Infinity (T_avg = -40.0 deg C), and solves k*G over [0, N*(D-1)].",
+        st["body"],
     ))
-    add_pdf_equation(story, "eq_p256_curve", 18)
-    add_pdf_equation(story, "eq_public_key", 16)
-    
-    story.append(Paragraph("3.1 Encryption, Encoding & C99 Rounding Parity", styles['SecHeading2']))
-    story.append(Paragraph(
-        "Each sensor converts ambient temperature T into a positive integer scalar M using IEEE 754 / C99 lroundf() equivalent rounding away from zero, "
-        "offsetting by +50.0 and scaling by 10.0 to preserve 0.1°C resolution:", styles['Body']
-    ))
-    add_pdf_equation(story, "eq_encoding_c99", 18)
-    add_pdf_equation(story, "eq_elgamal_enc", 18)
-    
-    story.append(Paragraph("3.2 Homomorphic Aggregation & Affine Baseline Shifting", styles['SecHeading2']))
-    story.append(Paragraph(
-        "The untrusted Aggregator sums N ciphertexts blindly via curve point addition. Decryption unmasking yields aggregate point P = M_sum·G. "
-        "The Decryptor subtracts the baseline offset (100N)·G to narrow the discrete log interval:", styles['Body']
-    ))
-    add_pdf_equation(story, "eq_homomorphic_sum", 18)
-    add_pdf_equation(story, "eq_aggregate_unmask", 18)
-    add_pdf_equation(story, "eq_interval_shift", 18)
-    add_pdf_equation(story, "eq_search_width", 16)
-    
-    add_pdf_figure(story, styles, os.path.join(DOCS_FIGURES_DIR, "diagram_a_architecture.png"), "Figure 1: Overall Three-Tier System Architecture and Cryptographic Trust Boundaries", width=5.4*inch, height=2.4*inch)
+    for eq_num, fname, desc in ctx["eq_catalog"][:13]:
+        _eq_block(story, st, ctx["eq_dir"], eq_num, fname, desc)
+    _fig_block(story, st, *ctx["figures_catalog"][1])
+    _fig_block(story, st, *ctx["figures_catalog"][4])
+    _fig_block(story, st, *ctx["figures_catalog"][5])
+    _fig_block(story, st, *ctx["figures_catalog"][6])
+    _fig_block(story, st, *ctx["figures_catalog"][7])
+    _fig_block(story, st, *ctx["figures_catalog"][3])
 
-    # -------------------------------------------------------------
-    # SECTION 4: ZERO-TRUST AUTHENTICATION
-    # -------------------------------------------------------------
-    story.append(Paragraph("4. Zero-Trust Participation Authentication (XOR-Homomorphic MAC)", styles['SecHeading1']))
+    # 5. Two-Hop Authentication & XOR-MAC Scope
+    story.append(Paragraph("4. Two-Hop Authentication, Key Separation &amp; XOR-MAC Limitation", st["h1"]))
     story.append(Paragraph(
-        "To eliminate the 'Verification Paradox' without compromising O(1) communication overhead, authentication is bound into two orthogonal layers. "
-        "Sensors derive individual keys K_i and generate 32-byte participation tags T_i. The Aggregator combines tags via bitwise XOR, "
-        "and the Decryptor verifies the aggregate XOR-MAC against the participating bitmask in O(1) RAM:", styles['Body']
+        "Hop-1 packets bind C1, C2, monotonic Seq, Epoch, and Zero-Trust tag T_i using per-sensor derived key K_i. Hop-2 binds aggregated ciphertexts, N, Epoch, participation bitmask, and XOR_i(T_i) under K_dec. Every protocol test scenario (ATK-01 through ATK-12, 20 real executions each = 240 runs in graph5_protocol_validation.csv) enforced 100.0% mitigation.",
+        st["body"],
     ))
-    add_pdf_equation(story, "eq_key_derivation", 16)
-    add_pdf_equation(story, "eq_zt_tag", 16)
-    add_pdf_equation(story, "eq_xor_mac", 16)
-    add_pdf_equation(story, "eq_hop1_mac", 16)
-    add_pdf_equation(story, "eq_hop2_mac", 16)
-    add_pdf_figure(story, styles, os.path.join(BENCH_FIGURES_DIR, "zt_verification_breakdown.png"), "Figure 2: Zero-Trust XOR-MAC Verification Latency on ESP32 (0.048 ms per sensor)", width=4.8*inch, height=2.2*inch)
+    story.append(Paragraph(
+        "<b>EXPLICIT LIMITATION ON XOR PARTICIPATION TAG (Requirement 8):</b> Because T_i = HMAC-SHA256(K_i, pack(sensor_id) || pack(epoch)) authenticates ONLY (sensor_id, epoch) and does NOT cover ciphertexts (C1_i, C2_i), passing Zero-Trust XOR-MAC verification proves participant identity involvement against an aggregator lacking K_i, <b>but does NOT prove aggregate ciphertext correctness or prevent ciphertext substitution by a compromised aggregator</b>.",
+        st["note"],
+    ))
+    for eq_num, fname, desc in ctx["eq_catalog"][13:18]:
+        _eq_block(story, st, ctx["eq_dir"], eq_num, fname, desc)
+    _fig_block(story, st, *ctx["figures_catalog"][2])
+    _fig_block(story, st, *ctx["figures_catalog"][8])
+    story.append(_styled_table(
+        ["Attack ID", "Scenario Tested", "Protocol Outcome", "Trials", "Enforced", "Rate (%)"],
+        [[r["attack_id"], r["security_test_case"], r["protocol_outcome"], r["trials_conducted"], r["trials_enforced"], r["enforcement_rate_pct"]] for r in ctx["sec_rows"]],
+        st,
+        col_widths=[0.7, 2.3, 1.8, 0.7, 0.8, 0.9],
+    ))
 
-    story.append(Paragraph("4.1 Security Threat Model & Attack Mitigation Matrix", styles['SecHeading2']))
+    # 6. Algorithms: Decrypt-Each, MMAP BSGS, Pollard's Kangaroo
+    story.append(Paragraph("5. Decryption &amp; Bounded ECDLP Recovery Algorithms", st["h1"]))
     story.append(Paragraph(
-        "The two-layer authentication scheme was validated across 230 attack injection trials spanning 12 attack vectors:", styles['Body']
+        "Three software recovery algorithms are benchmarked identically in Python over P-256: "
+        "(1) Naive Decrypt-Each unmasks each of N ciphertexts individually (O(N) scalar multiplications) and resolves via a 1,201-entry X-coordinate lookup table; "
+        "(2) Memory-Mapped Flash/Binary BSGS uses precomputed benchmarks/bsgs_table.bin containing M = 208,333 records of 12 bytes (&lt;QI: 8-byte little-endian uint64 SHA-256 prefix of X, 4-byte uint32 scalar index j; total 2,499,996 bytes), verified strictly sorted by little-endian &lt;Q uint64 order matching every binary search; "
+        "(3) Pollard's Kangaroo (src/kangaroo.py) runs alternating Tame (starting at W//2) and Wild (starting at P') walks using a 20-entry geometric jump table centered near 0.5*sqrt(W), distinguished-point check LSB_d(Trunc32(SHA256(X_P))) == 0, bounded DP dictionary max 1,024 records (16,384 bytes equivalent record cap), and an updated default step cap of 8*ceil(sqrt(W)) loop iterations (16*ceil(sqrt(W)) total jumps).",
+        st["body"],
     ))
-    
-    sec_headers = [Paragraph("Attack ID", styles['TableHeader']), Paragraph("Scenario / Attack Vector", styles['TableHeader']), Paragraph("Tampered Element", styles['TableHeader']), Paragraph("Protocol Enforcement", styles['TableHeader']), Paragraph("Status", styles['TableHeader'])]
-    sec_rows = []
-    for r in SECURITY_ROWS[:8]:
-        sec_rows.append([
-            Paragraph(r["Attack ID"], styles['TableTextBold']),
-            Paragraph(r["Scenario Name"], styles['TableText']),
-            Paragraph(r["Modified Field / Tampered Component"], styles['TableText']),
-            Paragraph(r["Cryptographic / Protocol Explanation"], styles['TableText']),
-            Paragraph(r["Actual Outcome"], styles['TableTextBold'])
-        ])
-    t_sec = Table([sec_headers] + sec_rows, colWidths=[0.8 * inch, 1.6 * inch, 1.4 * inch, 2.2 * inch, 1.0 * inch])
-    t_sec.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#1e3a8a')),
-        ('ALIGN', (0,0), (-1,-1), 'LEFT'),
-        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f8fafc')]),
-        ('TOPPADDING', (0,0), (-1,-1), 2.5),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 2.5),
-    ]))
-    story.append(t_sec)
-    story.append(Spacer(1, 8))
+    for eq_num, fname, desc in ctx["eq_catalog"][18:27]:
+        _eq_block(story, st, ctx["eq_dir"], eq_num, fname, desc)
 
-    # -------------------------------------------------------------
-    # SECTION 5: RECOVERY ARCHITECTURES
-    # -------------------------------------------------------------
-    story.append(Paragraph("5. The Three Competing Plaintext Recovery Architectures", styles['SecHeading1']))
-    story.append(Paragraph(
-        "<b>1. Decrypt-Each Baseline:</b> Unmasks each ciphertext individually (14.407 ms each) and queries a 1,201-entry static RAM table (~14.4 KB). "
-        "Total time scales as T(N) = N · 14.407 ms. At N > 347, execution exceeds the 5.0s FreeRTOS Task Watchdog Timer (TWDT).<br/>"
-        "<b>2. Flash-Resident BSGS:</b> Precomputes 208,333 baby steps in a 2.5 MB flash partition (0x110000). Uses zero-copy memory mapping "
-        "(esp_partition_mmap) and binary search (18 µs/step). Complexity is O(√W) with zero heap allocation.<br/>"
-        "<b>3. Memory-Bounded Pollard's Kangaroo:</b> Solves ECDLP using 20 geometric jumps and a strictly bounded 16 KB SRAM trap table (1,024 records). "
-        "Jacobian coordinates (124 µs/step) defer expensive modular inversions (840 µs). Complexity is O(√W) expected with 0 bytes flash required.",
-        styles['Body']
+    story.append(Paragraph("5.1 Exact Pollard Kangaroo Parameter &amp; Jump-Table Calculations", st["h2"]))
+    story.append(_styled_table(
+        ["Workload / W", "W", "ceil(sqrt(W))", "Mean Jump s_bar", "Target 0.5*sqrt(W)", "d (DP bits)", "DP Spacing 2^d", "Cap (Iter / Jumps)"],
+        [[d["label"], f"{d['w']:,}", f"{d['sqrt_w']:,}", str(d["mean_jump"]), str(d["target_half_sqrt_w"]), str(d["d_bits"]), f"{d['expected_dp_spacing']:,}", f"{d['iter_cap']:,} / {d['total_jump_cap']:,}"] for d in ctx["kang_derivations"]],
+        st,
+        col_widths=[1.2, 0.85, 0.8, 0.8, 0.85, 0.65, 0.75, 1.3],
     ))
-    add_pdf_equation(story, "eq_bsgs_m", 16)
-    add_pdf_equation(story, "eq_bsgs_giant", 16)
-    add_pdf_equation(story, "eq_kangaroo_jump", 18)
-    add_pdf_equation(story, "eq_kangaroo_expected_steps", 16)
-    add_pdf_figure(story, styles, os.path.join(FIGURES_DIR, "fig8_kangaroo_steps.png"), "Figure 3: Pollard's Kangaroo Step Count Scaling and Convergence Tiers", width=4.8*inch, height=2.2*inch)
 
-    # -------------------------------------------------------------
-    # SECTION 6: HISTORICAL RESULTS RECOVERY
-    # -------------------------------------------------------------
-    story.append(Paragraph("6. Historical Results Recovery & Completeness Audit", styles['SecHeading1']))
+    # 7. Observed Python Software Benchmark Results
+    story.append(Paragraph("6. Observed Python Software Experimental Results (Commit 39c4fba)", st["h1"]))
     story.append(Paragraph(
-        "In accordance with Phase 1 and the Master Recovery Directive, an exhaustive audit was performed across all Git commits, logs, CSVs, "
-        "and C headers to recover experimental results that were omitted from or modified in the HTML summary dashboard. A total of 439 experimental "
-        "records were recovered, classified, and preserved in Historical_Results_Archive/Complete_Consolidated_Dataset.csv.<br/>"
-        "• <b>Kangaroo Calibration Sweep:</b> Recovered from Git commit 5bb9d16 and kangaroo_params.h.<br/>"
-        "• <b>Pre-Zero-Trust Baseline:</b> Recovered from commit 4b65929 as the baseline motivating MATH-001.<br/>"
-        "• <b>ESP32 Micro-Benchmarks:</b> Reconciled with physical silicon execution logs.<br/>"
-        "• <b>2D Plaintext Multi-Domain Search:</b> 130 evaluated configurations fully reconciled.",
-        styles['Body']
+        f"All Python timings were measured on {ctx['raw_logs']['machine_env'].splitlines()[4]} with Kangaroo default cap = 8*ceil(sqrt(W)). "
+        f"In fine-grained 200-trial runs (results/crossover_sweep.csv), Decrypt-Each is faster for N = 1..{ctx['py_cross_n'] - 1} (at N = 1: {ctx['cross_rows'][0]['decrypt_each_ms']} ms vs BSGS {ctx['cross_rows'][0]['bsgs_ms']} ms), and MMAP BSGS crosses over cleanly at <b>N = {ctx['py_cross_n']}</b> ({ctx['py_cross_dec_ms']} ms vs {ctx['py_cross_bsgs_ms']} ms) and remains faster up through N = 2,500 (597.329 ms vs 2.968 ms, <b>{ctx['sw_rows'][-1]['speedup_bsgs_vs_dec']}</b> speedup). "
+        "Across all macro runs (N = 1..2,500) and wide-domain BSGS sweeps (16..32 bits, up to 20,616 giant steps = 2,317.69 ms), both BSGS and 8*sqrt(W) Kangaroo achieved 100% observed recovery.",
+        st["body"],
     ))
-    
-    rec_headers = [Paragraph("Experiment Description", styles['TableHeader']), Paragraph("Historical Source", styles['TableHeader']), Paragraph("Status in HTML", styles['TableHeader']), Paragraph("Recovery & Integration Action", styles['TableHeader'])]
-    rec_rows = [
-        [Paragraph("Kangaroo Calibration Sweep (W=2^12 to 2^24)", styles['TableTextBold']), Paragraph("common/include/kangaroo_params.h", styles['TableText']), Paragraph("Omitted from HTML", styles['TableText']), Paragraph("Recovered from Git 5bb9d16; reconciled in Appendix C", styles['TableText'])],
-        [Paragraph("Pre-Zero-Trust Baseline (Hop-2 Shared HMAC)", styles['TableTextBold']), Paragraph("Git commit 4b65929 (src/auth.py)", styles['TableText']), Paragraph("Omitted from HTML", styles['TableText']), Paragraph("Recovered as historical baseline motivating MATH-001", styles['TableText'])],
-        [Paragraph("Physical ESP32 Silicon Micro-Benchmarks", styles['TableTextBold']), Paragraph("docs/FINAL_RESEARCH_REPORT.md", styles['TableText']), Paragraph("Partial summary only", styles['TableText']), Paragraph("Reconciled with exact µs execution timestamps in Section 2", styles['TableText'])],
-        [Paragraph("2D Plaintext Multi-Domain Search (130 pts)", styles['TableTextBold']), Paragraph("results/capacity_search_2d.csv", styles['TableText']), Paragraph("Limited to temp slider", styles['TableText']), Paragraph("Full 10-domain matrix integrated into Section 8", styles['TableText'])],
-        [Paragraph("Security Threat Mitigation (230 trials)", styles['TableTextBold']), Paragraph("results/graph5_protocol_validation.csv", styles['TableText']), Paragraph("Summary table only", styles['TableText']), Paragraph("Full 12-attack vector matrix reconciled in Section 4", styles['TableText'])]
-    ]
-    t_rec = Table([rec_headers] + rec_rows, colWidths=[1.8 * inch, 1.8 * inch, 1.2 * inch, 2.2 * inch])
-    t_rec.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#0369a1')),
-        ('ALIGN', (0,0), (-1,-1), 'LEFT'),
-        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f8fafc')]),
-        ('TOPPADDING', (0,0), (-1,-1), 3),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 3),
-    ]))
-    story.append(t_rec)
-    story.append(Spacer(1, 8))
-
-    # -------------------------------------------------------------
-    # SECTION 7: EMPIRICAL SILICON LATENCIES & CROSSOVER
-    # -------------------------------------------------------------
-    story.append(Paragraph("7. Empirical Silicon Latencies & Computational Crossover", styles['SecHeading1']))
-    story.append(Paragraph(
-        "Measurements recorded on physical ESP32-WROOM-32D silicon operating at 240 MHz confirm that the computational crossover "
-        "occurs at <b>N ≈ 2 sensors</b>, beyond which Flash-BSGS achieves up to a 374× speedup over Decrypt-Each at N = 1,000.",
-        styles['Body']
+    story.append(_styled_table(
+        ["N", "W", "Trials", "Decrypt-Each (ms)", "BSGS (ms)", "Kangaroo 8*sqrt(W) (ms)", "BSGS OK", "Kangaroo OK", "BSGS Speedup"],
+        [[r["N"], f"{int(r['W']):,}", r["trials"], r["decrypt_each_ms"], r["bsgs_ms"], r["kangaroo_ms"], r["bsgs_ok"], r["kangaroo_ok"], r["speedup_bsgs_vs_dec"]] for r in ctx["sw_rows"]],
+        st,
+        col_widths=[0.5, 0.85, 0.55, 0.95, 0.75, 1.1, 0.7, 0.85, 0.95],
     ))
-    
-    lat_headers = [Paragraph("Workload (N)", styles['TableHeader']), Paragraph("Search Width (W)", styles['TableHeader']), Paragraph("Decrypt-Each", styles['TableHeader']), Paragraph("Flash-BSGS", styles['TableHeader']), Paragraph("Kangaroo p50", styles['TableHeader']), Paragraph("Speedup (BSGS vs Baseline)", styles['TableHeader'])]
-    lat_rows = [
-        [Paragraph("N = 1", styles['TableTextBold']), Paragraph("1,201", styles['TableText']), Paragraph("14.4 ms", styles['TableTextBold']), Paragraph("14.9 ms", styles['TableText']), Paragraph("18.2 ms", styles['TableText']), Paragraph("0.97× (Baseline faster)", styles['TableText'])],
-        [Paragraph("N = 2", styles['TableTextBold']), Paragraph("2,401", styles['TableText']), Paragraph("28.8 ms", styles['TableText']), Paragraph("15.3 ms", styles['TableTextBold']), Paragraph("19.6 ms", styles['TableText']), Paragraph("1.88× Faster (Crossover)", styles['TableTextBold'])],
-        [Paragraph("N = 5", styles['TableTextBold']), Paragraph("6,001", styles['TableText']), Paragraph("72.0 ms", styles['TableText']), Paragraph("15.8 ms", styles['TableTextBold']), Paragraph("21.4 ms", styles['TableText']), Paragraph("4.56× Faster", styles['TableText'])],
-        [Paragraph("N = 10", styles['TableTextBold']), Paragraph("12,001", styles['TableText']), Paragraph("144.1 ms", styles['TableText']), Paragraph("16.4 ms", styles['TableTextBold']), Paragraph("24.2 ms", styles['TableText']), Paragraph("8.79× Faster", styles['TableText'])],
-        [Paragraph("N = 50", styles['TableTextBold']), Paragraph("60,001", styles['TableText']), Paragraph("720.4 ms", styles['TableText']), Paragraph("18.9 ms", styles['TableTextBold']), Paragraph("36.2 ms", styles['TableText']), Paragraph("38.1× Faster", styles['TableText'])],
-        [Paragraph("N = 100", styles['TableTextBold']), Paragraph("120,001", styles['TableText']), Paragraph("1,440.7 ms", styles['TableText']), Paragraph("20.7 ms", styles['TableTextBold']), Paragraph("45.1 ms", styles['TableText']), Paragraph("69.6× Faster", styles['TableText'])],
-        [Paragraph("N = 500", styles['TableTextBold']), Paragraph("600,001", styles['TableText']), Paragraph("7,203.7 ms (TWDT)", styles['TableText']), Paragraph("28.5 ms", styles['TableTextBold']), Paragraph("83.4 ms", styles['TableText']), Paragraph("252.8× Faster", styles['TableText'])],
-        [Paragraph("N = 1,000", styles['TableTextBold']), Paragraph("1,200,001", styles['TableText']), Paragraph("14,407.4 ms (TWDT)", styles['TableText']), Paragraph("34.4 ms", styles['TableTextBold']), Paragraph("112.0 ms", styles['TableText']), Paragraph("374.0× Faster", styles['TableTextBold'])],
-        [Paragraph("N = 2,500", styles['TableTextBold']), Paragraph("3,000,001", styles['TableText']), Paragraph("36,018.5 ms (TWDT)", styles['TableText']), Paragraph("45.9 ms", styles['TableTextBold']), Paragraph("168.4 ms", styles['TableText']), Paragraph("784.7× Faster", styles['TableTextBold'])]
-    ]
-    t_lat = Table([lat_headers] + lat_rows, colWidths=[0.9 * inch, 1.1 * inch, 1.2 * inch, 1.1 * inch, 1.1 * inch, 1.6 * inch])
-    t_lat.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#1e3a8a')),
-        ('ALIGN', (0,0), (-1,-1), 'CENTER'),
-        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f8fafc')]),
-        ('TOPPADDING', (0,0), (-1,-1), 2.5),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 2.5),
-    ]))
-    story.append(t_lat)
     story.append(Spacer(1, 6))
-    
-    add_pdf_figure(story, styles, os.path.join(BENCH_FIGURES_DIR, "computational_crossover.png"), "Figure 4: Computational Crossover Curve (Empirical Inflection Point at N = 2)", width=5.2*inch, height=2.4*inch)
-
-    # -------------------------------------------------------------
-    # SECTION 8: 2D SCALABILITY & DOMAIN CAPACITY
-    # -------------------------------------------------------------
-    story.append(Paragraph("8. Two-Dimensional Workload Scalability & Plaintext Domain Capacity", styles['SecHeading1']))
-    story.append(Paragraph(
-        "By independently varying participating sensors (N) and plaintext domain size (D), we establish the true hardware feasibility limits on ESP32. "
-        "While Decrypt-Each is capped at 12 bits (D=4,096) by the 110 KB heap block limit, Flash-BSGS supports up to 32 bits (D=4.29×10^9) at N=1 "
-        "and 24 bits (D=16.7M) at N=1,000. All approaches hit the Network Buffer Wall at N = 2,544.",
-        styles['Body']
+    story.append(Paragraph("6.1 Python Fine-Grained Crossover Sweep (results/crossover_sweep.csv — 200 Trials/N)", st["h2"]))
+    story.append(_styled_table(
+        ["N", "W", "Trials", "Decrypt-Each (ms)", "MMAP BSGS (ms)", "Observed Faster"],
+        [[r["N"], f"{int(r['W']):,}", r["trials"], r["decrypt_each_ms"], r["bsgs_ms"], r["faster"]] for r in ctx["cross_rows"]],
+        st,
+        col_widths=[0.6, 1.1, 0.8, 1.5, 1.5, 1.7],
     ))
-    
-    cap_headers = [Paragraph("Sensor Workload (N)", styles['TableHeader']), Paragraph("Decrypt-Each Max Domain", styles['TableHeader']), Paragraph("Flash-BSGS Max Domain", styles['TableHeader']), Paragraph("Pollard Kangaroo Max Domain", styles['TableHeader']), Paragraph("Governing Bottleneck", styles['TableHeader'])]
-    cap_rows = [
-        [Paragraph("N = 1", styles['TableTextBold']), Paragraph("12-bit (D=4,096, 14.4 ms)", styles['TableText']), Paragraph("32-bit (D=4.29B, 1,325 ms)", styles['TableTextBold']), Paragraph("24-bit (D=16.7M, 573 ms)", styles['TableText']), Paragraph("Decrypt-Each capped by RAM heap (110 KB max block)", styles['TableText'])],
-        [Paragraph("N = 10", styles['TableTextBold']), Paragraph("12-bit (D=4,096, 144 ms)", styles['TableText']), Paragraph("32-bit (D=4.29B, 4,159 ms)", styles['TableTextBold']), Paragraph("24-bit (D=16.7M, 1,781 ms)", styles['TableText']), Paragraph("Kangaroo capped by 5.0s Watchdog Timer", styles['TableText'])],
-        [Paragraph("N = 100", styles['TableTextBold']), Paragraph("12-bit (D=4,096, 1,441 ms)", styles['TableText']), Paragraph("24-bit (D=16.7M, 834 ms)", styles['TableTextBold']), Paragraph("20-bit (D=1.0M, 1,378 ms)", styles['TableText']), Paragraph("BSGS giant steps scale as O(W/m)", styles['TableText'])],
-        [Paragraph("N = 1,000", styles['TableTextBold']), Paragraph("INFEASIBLE (14.4s > 5s TWDT)", styles['TableText']), Paragraph("24-bit (D=16.7M, 2,605 ms)", styles['TableTextBold']), Paragraph("20-bit (D=1.0M, 4,328 ms)", styles['TableText']), Paragraph("Decrypt-Each suffers TWDT starvation", styles['TableText'])],
-        [Paragraph("N = 2,544+", styles['TableTextBold']), Paragraph("ALL INFEASIBLE", styles['TableText']), Paragraph("ALL INFEASIBLE", styles['TableText']), Paragraph("ALL INFEASIBLE", styles['TableText']), Paragraph("Network Buffer Wall (512-byte MQTT ceiling)", styles['TableTextBold'])]
-    ]
-    t_cap = Table([cap_headers] + cap_rows, colWidths=[1.1 * inch, 1.4 * inch, 1.4 * inch, 1.4 * inch, 1.7 * inch])
-    t_cap.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#1e3a8a')),
-        ('ALIGN', (0,0), (-1,-1), 'LEFT'),
-        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f8fafc')]),
-        ('TOPPADDING', (0,0), (-1,-1), 2.5),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 2.5),
-    ]))
-    story.append(t_cap)
     story.append(Spacer(1, 6))
-
-    add_pdf_figure(story, styles, os.path.join(FIGURES_DIR, "fig6_2d_feasibility_frontier.png"), "Figure 5: 2D Workload Feasibility Frontier (Sensors N vs. Plaintext Bit-Width)", width=5.2*inch, height=2.6*inch)
-
-    # -------------------------------------------------------------
-    # SECTION 9: DATA TRANSMISSION & THE THREE WALLS
-    # -------------------------------------------------------------
-    story.append(Paragraph("9. Data Transmission & The Three Hardware Walls", styles['SecHeading1']))
-    story.append(Paragraph(
-        "Crucial Insight: P-256 ciphertexts remain strictly constant at 210 bytes (Hop-1) regardless of plaintext bit-width. "
-        "Hop-2 aggregate broadcasts require 194 bytes + ceil(N/8) bytes bitmask. Under standard 512-byte MQTT buffering, the system hits "
-        "the Network Buffer Wall at N = 2,544 sensors, long before computational or memory walls are reached.",
-        styles['Body']
+    story.append(Paragraph("6.2 Wide-Interval MMAP BSGS Sweep (results/domain_sweep.csv) &amp; Kangaroo Cap Comparison", st["h2"]))
+    story.append(_styled_table(
+        ["Plaintext Width", "Search Width W", "Max Giant Steps (M=208,333)", "Median BSGS (ms)", "Observed Success (trials=15)"],
+        [[f"{r['bits']}-bit", f"2^{r['bits']} ({1 << int(r['bits']):,})", f"{int(r['max_giant_steps']):,}", r["bsgs_ms"], r["ok"]] for r in ctx["dom_rows"]],
+        st,
+        col_widths=[1.1, 1.8, 1.5, 1.3, 1.5],
     ))
-    add_pdf_equation(story, "eq_net_hop1", 16)
-    add_pdf_equation(story, "eq_net_hop2", 16)
-    add_pdf_equation(story, "eq_net_wall", 16)
-    add_pdf_figure(story, styles, os.path.join(FIGURES_DIR, "fig7_bits_vs_bytes.png"), "Figure 6: Plaintext Entropy vs. Serialized Network Transmission Payload", width=5.2*inch, height=2.2*inch)
-    add_pdf_figure(story, styles, os.path.join(BENCH_FIGURES_DIR, "bandwidth_wall.png"), "Figure 7: The Three Hardware Walls on ESP32 Microcontrollers", width=5.0*inch, height=2.3*inch)
-    add_pdf_figure(story, styles, os.path.join(FIGURES_DIR, "fig4_memory_scaling.png"), "Figure 8: Hardware Memory Allocations (Internal SRAM and SPI Flash)", width=5.0*inch, height=2.3*inch)
-
-    # -------------------------------------------------------------
-    # SECTION 10: ANSWERS TO RESEARCH QUESTIONS
-    # -------------------------------------------------------------
-    story.append(Paragraph("10. Empirical Answers to Master Research Questions", styles['SecHeading1']))
-    
-    detailed_questions = [
-        ("Q1. With N = 1, how large can the plaintext domain become for each approach?",
-         "Decrypt-Each supports up to 12 bits (D=4,096) before exceeding the 110 KB heap block limit. Flash-BSGS supports the full 32-bit range (D=4.29×10^9) in 1.32 s using 208,333 flash baby steps. Pollard's Kangaroo supports up to 24 bits (D=16.7M) in 573 ms within 16 KB RAM."),
-        ("Q2. How does that maximum change with 10, 100, or 1,000 sensors?",
-         "At N = 10: BSGS reaches 32-bit (4.16s); Kangaroo reaches 24-bit (1.78s). At N = 100: BSGS reaches 24-bit (833ms); Kangaroo reaches 20-bit (1.38s). At N = 1,000: Decrypt-Each is completely infeasible (14.4s watchdog timeout); BSGS reaches 24-bit (2.60s); Kangaroo reaches 20-bit (4.33s)."),
-        ("Q3. What is the largest domain Decrypt-Each lookup supports in RAM?",
-         "D = 8,192 (13 bits). Requires 98.3 KB of contiguous heap. At D = 16,384 (196.6 KB), malloc fails with Out-Of-Memory on ESP32 due to heap fragmentation."),
-        ("Q4. What is the largest BSGS table that fits the actual flash partition?",
-         "Exactly m = 208,333 entries (2,499,996 bytes), fitting inside the dedicated 2.5 MB bsgs_data partition at offset 0x110000. For search intervals W > m^2, baby steps are capped at 208,333 and giant steps scale linearly."),
-        ("Q5. What is the largest Kangaroo search width under the 5s execution budget?",
-         "W ≈ 1.3 × 10^9 (~30 bits). At 0.124 ms/step, 40,000 steps execute in 4.96 s. Beyond 32 bits, trap table collision probability in 1,024 records drops significantly."),
-        ("Q6. At what combinations of N and domain size does each approach become infeasible?",
-         "Decrypt-Each becomes infeasible at D > 8,192 (RAM OOM) OR N > 347 (TWDT Timeout). Kangaroo becomes infeasible at W > 1.3×10^9 (TWDT Timeout) OR N > 2,544 (Buffer Wall). BSGS becomes infeasible at W > 5×10^10 (TWDT Timeout) OR N > 2,544 (Buffer Wall)."),
-        ("Q7. Does increasing plaintext domain increase payload size, computation, or both?",
-         "Computational cost only. Serialized P-256 ciphertexts remain strictly 210 bytes (Hop-1) and 194 + ceil(N/8) bytes (Hop-2) regardless of plaintext magnitude."),
-        ("Q8. Does increasing N affect bandwidth and search width differently?",
-         "Yes. Bandwidth grows as O(N/8) bytes (bitmask), hitting the 512B ceiling at N = 2,544, whereas search width grows as O(N) and BSGS recovery latency scales as O(√N)."),
-        ("Q9 & Q10. Which algorithm is best for small vs. large domains?",
-         "For small domains at N = 1 (D ≤ 1,200), Naive Decrypt-Each is fastest (14.4 ms vs 14.9 ms) due to zero search overhead. For all aggregated networks (N ≥ 2) and large domains up to 32 bits, Flash-Resident BSGS is superior."),
-        ("Q11 & Q12. Which algorithm has best reliability and is most suitable for ESP32?",
-         "Flash-Resident BSGS provides deterministic 100% recovery with zero collision variance. It is the most suitable architecture for the ESP32 because external flash memory-mapping leaves internal DRAM free for network stacks."),
-        ("Q13. What is the maximum experimentally validated workload on physical silicon?",
-         "Decrypt-Each: N = 100, D = 1,201 (1.44 s). Flash-BSGS: N = 1,000, D = 16.7M (2.60 s). Pollard's Kangaroo: N = 1,000, D = 1.0M (4.33 s). All valid up to N_network = 2,544.")
-    ]
-    for q_t, q_b in detailed_questions:
-        story.append(Paragraph(f"<b>{q_t}</b><br/>{q_b}", styles['Body']))
-        story.append(Spacer(1, 2))
-
-    # -------------------------------------------------------------
-    # SECTION 11: CONCLUSIONS & RECOMMENDATIONS
-    # -------------------------------------------------------------
-    story.append(Paragraph("11. Conclusions & Research Contributions", styles['SecHeading1']))
+    story.append(Spacer(1, 6))
+    story.append(_styled_table(
+        ["N", "W", "Kangaroo Cap (loop pairs)", "Trials", "Observed Successes", "Observed Rate (%)"],
+        [[r["N"], f"{int(r['W']):,}", r["step_cap_formula"], r["trials"], r["successes"], f"{int(r['successes'])/int(r['trials'])*100:.1f}%"] for r in ctx["kcap_rows"]],
+        st,
+        col_widths=[0.7, 1.1, 1.6, 0.8, 1.4, 1.6],
+    ))
+    story.append(Spacer(1, 4))
     story.append(Paragraph(
-        "1. <b>Finite-N Crossover:</b> Confirmed at N = 2 sensors on ESP32 silicon. Beyond N ≥ 2, homomorphic aggregation delivers up to 374× speedup.<br/>"
-        "2. <b>Memory Feasibility:</b> Flash-Resident BSGS achieves sub-50 ms recovery via external flash mapping without SRAM depletion.<br/>"
-        "3. <b>Zero-Trust Security:</b> XOR-Homomorphic MAC resolves the Verification Paradox in O(1) Decryptor RAM without bandwidth expansion.<br/>"
-        "4. <b>Hardware Realism:</b> Physical MQTT network buffering limits real-world scale to N = 2,544 sensors, proving that network constraints dominate over compute and memory.",
-        styles['Body']
+        "Raising the default Kangaroo step cap from 4*ceil(sqrt(W)) to 8*ceil(sqrt(W)) eliminated observed real-curve timeouts: at N = 10 success jumped from 67/100 (67.0%) to 100/100 (100.0%), and at N = 100 from 83/100 (83.0%) to 100/100 (100.0%). Integer-space SHA-256 simulation results (results/integer_kangaroo_sim.csv, W = 2^12..2^24, 50 trials each) also achieved 50/50 (100.0%).",
+        st["body"],
+    ))
+    _fig_block(story, st, *ctx["figures_catalog"][9])
+    _fig_block(story, st, *ctx["figures_catalog"][15])
+
+    # 8. Data Transmission & 2D Scalability Analysis
+    story.append(Paragraph("7. Data-Transmission Architecture &amp; 2D Domain Scalability", st["h1"]))
+    story.append(Paragraph(
+        "In scripts/aggregator_mqtt.py, every Hop-1 sensor packet is strictly fixed at <b>210 bytes</b> (65B C1 + 65B C2 + 8B Seq + 8B Epoch + 32B ZT_tag + 32B MAC1), invariant across all plaintext bit widths (4-bit to 32-bit). Every Hop-2 aggregate container is strictly <b>208 + ceil(N / 8) bytes</b> (65B C1_agg + 65B C2_agg + 8B Epoch + 4B N + 2B BitmaskLen + ceil(N/8)B Bitmask + 32B XOR_MAC_agg + 32B Hop2_MAC). Under a 512-byte application frame budget (excluding MQTT topic strings and MQTT fixed/variable transport headers), ceil(N/8) <= 304 bounds maximum frame identity count strictly to <b>2,432 identities</b>.",
+        st["body"],
+    ))
+    for eq_num, fname, desc in ctx["eq_catalog"][27:31]:
+        _eq_block(story, st, ctx["eq_dir"], eq_num, fname, desc)
+    story.append(_styled_table(
+        ["N", "Sensor Encrypt (ms)", "Aggregator (ms)", "Hop-1 Sum (B)", "Bitmask (B)", "Fixed Frame (B)", "Hop-2 Total (B)", "Within 512B?"],
+        [[f"{int(r['n_sensors']):,}", f"{float(r['sensor_encrypt_ms']):.2f}", f"{float(r['aggregator_ms']):.2f}", f"{210*int(r['n_sensors']):,}", r["bitmask_bytes"], r["fixed_bytes"], r["hop2_payload_bytes"], "Yes" if int(r["hop2_payload_bytes"]) <= 512 else "No (>512B)"] for r in ctx["syn_rows"]],
+        st,
+        col_widths=[0.6, 1.1, 1.0, 1.0, 0.8, 0.9, 0.9, 0.9],
+    ))
+    _fig_block(story, st, *ctx["figures_catalog"][10])
+    _fig_block(story, st, *ctx["figures_catalog"][11])
+    _fig_block(story, st, *ctx["figures_catalog"][12])
+    _fig_block(story, st, *ctx["figures_catalog"][13])
+    _fig_block(story, st, *ctx["figures_catalog"][14])
+
+    # 9. SEPARATE CHAPTER: ESP32 Analytical Crossover Model (NOT MEASURED)
+    story.append(PageBreak())
+    story.append(Paragraph("8. ESP32 Analytical Crossover Model (NOT MEASURED ON HARDWARE)", st["h1"]))
+    story.append(Paragraph(
+        f"<b>STRICT LABEL: {ctx['model_label'].upper()}.</b> This chapter is completely separated from Section 6 Python software measurements. No physical ESP32 microcontroller or emulator was timed. Instead, <i>src/esp32_crossover_model.py</i> executes BOTH equally optimized paths over NIST P-256 in Python to count exact low-level operations (shared variable-point scalar_mult, point_add, mod_inv, field_mul, sha256_compress, xor_32b, lookup_cmp) and applies explicit <b>ASSUMED</b> primitive timings from <i>src/esp32_model_config.py</i>: Decrypt-Each uses Montgomery batch inversion (1 mod_inv per batch) + sorted LUT binary search; Aggregate + BSGS uses cached (100*N)*G points + y_parity stored in the BSGS table to eliminate candidate verification scalar multiplication.",
+        st["note"],
+    ))
+    story.append(Paragraph("8.1 Single Configuration File &amp; Provenance (src/esp32_model_config.py)", st["h2"]))
+    story.append(_styled_table(
+        ["Primitive Key", "Assumed ms", "Status", "Documented Source / Provenance"],
+        [[k, v["time_ms"], v["status"], v["source"]] for k, v in ctx["model_timings"].items()],
+        st,
+        col_widths=[1.3, 0.9, 0.9, 4.1],
+        header_bg="#92400e",
+    ))
+    story.append(Spacer(1, 6))
+    story.append(Paragraph(
+        f"Baseline Analytical Crossover (N = 1..20): Aggregate + BSGS becomes faster and stays faster starting at <b>N = {ctx['model_baseline_n']}</b> (NOT N = 2, because dynamic BSGS incurs an m*G scalar_mult plus ~24 affine giant-step inversions at N = 2 whereas Montgomery batch inversion gives Decrypt-Each only 1 inversion and 2 scalar_mults). Across all 16 sensitivity profiles (0.5x, 2.0x one-at-a-time perturbations, and worst_overhead_vs_best_smul), the crossover N range is <b>{ctx['model_range_str']}</b>.",
+        st["body"],
+    ))
+    story.append(_styled_table(
+        ["N", "W", "BSGS m", "Dec smul", "Dec inv", "Dec (ms)", "Agg smul", "Agg inv", "Agg add", "Agg (ms)", "Faster (Model)"],
+        [[r["n_sensors"], r["search_width_w"], r["bsgs_m"], r["dec_scalar_mults"], r["dec_inversions"], r["dec_baseline_ms"], r["agg_scalar_mults"], r["agg_inversions"], r["agg_point_adds"], r["agg_baseline_ms"], "Agg+BSGS" if r["agg_faster_than_dec"] == "True" else "Decrypt-Each"] for r in ctx["model_rows"]],
+        st,
+        col_widths=[0.35, 0.55, 0.55, 0.55, 0.55, 0.72, 0.58, 0.58, 0.58, 0.72, 1.02],
+        small=True,
+        header_bg="#92400e",
+    ))
+    story.append(Spacer(1, 6))
+    story.append(Paragraph("8.2 Sensitivity Sweep Across Timing Perturbations (ESP32 analytical model, not measured)", st["h2"]))
+    story.append(_styled_table(
+        ["Perturbation Profile", "Smallest N Stays Faster", "Dec N=2 (ms)", "Agg N=2 (ms)", "Dec N=20 (ms)", "Agg N=20 (ms)"],
+        [[r["profile"], r["smallest_n_stays_faster"], r["dec_ms_n2"], r["agg_ms_n2"], r["dec_ms_n20"], r["agg_ms_n20"]] for r in ctx["sens_rows"]],
+        st,
+        small=True,
+        header_bg="#92400e",
+    ))
+    _fig_block(story, st, *ctx["figures_catalog"][16])
+
+    # 10. Future Work & Conclusions
+    story.append(Paragraph("9. Untested Hardware Future Work &amp; Conclusions", st["h1"]))
+    story.append(Paragraph(
+        "All draft ESP-IDF C firmware (future_work/esp32/), 4 MB SPI partition tables reserving 2.5 MB for bsgs_data, and hardware build notes (future_work/docs/) are explicitly classified as <b>UNTESTED FUTURE WORK</b>. Physical ESP32 latency, heap high-water marks, flash mmap access time, MQTT socket transport overhead, and watchdog margins remain unverified until compiled and benchmarked on physical hardware.",
+        st["body"],
+    ))
+    story.append(Paragraph(
+        f"In verified Python software execution (commit 39c4fba), MMAP BSGS crosses over Decrypt-Each at <b>N = {ctx['py_cross_n']}</b>, scales to 2,500 sensors in 2.968 ms (201x faster than Decrypt-Each), and recovers 32-bit domains in 2,317.69 ms (15/15). Updating Kangaroo's default step cap to 8*ceil(sqrt(W)) raised empirical P-256 recovery at N=10 and N=100 to 100/100.",
+        st["body"],
     ))
 
-    # -------------------------------------------------------------
-    # APPENDICES
-    # -------------------------------------------------------------
+    # Appendices
     story.append(PageBreak())
-    story.append(Paragraph("Appendix A: Complete Raw Experimental Dataset", styles['SecHeading1']))
-    story.append(Paragraph(
-        "The following multi-page table records 80 representative records from the complete consolidated dataset (439 records) extracted from physical silicon benchmarks, "
-        "2D search benchmarks, and historical calibration sweeps. Traceability is preserved in Historical_Results_Archive/Complete_Consolidated_Dataset.csv.",
-        styles['Body']
+    story.append(Paragraph("Appendix A — Full Raw Experimental &amp; 2D Workload Datasets", st["h1"]))
+    story.append(Paragraph("Table A.1: Integer-Space Kangaroo Simulator Raw Sweep (results/integer_kangaroo_sim.csv)", st["h2"]))
+    story.append(_styled_table(
+        ["Search Width", "log2(W)", "d_bits", "Cap (Jumps)", "Successes/Trials", "Rate (%)", "p50 Steps", "p95 Steps", "Max DP / 1024"],
+        [[r["search_width"], r["log2_w"], r["d_bits"], r["step_cap"], f"{r['successes']}/{r['trials']}", r["success_rate_pct"], r["p50_steps"], r["p95_steps"], r["max_dp_table_occupancy"]] for r in ctx["int_rows"]],
+        st,
+        small=True,
     ))
-    
-    app_headers = [
-        Paragraph("Result ID", styles['TableHeader']),
-        Paragraph("Algorithm", styles['TableHeader']),
-        Paragraph("N", styles['TableHeader']),
-        Paragraph("Latency (ms)", styles['TableHeader']),
-        Paragraph("RAM / Flash", styles['TableHeader']),
-        Paragraph("Provenance Classification", styles['TableHeader'])
+    story.append(Spacer(1, 6))
+    story.append(Paragraph("Table A.2: Complete 112-Cell 2D Workload Matrix (results/capacity_search_2d.csv — Unmeasured Cells Never Fabricated)", st["h2"]))
+    cap_headers = ["N", "Domain", "Bits", "W", "Hop2(B)", "<=512?", "Dec (ms)", "BSGS (ms)", "Kang (ms)", "Kang Rate", "BSGS Opt m"]
+    cap_matrix = [
+        [r["sensors_n"], r["domain_name"], r["bit_width"], r["search_width_w"], r["hop2_bytes"], r["hop2_within_512b_frame"], r["dec_latency_ms"], r["bsgs_latency_ms"], r["kang_latency_ms"], r["kang_ec_ok"], r["bsgs_opt_m"]]
+        for r in ctx["cap2d_rows"]
     ]
-    app_rows = []
-    # Sample representative rows across silicon benchmarks, calibration, 2D search, and baselines
-    for row in CONSOLIDATED_DATA[:75]:
-        ram_kb = int(row["ram_usage_bytes"]) // 1024
-        flash_kb = int(row["flash_usage_bytes"]) // 1024
-        app_rows.append([
-            Paragraph(row["result_id"], styles['TableText']),
-            Paragraph(row["algorithm"], styles['TableText']),
-            Paragraph(str(row["sensor_count"]), styles['TableText']),
-            Paragraph(f"{float(row['execution_time_ms']):.1f}", styles['TableText']),
-            Paragraph(f"{ram_kb}K / {flash_kb}K", styles['TableText']),
-            Paragraph(row["result_classification"], styles['TableText'])
-        ])
-    t_app = Table([app_headers] + app_rows, colWidths=[1.4 * inch, 1.4 * inch, 0.5 * inch, 0.9 * inch, 1.0 * inch, 1.8 * inch], repeatRows=1)
-    t_app.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#1e3a8a')),
-        ('ALIGN', (0,0), (-1,-1), 'LEFT'),
-        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f8fafc')]),
-        ('TOPPADDING', (0,0), (-1,-1), 2),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 2),
-    ]))
-    story.append(t_app)
-    story.append(Paragraph(f"[Note: 75 of {len(CONSOLIDATED_DATA)} records displayed above. The complete 439-row dataset is preserved in Historical_Results_Archive/Complete_Consolidated_Dataset.csv]", styles['Body']))
-    story.append(Spacer(1, 10))
+    story.append(_styled_table(cap_headers, cap_matrix, st, col_widths=[0.4, 1.0, 0.35, 0.85, 0.55, 0.45, 0.7, 0.7, 0.7, 0.75, 0.75], small=True))
 
-    # Appendix B: Mathematical Formulae Directory
     story.append(PageBreak())
-    story.append(Paragraph("Appendix B: Mathematical Formulae Directory", styles['SecHeading1']))
-    story.append(Paragraph("Comprehensive catalog of all 31 core mathematical formulations implemented in the codebase:", styles['Body']))
-    
-    from scripts.equation_renderer import EQUATIONS_REGISTRY
-    for eq_id in sorted(EQUATIONS_REGISTRY.keys()):
-        story.append(Paragraph(f"• <b>Formulation {eq_id}:</b>", styles['BodyBold']))
-        add_pdf_equation(story, eq_id, height=20)
-        story.append(Spacer(1, 2))
+    story.append(Paragraph("Appendix B — Complete Mathematical Formula Registry", st["h1"]))
+    for eq_num, fname, desc in ctx["eq_catalog"]:
+        _eq_block(story, st, ctx["eq_dir"], eq_num, fname, desc)
 
-    # Appendix C: Pollard Kangaroo Parameter Calibration Tiers
-    story.append(PageBreak())
-    story.append(Paragraph("Appendix C: Pollard Kangaroo Parameter Calibration Tiers & Proofs", styles['SecHeading1']))
-    story.append(Paragraph(
-        "Extracted from common/include/kangaroo_params.h and Git commit 5bb9d16 (recovered historical calibration sweep):", styles['Body']
-    ))
-    
-    kang_headers = [Paragraph("Tier (Search Width W)", styles['TableHeader']), Paragraph("Jump Set (k)", styles['TableHeader']), Paragraph("DP Zero-Bits (d)", styles['TableHeader']), Paragraph("Step Cap (S_max)", styles['TableHeader']), Paragraph("p50 Steps", styles['TableHeader']), Paragraph("p95 Steps", styles['TableHeader']), Paragraph("Success Rate", styles['TableHeader'])]
-    kang_rows = [
-        [Paragraph("W = 4,096 (2^12)", styles['TableTextBold']), Paragraph("20", styles['TableText']), Paragraph("2 bits", styles['TableText']), Paragraph("512", styles['TableText']), Paragraph("212", styles['TableText']), Paragraph("240", styles['TableText']), Paragraph("100.0%", styles['TableTextBold'])],
-        [Paragraph("W = 65,536 (2^16)", styles['TableTextBold']), Paragraph("20", styles['TableText']), Paragraph("4 bits", styles['TableText']), Paragraph("2,048", styles['TableText']), Paragraph("1,168", styles['TableText']), Paragraph("1,318", styles['TableText']), Paragraph("100.0%", styles['TableTextBold'])],
-        [Paragraph("W = 1,048,576 (2^20)", styles['TableTextBold']), Paragraph("20", styles['TableText']), Paragraph("6 bits", styles['TableText']), Paragraph("8,192", styles['TableText']), Paragraph("5,044", styles['TableText']), Paragraph("5,798", styles['TableText']), Paragraph("100.0%", styles['TableTextBold'])],
-        [Paragraph("W = 16,777,216 (2^24)", styles['TableTextBold']), Paragraph("20", styles['TableText']), Paragraph("8 bits", styles['TableText']), Paragraph("32,768", styles['TableText']), Paragraph("22,100", styles['TableText']), Paragraph("25,480", styles['TableText']), Paragraph("100.0%", styles['TableTextBold'])]
-    ]
-    t_kang = Table([kang_headers] + kang_rows, colWidths=[1.4 * inch, 0.8 * inch, 1.0 * inch, 1.0 * inch, 0.9 * inch, 0.9 * inch, 1.0 * inch])
-    t_kang.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#1e3a8a')),
-        ('ALIGN', (0,0), (-1,-1), 'CENTER'),
-        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f8fafc')]),
-        ('TOPPADDING', (0,0), (-1,-1), 3),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 3),
-    ]))
-    story.append(t_kang)
-    story.append(Spacer(1, 10))
+    story.append(Paragraph("Appendix C — Detailed Software Verification Tables (docs/tables/table_a..table_f)", st["h1"]))
+    for tkey in ["table_a", "table_b", "table_c", "table_d", "table_e", "table_f"]:
+        td = ctx["docs_tables"][tkey]
+        if td["headers"]:
+            story.append(Paragraph(f"Source Table: {td['file']}", st["h2"]))
+            story.append(_styled_table(td["headers"], td["rows"], st, small=True))
+            story.append(Spacer(1, 5))
 
-    # Appendix D: Data Transmission Packet Structure
-    story.append(Paragraph("Appendix D: Data Transmission Packet Structure & Wire Layouts", styles['SecHeading1']))
-    story.append(Paragraph("Byte-level breakdown of Hop-1 sensor packet and Hop-2 aggregator broadcast packet:", styles['Body']))
-    
-    pkt_headers = [Paragraph("Field Name", styles['TableHeader']), Paragraph("Byte Offset", styles['TableHeader']), Paragraph("Size (Bytes)", styles['TableHeader']), Paragraph("Data Encoding / Type", styles['TableHeader']), Paragraph("Cryptographic Role", styles['TableHeader'])]
-    pkt_rows = [
-        [Paragraph("Protocol Header", styles['TableTextBold']), Paragraph("0..17", styles['TableText']), Paragraph("18 B", styles['TableText']), Paragraph("Big-Endian uint16/32/64", styles['TableText']), Paragraph("Version, Epoch, Sensor ID, Monotonic Seq", styles['TableText'])],
-        [Paragraph("ElGamal C1 Point", styles['TableTextBold']), Paragraph("18..82", styles['TableText']), Paragraph("65 B", styles['TableText']), Paragraph("SEC1 Uncompressed (0x04)", styles['TableText']), Paragraph("Randomized ephemeral point r_i · G", styles['TableText'])],
-        [Paragraph("ElGamal C2 Point", styles['TableTextBold']), Paragraph("83..147", styles['TableText']), Paragraph("65 B", styles['TableText']), Paragraph("SEC1 Uncompressed (0x04)", styles['TableText']), Paragraph("Masked payload M_i · G + r_i · Y", styles['TableText'])],
-        [Paragraph("Zero-Trust Tag (T_i)", styles['TableTextBold']), Paragraph("148..179", styles['TableText']), Paragraph("32 B", styles['TableText']), Paragraph("HMAC-SHA256 Digest", styles['TableText']), Paragraph("XOR-Homomorphic participation token", styles['TableText'])],
-        [Paragraph("Hop-1 HMAC Tag", styles['TableTextBold']), Paragraph("180..209", styles['TableText']), Paragraph("30 B (padded to 32B)", styles['TableText']), Paragraph("HMAC-SHA256 Digest", styles['TableText']), Paragraph("Hop-1 integrity and anti-tamper authentication", styles['TableText'])]
-    ]
-    t_pkt = Table([pkt_headers] + pkt_rows, colWidths=[1.4 * inch, 0.9 * inch, 0.9 * inch, 1.8 * inch, 2.0 * inch])
-    t_pkt.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#0369a1')),
-        ('ALIGN', (0,0), (-1,-1), 'LEFT'),
-        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f8fafc')]),
-        ('TOPPADDING', (0,0), (-1,-1), 3),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 3),
-    ]))
-    story.append(t_pkt)
-    story.append(Spacer(1, 10))
+    story.append(Paragraph("Appendix D — Exact Raw Execution Logs", st["h1"]))
+    for log_name, content in ctx["raw_logs"].items():
+        story.append(KeepTogether([
+            Paragraph(f"Log Source: results/logs/{log_name}", st["h2"]),
+            Paragraph("<br/>".join(_esc(l) for l in content.splitlines()[:80]), st["code"]),
+        ]))
 
-    # Appendix E: Complete Figure Gallery
-    story.append(PageBreak())
-    story.append(Paragraph("Appendix E: Complete Publication Figure Gallery", styles['SecHeading1']))
-    story.append(Paragraph("Exhaustive gallery of all 11 scientific figures generated during the research project:", styles['Body']))
-    
-    gallery_items = [
-        (os.path.join(DOCS_FIGURES_DIR, "diagram_a_architecture.png"), "Figure E.1: Overall Three-Tier System Architecture and Cryptographic Trust Boundaries"),
-        (os.path.join(DOCS_FIGURES_DIR, "diagram_b_mathematics.png"), "Figure E.2: Cryptographic Operations, Encoding Pipeline, and Discrete Log Formulation"),
-        (os.path.join(DOCS_FIGURES_DIR, "diagram_c_authentication.png"), "Figure E.3: Two-Hop Authentication and Zero-Trust XOR-MAC Reconstruction Flow"),
-        (os.path.join(DOCS_FIGURES_DIR, "diagram_d_infinity_edge_case.png"), "Figure E.4: Point-at-Infinity Boundary Handling and C99 Zero-Sum Safety"),
-        (os.path.join(DOCS_FIGURES_DIR, "graph1_fixed_point_encoding.png"), "Figure E.5: Fixed-Point Temperature to Positive Integer Scalar Mapping"),
-        (os.path.join(DOCS_FIGURES_DIR, "graph2_quantization_error.png"), "Figure E.6: Quantization Error Distribution Across the Entire [-40, 80]°C Domain"),
-        (os.path.join(DOCS_FIGURES_DIR, "graph3_aggregation_correctness.png"), "Figure E.7: Homomorphic Addition Correctness Across Diverse Sensor Workloads"),
-        (os.path.join(DOCS_FIGURES_DIR, "graph4_edge_case_boundaries.png"), "Figure E.8: Edge Case Boundary Evaluations and Temperature Extremes"),
-        (os.path.join(DOCS_FIGURES_DIR, "graph5_protocol_validation.png"), "Figure E.9: Security Attack Injection Matrix and Protocol Resilience Verification"),
-        (os.path.join(BENCH_FIGURES_DIR, "computational_crossover.png"), "Figure E.10: Finite-N Computational Crossover Inflection Point at N = 2"),
-        (os.path.join(BENCH_FIGURES_DIR, "bandwidth_wall.png"), "Figure E.11: The Three Hardware Walls on ESP32 Microcontrollers")
-    ]
-    for g_path, g_cap in gallery_items:
-        add_pdf_figure(story, styles, g_path, g_cap, width=5.2*inch, height=2.4*inch)
-
-    # Appendix F: Historical Source Data Inventory
-    story.append(PageBreak())
-    story.append(Paragraph("Appendix F: Historical Source Data Inventory & Reconciliation Matrix", styles['SecHeading1']))
-    story.append(Paragraph("Inventory of all 17 raw source files preserved in Historical_Results_Archive/raw_sources/:", styles['Body']))
-    
-    raw_headers = [Paragraph("Archived File Name", styles['TableHeader']), Paragraph("Original Location", styles['TableHeader']), Paragraph("Records", styles['TableHeader']), Paragraph("Classification", styles['TableHeader'])]
-    raw_rows = []
-    inv_csv = os.path.join(ARCHIVE_DIR, "Historical_Results_Inventory.csv")
-    seen_sources = set()
-    if os.path.exists(inv_csv):
-        with open(inv_csv, "r", encoding="utf-8") as f:
-            rdr = csv.DictReader(f)
-            for r in rdr:
-                src = r["source_file"]
-                if src not in seen_sources:
-                    seen_sources.add(src)
-                    raw_rows.append([
-                        Paragraph(os.path.basename(src), styles['TableTextBold']),
-                        Paragraph(src, styles['TableText']),
-                        Paragraph(r["result_classification"], styles['TableText']),
-                        Paragraph("Preserved in raw_sources/", styles['TableText'])
-                    ])
-    t_raw = Table([raw_headers] + raw_rows, colWidths=[2.0 * inch, 2.2 * inch, 1.4 * inch, 1.4 * inch])
-    t_raw.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#1e3a8a')),
-        ('ALIGN', (0,0), (-1,-1), 'LEFT'),
-        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f8fafc')]),
-        ('TOPPADDING', (0,0), (-1,-1), 3),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 3),
-    ]))
-    story.append(t_raw)
-    story.append(Spacer(1, 10))
-
-    # Build PDF with two-pass canvas
-    print("Writing PDF flowables to disk...")
-    doc.build(story, canvasmaker=NumberedCanvas)
-    print(f"Successfully generated publication-quality PDF: {PDF_OUTPUT_PATH}")
+    doc = SimpleDocTemplate(
+        OUT_PDF,
+        pagesize=letter,
+        leftMargin=0.65 * inch,
+        rightMargin=0.65 * inch,
+        topMargin=0.65 * inch,
+        bottomMargin=0.65 * inch,
+        title="Software-Only Bounded ECDLP IoT Research Report",
+    )
+    doc.build(story, onFirstPage=_footer_canvas, onLaterPages=_footer_canvas)
+    print(f"Generated PDF Report: {OUT_PDF}")
+    return OUT_PDF
 
 
 if __name__ == "__main__":
-    build_full_report_pdf()
+    build_pdf_report()

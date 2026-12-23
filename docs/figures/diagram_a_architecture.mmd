@@ -1,12 +1,12 @@
 graph LR
     %% Three-Tier Architecture for Privacy-Preserving IoT Telemetry (Weeks 1-4 Simulation)
     
-    subgraph Tier1["TIER 1: Simulated Sensor Node (ESP32)"]
+    subgraph Tier1["TIER 1: Simulated Sensor Node (Software)"]
         direction TB
         T1_Sense["Temperature Sensor<br/>T in [-40.0°C, 80.0°C]"]
         T1_Encode["Fixed-Point Encoder<br/>M = round_away_from_zero((T+50)*10)<br/>M in [100, 1300]"]
         T1_Encrypt["Lifted ElGamal Encryptor<br/>Fresh CSPRNG scalar r<br/>C1 = r*G, C2 = M*G + r*Y"]
-        T1_Auth["Hop-1 Authenticator (HMAC-SHA256)<br/>Key: K_sensor_i<br/>MAC(K_sensor_i, C1||C2||Seq||Epoch)"]
+        T1_Auth["Hop-1 Authenticator (HMAC-SHA256)<br/>Key: K_sensor_i<br/>Tag T_i = HMAC(K_i, sid||Epoch)<br/>MAC1(K_i, D1||sid||C1||C2||Seq||Epoch||T_i)"]
         
         T1_Sense --> T1_Encode --> T1_Encrypt --> T1_Auth
     end
@@ -15,8 +15,8 @@ graph LR
         direction TB
         T2_Verify["Hop-1 Verifier & Filter<br/>Constant-time HMAC check<br/>Replay filter (Seq > last_seq)<br/>Epoch freshness check"]
         T2_Agg["Homomorphic EC Accumulator<br/>C1_agg = sum(C1_i)<br/>C2_agg = sum(C2_i)<br/>(Individual ciphertexts hidden)"]
-        T2_Meta["Metadata Generator<br/>N = active sensor count<br/>Participation Bitmask"]
-        T2_Auth["Hop-2 Authenticator (HMAC-SHA256)<br/>Key: K_decryptor<br/>MAC(K_dec, C1_agg||C2_agg||N||Epoch||Mask)"]
+        T2_Meta["Metadata Generator<br/>N = active sensor count<br/>Participation Bitmask + XOR MAC_agg"]
+        T2_Auth["Hop-2 Authenticator (HMAC-SHA256)<br/>Key: K_decryptor<br/>MAC2 covers C1_agg,C2_agg,N,Epoch,Mask,MAC_agg"]
         
         T2_Verify --> T2_Agg --> T2_Meta --> T2_Auth
     end
@@ -31,8 +31,8 @@ graph LR
         T3_Verify --> T3_Decrypt --> T3_Shift --> T3_Edge
     end
 
-    T1_Auth ==>|"Authenticated Hop-1 Packet<br/>(SensorID, C1, C2, Seq, Epoch, MAC1)"| T2_Verify
-    T2_Auth ==>|"Authenticated Hop-2 Packet<br/>(C1_agg, C2_agg, N, Epoch, Bitmask, MAC2)"| T3_Verify
+    T1_Auth ==>|"Authenticated Hop-1 Packet (210 B)<br/>(C1, C2, Seq, Epoch, T_i, MAC1)"| T2_Verify
+    T2_Auth ==>|"Authenticated Hop-2 Packet (208+ceil(N/8) B)<br/>(C1_agg, C2_agg, Epoch, N, Mask, MAC_agg, MAC2)"| T3_Verify
 
     %% Styling & Roles
     classDef sensor fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;

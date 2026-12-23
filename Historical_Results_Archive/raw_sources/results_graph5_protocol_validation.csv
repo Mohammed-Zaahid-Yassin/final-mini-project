@@ -1,9 +1,13 @@
-security_test_case,protocol_outcome,trials_conducted,enforcement_rate_pct
-Valid Sensor Packet,Accepted,50,100.0
-Modified Ciphertext (Hop 1),Rejected (Bad MAC),30,100.0
-Forged Sensor MAC,Rejected (Bad MAC),30,100.0
-Replayed Sequence Number,Rejected (Stale Seq),25,100.0
-Stale / Outdated Epoch,Rejected (Epoch Stale),25,100.0
-Forged Aggregate MAC (Hop 2),Rejected (Bad MAC),25,100.0
-Tampered Count / Bitmask,Rejected (Metadata),25,100.0
-Sensor Key Confusion,Rejected (Isolated Key),20,100.0
+attack_id,security_test_case,protocol_outcome,trials_conducted,trials_enforced,enforcement_rate_pct
+ATK-01,Valid Sensor Packet,Accepted,20,20,100.0
+ATK-02,MitM Ciphertext Tamper (Hop 1),Rejected (Bad MAC),20,20,100.0
+ATK-03,Forged Sensor MAC (Hop 1),Rejected (Bad MAC),20,20,100.0
+ATK-04,Packet Replay Attack,Rejected (Stale/Replay),20,20,100.0
+ATK-05,Out-of-Order Sequence Number,Rejected (Bad Seq),20,20,100.0
+ATK-06,Stale Cross-Epoch Packet,Rejected (Stale Epoch),20,20,100.0
+ATK-07,Unregistered Sensor Injection,Rejected (Unknown ID),20,20,100.0
+ATK-08,Forged Aggregate MAC (Hop 2),Rejected (Bad MAC),20,20,100.0
+ATK-09,Metadata Tampering (Count N),Rejected (Bitmask Count),20,20,100.0
+ATK-10,Metadata Tampering (Bitmask),Rejected (ZT XOR-MAC),20,20,100.0
+ATK-11,Non-Monotonic Epoch (Decryptor),Rejected (Epoch Replay),20,20,100.0
+ATK-12,Sensor Key Confusion,Rejected (Isolated Key),20,20,100.0

@@ -21,4 +21,4 @@ Week 4,Sensor identity binding & sequence,src/authentication.py,tests/test_proto
 Week 4,Hop-2 HMAC-SHA256 authentication,src/authentication.py,tests/test_authentication.py,Constant-time verification of aggregate metadata,COMPLETED (Verified)
 Week 4,Participation bitmask & quorum,src/authentication.py,tests/test_authentication.py,Hamming weight check and membership validation,COMPLETED (Verified)
 Week 4,End-to-end multi-tier simulation,src/protocol.py,tests/test_protocol.py,Full lifecycle: SensorNode -> Aggregator -> Decryptor,COMPLETED (Verified)
-Week 4,Attack mitigation demonstration,src/demo.py,tests/test_protocol.py,Execute 8 distinct attack simulations in demo,COMPLETED (Verified)
+Week 4,Attack mitigation demonstration,src/demo.py,tests/test_protocol.py,Execute 5 attack demos in demo.py and verify 12 scenarios (ATK-01..12) in test_protocol.py,COMPLETED (Verified)

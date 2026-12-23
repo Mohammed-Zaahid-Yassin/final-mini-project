@@ -1,54 +1,49 @@
 """
-Master Document Generation Script.
-Builds:
-  1. Complete_Research_Results_Report.docx
-  2. Complete_Research_Results_Report.pdf
-
-Incorporates complete experimental results, mathematical derivations, optimizations,
-historical recovery data, data-transmission analysis, figures, and tables.
+Master Software-Only Report Orchestrator.
+Rebuilds all figures, historical archive CSVs, interactive HTML dashboard,
+and publication-grade DOCX & PDF reports strictly from current CSV datasets.
 """
 
 import os
 import sys
-import csv
-import json
-import time
 
 WORKSPACE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ARCHIVE_DIR = os.path.join(WORKSPACE_DIR, "Historical_Results_Archive")
-FIGURES_DIR = os.path.join(WORKSPACE_DIR, "reproducibility", "figures")
-DOCS_FIGURES_DIR = os.path.join(WORKSPACE_DIR, "docs", "figures")
-BENCH_FIGURES_DIR = os.path.join(WORKSPACE_DIR, "benchmarks", "figures")
-EQUATIONS_DIR = os.path.join(WORKSPACE_DIR, "reproducibility", "equations")
+sys.path.insert(0, WORKSPACE_DIR)
 
-DOCX_OUTPUT_PATH = os.path.join(WORKSPACE_DIR, "Complete_Research_Results_Report.docx")
-PDF_OUTPUT_PATH = os.path.join(WORKSPACE_DIR, "Complete_Research_Results_Report.pdf")
 
-# Load consolidated dataset
-CONSOLIDATED_DATA = []
-with open(os.path.join(ARCHIVE_DIR, "Complete_Consolidated_Dataset.csv"), "r", encoding="utf-8") as f:
-    reader = csv.DictReader(f)
-    for r in reader:
-        CONSOLIDATED_DATA.append(r)
+def main():
+    print("=" * 72)
+    print("  REBUILDING ALL SOFTWARE-ONLY DELIVERABLES FROM CSV DATASETS")
+    print("=" * 72)
 
-print(f"Loaded {len(CONSOLIDATED_DATA)} consolidated records for document generation.")
+    from scripts.capacity_search_2d import run_2d_analysis
+    from scripts.generate_diagrams import main as gen_diagrams
+    from scripts.generate_graphs import main as gen_graphs
+    from scripts.generate_final_figures import main as gen_final_figs
+    from scripts.generate_report_figures import main as gen_rep_figs
+    from scripts.equation_renderer import render_all_equations
+    from scripts.recover_historical_data import main as gen_archive
+    from scripts.build_html_dashboard import generate_html_dashboard
+    from scripts.build_full_report_pdf import build_pdf_report
+    from scripts.build_full_report_docx import build_docx_report
 
-# Load 2D Capacity Search JSON
-with open(os.path.join(WORKSPACE_DIR, "results", "capacity_search_2d.json"), "r", encoding="utf-8") as f:
-    CAPACITY_2D = json.load(f)["data"]
+    run_2d_analysis()
+    gen_diagrams()
+    gen_graphs()
+    gen_final_figs()
+    gen_rep_figs()
+    render_all_equations()
+    gen_archive()
+    generate_html_dashboard()
+    pdf_path = build_pdf_report()
+    docx_path = build_docx_report()
 
-# Load Historical Inventory & Reconciliation
-RECONCILIATION_ROWS = []
-with open(os.path.join(ARCHIVE_DIR, "Historical_Results_Reconciliation.csv"), "r", encoding="utf-8") as f:
-    reader = csv.DictReader(f)
-    for r in reader:
-        RECONCILIATION_ROWS.append(r)
+    print("\n" + "=" * 72)
+    print("  ALL REPORTS GENERATED STRICTLY FROM VERIFIED CSV DATA")
+    print(f"  PDF:  {pdf_path}")
+    print(f"  DOCX: {docx_path}")
+    print("=" * 72)
 
-# Load Security Matrix
-SECURITY_ROWS = []
-with open(os.path.join(WORKSPACE_DIR, "docs", "tables", "table_e_authentication_attack_matrix.csv"), "r", encoding="utf-8") as f:
-    reader = csv.DictReader(f)
-    for r in reader:
-        SECURITY_ROWS.append(r)
 
-print("All datasets loaded successfully!")
+if __name__ == "__main__":
+    main()

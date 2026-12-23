@@ -11,16 +11,18 @@ import os
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
+plt.rcParams["font.family"] = "DejaVu Sans"
+
 
 MERMAID_DIAGRAM_A = """graph LR
     %% Three-Tier Architecture for Privacy-Preserving IoT Telemetry (Weeks 1-4 Simulation)
     
-    subgraph Tier1["TIER 1: Simulated Sensor Node (ESP32)"]
+    subgraph Tier1["TIER 1: Simulated Sensor Node (Software)"]
         direction TB
         T1_Sense["Temperature Sensor<br/>T in [-40.0°C, 80.0°C]"]
         T1_Encode["Fixed-Point Encoder<br/>M = round_away_from_zero((T+50)*10)<br/>M in [100, 1300]"]
         T1_Encrypt["Lifted ElGamal Encryptor<br/>Fresh CSPRNG scalar r<br/>C1 = r*G, C2 = M*G + r*Y"]
-        T1_Auth["Hop-1 Authenticator (HMAC-SHA256)<br/>Key: K_sensor_i<br/>MAC(K_sensor_i, C1||C2||Seq||Epoch)"]
+        T1_Auth["Hop-1 Authenticator (HMAC-SHA256)<br/>Key: K_sensor_i<br/>Tag T_i = HMAC(K_i, sid||Epoch)<br/>MAC1(K_i, D1||sid||C1||C2||Seq||Epoch||T_i)"]
         
         T1_Sense --> T1_Encode --> T1_Encrypt --> T1_Auth
     end
@@ -29,8 +31,8 @@ MERMAID_DIAGRAM_A = """graph LR
         direction TB
         T2_Verify["Hop-1 Verifier & Filter<br/>Constant-time HMAC check<br/>Replay filter (Seq > last_seq)<br/>Epoch freshness check"]
         T2_Agg["Homomorphic EC Accumulator<br/>C1_agg = sum(C1_i)<br/>C2_agg = sum(C2_i)<br/>(Individual ciphertexts hidden)"]
-        T2_Meta["Metadata Generator<br/>N = active sensor count<br/>Participation Bitmask"]
-        T2_Auth["Hop-2 Authenticator (HMAC-SHA256)<br/>Key: K_decryptor<br/>MAC(K_dec, C1_agg||C2_agg||N||Epoch||Mask)"]
+        T2_Meta["Metadata Generator<br/>N = active sensor count<br/>Participation Bitmask + XOR MAC_agg"]
+        T2_Auth["Hop-2 Authenticator (HMAC-SHA256)<br/>Key: K_decryptor<br/>MAC2 covers C1_agg,C2_agg,N,Epoch,Mask,MAC_agg"]
         
         T2_Verify --> T2_Agg --> T2_Meta --> T2_Auth
     end
@@ -45,8 +47,8 @@ MERMAID_DIAGRAM_A = """graph LR
         T3_Verify --> T3_Decrypt --> T3_Shift --> T3_Edge
     end
 
-    T1_Auth ==>|"Authenticated Hop-1 Packet<br/>(SensorID, C1, C2, Seq, Epoch, MAC1)"| T2_Verify
-    T2_Auth ==>|"Authenticated Hop-2 Packet<br/>(C1_agg, C2_agg, N, Epoch, Bitmask, MAC2)"| T3_Verify
+    T1_Auth ==>|"Authenticated Hop-1 Packet (210 B)<br/>(C1, C2, Seq, Epoch, T_i, MAC1)"| T2_Verify
+    T2_Auth ==>|"Authenticated Hop-2 Packet (208+ceil(N/8) B)<br/>(C1_agg, C2_agg, Epoch, N, Mask, MAC_agg, MAC2)"| T3_Verify
 
     %% Styling & Roles
     classDef sensor fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
@@ -102,13 +104,13 @@ MERMAID_DIAGRAM_B = """graph TD
 
 MERMAID_DIAGRAM_C = """sequenceDiagram
     autonumber
-    actor Sensor as Sensor Node i (ESP32 Sim)
+    actor Sensor as Sensor Node i (Software Sim)
     actor Aggregator as Untrusted Aggregator (PC Sim)
     actor Decryptor as Trusted Decryptor (Sink Sim)
 
     Note over Sensor: Encode: M_i = round((T_i+50)*10)<br/>Encrypt: C1_i=r*G, C2_i=M_i*G+r*Y<br/>Seq_i = Seq_i + 1
-    Note over Sensor: Hop-1 MAC = HMAC(K_sensor_i, C1||C2||Seq||Epoch)
-    Sensor->>Aggregator: SensorPacket (ID_i, C1_i, C2_i, Seq_i, Epoch, MAC1)
+    Note over Sensor: Hop-1 MAC = HMAC(K_sensor_i, D1||sid||C1||C2||Seq||Epoch||T_i)
+    Sensor->>Aggregator: SensorPacket (C1_i, C2_i, Seq_i, Epoch, T_i, MAC1; 210 B)
 
     Note over Aggregator: 1. Verify ID_i enrolled<br/>2. Verify Epoch freshness<br/>3. Verify Seq_i > last_seq[i] (Replay Check)<br/>4. Verify HMAC constant-time
     alt Invalid Hop-1 Check
@@ -117,8 +119,8 @@ MERMAID_DIAGRAM_C = """sequenceDiagram
         Note over Aggregator: Accept packet & update last_seq[i]<br/>Accumulate: C1_agg += C1_i, C2_agg += C2_i<br/>Update Bitmask: set bit i = 1
     end
 
-    Note over Aggregator: Epoch Closes (N valid sensors)<br/>Hop-2 MAC = HMAC(K_dec, C1_agg||C2_agg||N||Epoch||Bitmask)
-    Aggregator->>Decryptor: AggregatePacket (C1_agg, C2_agg, N, Epoch, Bitmask, MAC2)
+    Note over Aggregator: Epoch Closes (N valid sensors)<br/>MAC_agg = XOR(T_i); Hop-2 MAC = HMAC(K_dec, D2||...)
+    Aggregator->>Decryptor: AggregatePacket (C1_agg, C2_agg, N, Epoch, Mask, MAC_agg, MAC2)
 
     Note over Decryptor: 1. Verify Hop-2 HMAC constant-time<br/>2. Verify Epoch >= last_seen_epoch<br/>3. Verify Bitmask length & HammingWeight(Bitmask) == N<br/>4. Verify Quorum bounds
     alt Invalid Hop-2 Check
@@ -187,11 +189,11 @@ def render_diagram_a_image(output_path: str):
         (0.5, 0.8), 3.8, 6.2, boxstyle="round,pad=0.3", edgecolor="#0288d1", facecolor="#e1f5fe", linewidth=2
     )
     ax.add_patch(tier1)
-    ax.text(2.4, 6.7, "TIER 1: SENSOR NODE (SIM)", ha="center", fontsize=11, fontweight="bold", color="#01579b")
+    ax.text(2.4, 6.7, "TIER 1: SENSOR NODE (SOFTWARE)", ha="center", fontsize=11, fontweight="bold", color="#01579b")
     ax.text(
         2.4,
         4.8,
-        "• DHT22 Reading: T ∈ [-40°C, 80°C]\n"
+        "• DHT22 Reading: T in [-40°C, 80°C]\n"
         "• Fixed-Point Encoding:\n"
         "  M = round((T + 50.0) * 10.0)\n"
         "• Lifted ElGamal Encryption:\n"
@@ -268,13 +270,13 @@ def render_diagram_a_image(output_path: str):
         "", xy=(5.0, 3.8), xytext=(4.4, 3.8),
         arrowprops=dict(facecolor="#0288d1", edgecolor="#01579b", width=3, headwidth=9),
     )
-    ax.text(4.7, 4.2, "Hop 1 Packet\n(C1, C2, Seq, Epoch, MAC)", ha="center", fontsize=8, fontweight="bold", color="#01579b")
+    ax.text(4.7, 4.2, "Hop 1 Packet\n(C1, C2, Seq, Epoch, MAC)", ha="center", fontsize=8, fontweight="bold", color="#01579b", bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.85))
 
     ax.annotate(
         "", xy=(9.6, 3.8), xytext=(9.0, 3.8),
         arrowprops=dict(facecolor="#f57c00", edgecolor="#bf360c", width=3, headwidth=9),
     )
-    ax.text(9.3, 4.2, "Hop 2 Packet\n(C1_agg, C2_agg, N, Bitmask, MAC)", ha="center", fontsize=8, fontweight="bold", color="#bf360c")
+    ax.text(9.3, 4.2, "Hop 2 Packet\n(C1_agg, C2_agg, N, Mask, MAC)", ha="center", fontsize=8, fontweight="bold", color="#bf360c", bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.85))
 
     plt.tight_layout()
     plt.savefig(output_path, dpi=300)
@@ -301,12 +303,12 @@ def render_diagram_b_image(output_path: str):
     )
 
     steps = [
-        ("Step 1: Physical Reading", "T_i ∈ [-40.0°C, 80.0°C]", "#e3f2fd", "#1565c0", 0.5, 5.0, 3.5, 2.2),
-        ("Step 2: Fixed-Point Scalar", "M_i = round((T_i + 50.0) * 10.0)\nM_i ∈ [100, 1300]", "#e8f5e9", "#2e7d32", 4.7, 5.0, 3.6, 2.2),
+        ("Step 1: Physical Reading", "T_i in [-40.0°C, 80.0°C]", "#e3f2fd", "#1565c0", 0.5, 5.0, 3.5, 2.2),
+        ("Step 2: Fixed-Point Scalar", "M_i = round((T_i + 50.0) * 10.0)\nM_i in [100, 1300]", "#e8f5e9", "#2e7d32", 4.7, 5.0, 3.6, 2.2),
         ("Step 3: Lifted ElGamal", "C1_i = r_i·G\nC2_i = M_i·G + r_i·Y", "#fff3e0", "#e65100", 8.9, 5.0, 3.6, 2.2),
         ("Step 4: Homomorphic Aggregation", "C1_agg = Σ C1_i = (Σ r_i)·G\nC2_agg = Σ C2_i = (Σ M_i)·G + (Σ r_i)·Y", "#f3e5f5", "#7b1fa2", 0.5, 1.2, 3.8, 2.4),
         ("Step 5: Decryption Unmasking", "P = C2_agg - x·C1_agg\nP = (Σ M_i)·G = M_sum·G", "#e0f2f1", "#00695c", 4.7, 1.2, 3.6, 2.4),
-        ("Step 6: Interval Shifting", "P_shifted = P - (100·N)·G\nP_shifted = (M_sum - 100·N)·G = k·G\nk ∈ [0, 1200·N]", "#fbe9e7", "#d84315", 8.9, 1.2, 3.6, 2.4),
+        ("Step 6: Interval Shifting", "P_shifted = P - (100·N)·G\nP_shifted = (M_sum - 100·N)·G = k·G\nk in [0, 1200·N]", "#fbe9e7", "#d84315", 8.9, 1.2, 3.6, 2.4),
     ]
 
     for title, formula, bg, border, x, y, w, h in steps:
@@ -347,7 +349,7 @@ def render_diagram_c_image(output_path: str):
     ax.text(6.5, 8.5, "Hop 1 (Sensor -> Aggregator) & Hop 2 (Aggregator -> Decryptor) Security Lifecycle", ha="center", fontsize=10.5, color="#546e7a")
 
     # Three actor vertical bars
-    actors = [("Sensor Node i\n(ESP32 Sim)", 2.0, "#0288d1"), ("Untrusted Aggregator\n(Gateway Sim)", 6.5, "#f57c00"), ("Trusted Decryptor\n(Sink Sim)", 11.0, "#388e3c")]
+    actors = [("Sensor Node i\n(Software Sim)", 2.0, "#0288d1"), ("Untrusted Aggregator\n(Gateway Sim)", 6.5, "#f57c00"), ("Trusted Decryptor\n(Sink Sim)", 11.0, "#388e3c")]
     for name, x, color in actors:
         box = patches.FancyBboxPatch((x - 1.2, 7.3), 2.4, 0.9, boxstyle="round,pad=0.15", edgecolor=color, facecolor="#ffffff", linewidth=2)
         ax.add_patch(box)
@@ -362,7 +364,7 @@ def render_diagram_c_image(output_path: str):
     # Aggregator check box
     chk1 = patches.FancyBboxPatch((5.2, 4.7), 2.6, 1.2, boxstyle="round,pad=0.1", edgecolor="#f57c00", facecolor="#fff3e0", linewidth=1.5)
     ax.add_patch(chk1)
-    ax.text(6.5, 5.3, "Hop-1 Verification:\n✓ Sensor enrolled\n✓ Epoch matches active\n✓ Seq > last_seq (No Replay)\n✓ hmac.compare_digest()", ha="center", va="center", fontsize=7.5, color="#bf360c")
+    ax.text(6.5, 5.3, "Hop-1 Verification:\n[OK] Sensor enrolled\n[OK] Epoch matches active\n[OK] Seq > last_seq (No Replay)\n[OK] hmac.compare_digest()", ha="center", va="center", fontsize=7.5, color="#bf360c")
 
     # 2. Hop 2 transmit
     ax.annotate("", xy=(10.9, 3.8), xytext=(6.6, 3.8), arrowprops=dict(facecolor="#f57c00", edgecolor="#bf360c", width=2, headwidth=7))
@@ -371,7 +373,7 @@ def render_diagram_c_image(output_path: str):
     # Decryptor check box
     chk2 = patches.FancyBboxPatch((9.7, 1.8), 2.6, 1.6, boxstyle="round,pad=0.1", edgecolor="#388e3c", facecolor="#e8f5e9", linewidth=1.5)
     ax.add_patch(chk2)
-    ax.text(11.0, 2.6, "Hop-2 Verification:\n✓ hmac.compare_digest()\n✓ Epoch >= last_seen\n✓ Weight(Bitmask) == N\n✓ Quorum [min, max]\n✓ Unmask & Interval Shift", ha="center", va="center", fontsize=7.5, color="#1b5e20")
+    ax.text(11.0, 2.6, "Hop-2 Verification:\n[OK] hmac.compare_digest()\n[OK] Epoch >= last_seen\n[OK] Weight(Bitmask) == N\n[OK] Quorum [min, max]\n[OK] Unmask & Interval Shift", ha="center", va="center", fontsize=7.5, color="#1b5e20")
 
     plt.tight_layout()
     plt.savefig(output_path, dpi=300)
@@ -428,7 +430,7 @@ def render_diagram_d_image(output_path: str):
     # Outcome 2: Downstream search
     out2 = patches.FancyBboxPatch((6.3, 0.6), 5.2, 1.5, boxstyle="round,pad=0.2", edgecolor="#2e7d32", facecolor="#c8e6c9", linewidth=2)
     ax.add_patch(out2)
-    ax.text(8.9, 1.35, "NO -> PASS TO BOUNDED ECDLP SEARCH\n• Target scalar k ∈ [1, 1200·N]\n• Weeks 1-4: Candidate verifier\n• Weeks 5+: BSGS / Pollard's Kangaroo", ha="center", va="center", fontsize=8.5, fontweight="bold", color="#1b5e20")
+    ax.text(8.9, 1.35, "NO -> PASS TO BOUNDED ECDLP SEARCH\n• Target scalar k in [1, 1200·N]\n• Weeks 1-4: Candidate verifier\n• Weeks 5+: BSGS / Pollard's Kangaroo", ha="center", va="center", fontsize=8.5, fontweight="bold", color="#1b5e20")
 
     ax.annotate("", xy=(3.1, 2.2), xytext=(5.0, 2.5), arrowprops=dict(facecolor="#c62828", width=2, headwidth=7))
     ax.annotate("", xy=(8.9, 2.2), xytext=(7.0, 2.5), arrowprops=dict(facecolor="#2e7d32", width=2, headwidth=7))

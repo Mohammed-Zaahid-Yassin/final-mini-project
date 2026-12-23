@@ -36,6 +36,7 @@ Key accomplishments:
   2. Each sensor computes an epoch-bound participation tag:
      $$T_i = \operatorname{HMAC\_SHA256}(K_i, \operatorname{pack}_{>I}(\text{sensor\_id}) \parallel \operatorname{pack}_{>Q}(\text{epoch}))$$
   3. The Aggregator combines tags via bitwise XOR:
+   - **Security Scope Clarification (`src/authentication.py`):** $T_i$ binds `(sensor_id, epoch)` ONLY and does **not** cover ciphertexts $(C_{1i}, C_{2i})$. Consequently, XOR-MAC verification detects forged offline identities against an Aggregator lacking $K_i$, **but does NOT prove aggregate ciphertext correctness**.
      $$\text{MAC}_{\text{agg}} = \bigoplus_{i \in \text{Active}} T_i$$
   4. The Decryptor derives $K_i$ and $T_i$ on the fly for each 1-bit in the participation bitmask and verifies $\bigoplus T_i \stackrel{?}{=} \text{MAC}_{\text{agg}}$.
 - **Hardware Impact:** The Decryptor requires zero persistent storage for individual sensor keys ($O(1)$ memory). Computing $2N$ HMAC-SHA256 operations on the ESP32 takes $\approx N \times 6.2\text{ }\mu\mathrm{s}$ using hardware acceleration, negligibly affecting the decryption timeline.
@@ -61,7 +62,7 @@ Key accomplishments:
 | **Aggregate Forgery** | MITM modifies $C_{1,\text{agg}}, C_{2,\text{agg}}$ on Hop-2 | Hop-2 HMAC covers $(C_{1,\text{agg}}, C_{2,\text{agg}}, \text{Bitmask}, \text{MAC}_{\text{agg}})$ | `ERR_HOP2_AUTH_FAIL` |
 | **Self-Cancellation Trap** | Adversary replays packet in same epoch ($A \oplus A = 0$) | Aggregator drops duplicates via in-epoch set | `REJECT_DUPLICATE_IN_EPOCH` |
 | **Epoch Replay** | Adversary injects historical valid packet | Decryptor rejects non-monotonic epoch IDs ($\text{epoch} < \text{last\_seen}$) | `ERR_EPOCH_REPLAY` |
-| **Quorum Violation** | Aggregator submits $N < k=5$ or $N > 2544$ | Quorum gate check before elliptic curve operations | `ERR_N_OUT_OF_BOUNDS` |
+| **Quorum Violation** | Aggregator submits $N < k=5$ or $N > 2,432$ | Quorum gate check before elliptic curve operations | `ERR_N_OUT_OF_BOUNDS` |
 
 ---
 
@@ -69,7 +70,7 @@ Key accomplishments:
 
 ### Automated Unit & Protocol Suite
 - Suite: 60 automated tests in `tests/`.
-- Result: **60 passed in 0.51s**.
+- Historical Month 1 snapshot: 60 tests passed. Current updated repository (`results/logs/pytest_all.log`): **87 passed**, including expanded `tests/test_protocol.py` (6 tests covering all 12 scenarios `ATK-01..ATK-12` alongside the 5 console attack demos in `src/demo.py`).
 - Breakdown:
   - `test_encoding.py`: 14 tests (boundary checks, C99 rounding parity, decoding linearity).
   - `test_encryption.py`: 11 tests (P-256 Lifted ElGamal keygen, encrypt, unmask, SEC1 serialization).

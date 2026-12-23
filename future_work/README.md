@@ -12,7 +12,7 @@
 - `esp32/esp32_sensor/`: Draft sensor firmware (DHT22 reading, P-256 ElGamal encryption). **Untested.**
 - `esp32/esp32_decryptor/`: Draft decryptor firmware (`decrypt_each.c`, `flash_bsgs.c`, `kangaroo.c`, `main.c`). **Untested.**
   - Note on draft `flash_bsgs.c`: loops `i <= m` instead of `ceil(search_width / m)` when `search_width > m^2`; must be corrected before any future hardware build.
-  - Note on draft `kangaroo.c`: uses the old `4 * sqrt(W)` step-cap constant rather than the updated `8 * sqrt(W)` Python reference default.
+  - Note on draft `kangaroo.c`: uses `step_cap = 8 * sqrt_w`, aligned with the updated Python reference default (`8 * ceil(sqrt(W))`), but remains **untested on hardware**.
 - `common/include/kangaroo_params.h`: C header exported from `simulations/integer_kangaroo_sim.py`. Values come purely from Python integer-space simulation, **not ESP32 hardware tests**.
 - `docs/ESP32_BUILD_AND_DEPLOYMENT.md`: Draft ESP-IDF build instructions. **Untested.**
 - `docs/ESP32_RESOURCE_BUDGET.md`: Architectural memory layout plan and theoretical capacity equations. Not measured on hardware.

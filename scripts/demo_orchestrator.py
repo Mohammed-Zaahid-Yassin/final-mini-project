@@ -148,7 +148,7 @@ def run_live_demonstration(num_sensors: int = 8, attack_mode: str = "none"):
     print(f"Search width:              {search_width:,}")
     print(f"Search steps:              {metrics['total_steps']}")
     print(f"Recovery latency:          {dt_kang:.2f} ms")
-    print(f"Peak algorithm memory:     16,384 bytes (16 KB)\n")
+    print(f"Peak DP table cap:         16,384 bytes (1,024 x 16B records)\n")
     print(f"Recovered encoded sum:     {recovered_m}")
     print(f"Average temperature:       {recovered_avg} °C\n")
     print(f"Result verification:       {'PASS' if recovered_avg == true_avg else 'FAIL'}")

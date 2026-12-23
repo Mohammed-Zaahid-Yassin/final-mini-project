@@ -60,82 +60,87 @@ The editable Mermaid source is available in [diagram_e_data_flow.mmd](figures/di
 
 ## 2. Component Specifications
 
-### 2.1 Tier 1: Simulated Sensor Nodes (ESP32)
+### 2.1 Tier 1: Simulated Sensor Nodes (Python Reference)
 
-Each sensor node represents an embedded microcontroller connected to an environmental sensor (such as a DHT22 or SHT3x).
+Each simulated sensor node represents a telemetry endpoint generating readings in software (temperature preset $T \in [-40.0^\circ\text{C}, 80.0^\circ\text{C}]$, or configurable wider domains via `src/domain_mapping.py`).
 
-- **Data Capture:** Measures temperature $T \in [-40.0^\circ\text{C}, 80.0^\circ\text{C}]$.
 - **Fixed-Point Encoding:** Converts decimal temperature into a positive integer scalar:
-  $$M = \text{round\_away\_from\_zero}((T + 50.0) \times 10.0)$$
-- **Lifted ElGamal Encryption:** Samples fresh ephemeral scalar $r \in [1, q-1]$ using OS CSPRNG and computes:
+  $$M = \text{round\_away\_from\_zero}((T + 50.0) \times 10.0) \in [100, 1300]$$
+- **Lifted ElGamal Encryption:** Samples fresh ephemeral scalar $r \in [1, q-1]$ using OS CSPRNG (`secrets`) and computes:
   $$C_1 = r \cdot G, \quad C_2 = M \cdot G + r \cdot Y$$
-- **Hop-1 Message Authentication:** Signs the payload with secret symmetric key $K_{\text{sensor}, i}$ using HMAC-SHA256:
-  $$\text{MAC}_1 = \text{HMAC-SHA256}(K_{\text{sensor}, i}, \text{Domain}_1 \parallel \text{SensorID} \parallel C_1 \parallel C_2 \parallel \text{Seq} \parallel \text{Epoch})$$
+- **Layer 1 Zero-Trust Participation Tag:**
+  $$T_i = \text{HMAC-SHA256}(K_i, \text{pack}_{>I}(\text{sid}_i) \parallel \text{pack}_{>Q}(\text{Epoch}))$$
+- **Layer 2 Hop-1 Message Authentication:** Signs the canonical payload with sensor key $K_i$ using HMAC-SHA256:
+  $$\text{MAC}_1 = \text{HMAC-SHA256}(K_i, \text{Domain}_1 \parallel \text{pack}_{>I}(\text{sid}_i) \parallel C_1 \parallel C_2 \parallel \text{pack}_{>Q}(\text{Seq}) \parallel \text{pack}_{>Q}(\text{Epoch}) \parallel T_i)$$
 - **State Maintained:** Strictly monotonic sequence counter $\text{Seq}_i$.
 
 ### 2.2 Tier 2: Untrusted Aggregator (Edge Gateway / Broker)
 
-The aggregator acts as an intermediate middleman (e.g., local server or MQTT broker) that collects telemetry across a network epoch.
+The aggregator acts as an intermediate broker (`scripts/aggregator_mqtt.py` / `src/protocol.py`) that collects telemetry across a network epoch.
 
 - **Trust Posture:** Untrusted with respect to data confidentiality. The aggregator possesses neither the decryption private key $x$ nor individual sensor readings $M_i$.
 - **Hop-1 Verification:** Validates incoming sensor packets:
   1. Sensor identity enrollment verification.
   2. Epoch freshness check ($\text{Epoch} == \text{CurrentEpoch}$).
-  3. Replay protection ($\text{Seq} > \text{last\_seq}[\text{sensor\_id}]$).
+  3. Replay protection ($\text{Seq} > \text{last\_seq}[\text{sensor\_id}]$) and per-epoch duplicate rejection (mitigating XOR cancellation $A \oplus A = 0$).
   4. Constant-time HMAC comparison using `hmac.compare_digest()`.
 - **Homomorphic Ciphertext Aggregation:** Performs elliptic curve point addition blindly:
   $$C_{1, \text{agg}} = \sum_{i=1}^N C_{1, i}, \quad C_{2, \text{agg}} = \sum_{i=1}^N C_{2, i}$$
 - **Metadata Generation:**
   - Active count $N$ of participating sensors.
   - Participation Bitmask: Bytearray of length $\lceil U / 8 \rceil$ indicating active sensors in universe $U$.
+  - Aggregate XOR Participation Tag: $\text{MAC}_{\text{agg}} = \bigoplus_{i \in \text{Active}} T_i$ (32 bytes).
 - **Hop-2 Message Authentication:** Authenticates aggregate payload for the Decryptor:
-  $$\text{MAC}_2 = \text{HMAC-SHA256}(K_{\text{decryptor}}, \text{Domain}_2 \parallel C_{1, \text{agg}} \parallel C_{2, \text{agg}} \parallel N \parallel \text{Epoch} \parallel \text{Bitmask})$$
+  $$\text{MAC}_2 = \text{HMAC-SHA256}(K_{\text{decryptor}}, \text{Domain}_2 \parallel C_{1, \text{agg}} \parallel C_{2, \text{agg}} \parallel N \parallel \text{Epoch} \parallel \text{len}(\text{Bitmask}) \parallel \text{Bitmask} \parallel \text{MAC}_{\text{agg}})$$
 
 ### 2.3 Tier 3: Trusted Decryptor (Central Sink / Institution)
 
-The decryptor represents the authorized recipient possessing the master private key $x$.
+The decryptor represents the authorized recipient possessing the master private key $x$ and master symmetric key $K_{\text{master}}$.
 
 - **Hop-2 Verification & Metadata Audit:**
-  1. Constant-time HMAC check with $K_{\text{decryptor}}$.
+  1. Constant-time Hop-2 HMAC check with $K_{\text{decryptor}}$.
   2. Epoch monotonicity ($\text{Epoch} \ge \text{last\_seen\_epoch}$).
   3. Bitmask consistency: $\text{HammingWeight}(\text{Bitmask}) == N$.
-  4. Quorum validation: $N_{\min} \le N \le N_{\max}$.
+  4. Quorum validation: $N_{\min} \le N \le N_{\max}$ ($k=5$, $N_{\max}=2,432$ for a 512-byte payload budget excluding MQTT overhead).
+  5. Zero-Trust XOR-MAC reconstruction ($\bigoplus T_i \stackrel{?}{=} \text{MAC}_{\text{agg}}$). **Security Note:** Because $T_i$ covers only `sensor_id` and `epoch`, passing XOR-MAC verification helps detect un-submitted claimed sensor identities if the aggregator lacks $K_i$, **but does not cover ciphertexts and does not prove aggregate arithmetic correctness**.
 - **Decryption Unmasking:** Computes the decrypted elliptic curve point:
   $$P = C_{2, \text{agg}} - x \cdot C_{1, \text{agg}} = \left(\sum_{i=1}^N M_i\right) \cdot G$$
 - **Interval Shifting (Baseline Correction):** Narrowing the discrete log search interval by subtracting the minimum baseline $(100 \cdot N) \cdot G$:
   $$P_{\text{shifted}} = P - (100 \cdot N) \cdot G = \left(M_{\text{sum}} - 100 \cdot N\right) \cdot G = k \cdot G$$
-- **Edge-Case Detection:** If $P_{\text{shifted}} == \mathcal{O}$ (Point at Infinity), immediately short-circuits recovery to $M_{\text{sum}} = 100 \cdot N$, yielding $T_{\text{avg}} = -40.0^\circ\text{C}$ with zero latency.
-- **Candidate Verification (Weeks 1–4 Interface):** Verifies reference candidates against $P_{\text{shifted}}$ prior to bounded-DLP search implementation in Weeks 5+.
+- **Edge-Case Detection:** If $P_{\text{shifted}} == \mathcal{O}$ (Point at Infinity), immediately short-circuits recovery to $M_{\text{sum}} = 100 \cdot N$, yielding $T_{\text{avg}} = -40.0^\circ\text{C}$ with zero search steps.
+- **Bounded ECDLP Plaintext Recovery:** Recovers $k \in [0, 1200N]$ via BSGS (`src/bsgs.py`, mmap'd `benchmarks/bsgs_table.bin`) or Pollard's Kangaroo (`src/kangaroo.py`, default cap $8\lceil\sqrt{W}\rceil$).
 
 ---
 
-## 3. Protocol Message Formats
+## 3. Binary Protocol Packet Formats (`scripts/aggregator_mqtt.py`)
 
-### 3.1 Hop-1 Packet Structure
+### 3.1 Binary Hop-1 Sensor Packet (Fixed 210 Bytes)
 
 | Field | Size | Encoding / Type | Description |
 |---|---|---|---|
-| Domain Tag | 23 bytes | ASCII string | `PPA-IOT-HOP1-SENSOR-V1` |
-| Sensor ID Length | 2 bytes | uint16 big-endian | Length $L$ of Sensor ID string |
-| Sensor ID | $L$ bytes | UTF-8 string | Identity of transmitting sensor node |
 | $C_1$ | 65 bytes | SEC1 uncompressed | Ephemeral blinding point $r \cdot G$ |
 | $C_2$ | 65 bytes | SEC1 uncompressed | Masked message point $M \cdot G + r \cdot Y$ |
 | Sequence Number | 8 bytes | uint64 big-endian | Monotonically increasing per-sensor counter |
 | Epoch Identifier | 8 bytes | uint64 big-endian | Time window index |
-| Hop-1 MAC | 32 bytes | Binary | HMAC-SHA256 authentication tag |
+| Zero-Trust Tag ($T_i$) | 32 bytes | Binary | $\text{HMAC-SHA256}(K_i, \text{sid}_i \parallel \text{Epoch})$ |
+| Hop-1 MAC | 32 bytes | Binary | $\text{HMAC-SHA256}(K_i, \text{Domain}_1 \parallel \text{sid}_i \parallel C_1 \parallel C_2 \parallel \text{Seq} \parallel \text{Epoch} \parallel T_i)$ |
 
-### 3.2 Hop-2 Aggregate Packet Structure
+**Total binary Hop-1 frame = 210 bytes** (constant regardless of plaintext bit-width). Note: Sensor ID is extracted from MQTT topic `iot/sensor/<id>`.
+
+### 3.2 Binary Hop-2 Aggregate Packet ($208 + \lceil U / 8 \rceil$ Bytes)
 
 | Field | Size | Encoding / Type | Description |
 |---|---|---|---|
-| Domain Tag | 27 bytes | ASCII string | `PPA-IOT-HOP2-AGGREGATOR-V1` |
 | $C_{1, \text{agg}}$ | 65 bytes | SEC1 uncompressed | Homomorphically aggregated $C_1$ points |
 | $C_{2, \text{agg}}$ | 65 bytes | SEC1 uncompressed | Homomorphically aggregated $C_2$ points |
-| Sensor Count $N$ | 4 bytes | uint32 big-endian | Count of valid contributing sensors |
 | Epoch Identifier | 8 bytes | uint64 big-endian | Time window index |
+| Sensor Count $N$ | 4 bytes | uint32 big-endian | Count of accepted contributing sensors |
 | Bitmask Length | 2 bytes | uint16 big-endian | Byte length $B = \lceil U / 8 \rceil$ of bitmask |
 | Participation Bitmask | $B$ bytes | Binary bitfield | Active sensor flags ($i$-th bit = 1 if sensor $i$ reported) |
-| Hop-2 MAC | 32 bytes | Binary | HMAC-SHA256 authentication tag |
+| Zero-Trust XOR-MAC ($\text{MAC}_{\text{agg}}$) | 32 bytes | Binary | $\bigoplus_{i \in \text{Active}} T_i$ |
+| Hop-2 MAC | 32 bytes | Binary | HMAC-SHA256 authentication tag over the entire frame |
+
+**Total binary Hop-2 frame = $208 + \lceil U / 8 \rceil$ bytes.** At a 512-byte payload budget (excluding MQTT topic strings and MQTT fixed/variable headers), $\lceil U/8 \rceil \le 304$ allows at most **2,432 sensor identities** (pure frame-size arithmetic, not a network test).
 
 ---
 

@@ -7,7 +7,7 @@ flowchart TD
     C --> D["Generate random scalar r"]
     D --> E["Lifted ElGamal encryption<br/>C1 = rG<br/>C2 = MG + rY"]
     E --> F["Build Hop-1 packet<br/>Sensor ID, C1, C2, Seq, Epoch,<br/>ZT tag and HMAC"]
-    F --> G["ESP32 sensor publishes<br/>MQTT topic: iot/sensor/{ID}"]
+    F --> G["Sensor node publishes<br/>MQTT topic: iot/sensor/{ID}"]
 
     G --> H{"Aggregator validation"}
     H -->|"Unknown sensor, bad epoch,<br/>stale sequence, or bad MAC"| I["Drop packet<br/>Log rejection"]

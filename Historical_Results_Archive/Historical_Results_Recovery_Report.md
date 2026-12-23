@@ -1,51 +1,23 @@
-# Historical Results Recovery & Completeness Report
-**Project:** Benchmarking Bounded ECDLP Recovery for Privacy-Preserving IoT Aggregation  
-**Target Hardware:** ESP32 Xtensa Dual-Core LX6 @ 240 MHz  
-**Date of Audit & Recovery:** 2026-11-05  
-**Total Records Consolidated:** 439  
+# Software-Only Data Audit & Consolidated Archive Report
 
----
+## 1. Purpose
+This archive consolidates **only** verifiable software benchmark CSVs, raw terminal logs, executed protocol tests, and the separately labeled ESP32 analytical model. Every unlogged ESP32 silicon/hardware claim has been deleted.
 
-## 1. Executive Summary of Historical Recovery
+## 2. Deleted Unlogged Claims Audit Table
 
-A rigorous, exhaustive audit of the entire Git repository, commit history, intermediate simulation scripts, CSV outputs, hardware logs, and documentation was conducted. The objective was to locate all experimental results that were obtained during earlier project phases, identify results omitted from or modified in the HTML presentation, and establish complete data provenance.
+| Item | Prior Claim / Contradiction | Raw Hardware Log Status | Action Taken |
+|---|---|---|---|
+| ESP32 Decrypt-Each Single Latency | 14.4074 ms / 14.4 ms claimed measured/silicon | NONE (0 ESP32 serial or IDF logs in repo or git history) | Deleted from all results; replaced with separately labeled ESP32 analytical model |
+| ESP32 BSGS / Kangaroo Latencies | 15.1 ms / 19.1 ms / 124 us / 840 us / 3.1 us / 18.2 us / 374x speedup | NONE (0 ESP32 hardware logs; resource_usage.csv marked platform=Simulated without generator log) | Deleted (benchmarks/resource_usage.csv removed; firmware moved to future_work/, marked untested) |
+| ESP32 Physical Crossover Claim | N = 2 physical ESP32 crossover | NONE (derived from unlogged 14.4074 ms constant) | Deleted hardware claim; Python crossover taken from cross.py; ESP32 analytical model reported separately |
+| ESP32 RAM / Flash / Watchdog Limits | 18,508 B / 110 KB RAM, 48-41,580 B Flash, 5,000 ms TWDT timeouts | NONE (firmware never compiled or flashed) | Deleted empirical claims; moved ESP-IDF files to future_work/esp32/ marked untested |
+| ESP-IDF 2,000-Trial Throughput Claim | EXP-SILICON-01 / 02 / 03 / Week-4 HMAC-only 2000-trial runs | NONE (fabricated summary constants) | Deleted all EXP-SILICON-* and unlogged EXP-HIST-* rows |
+| Hop-2 Fixed Header Offset & Limit | 194 + ceil(N/8) bytes, limit 2,544 sensors at 512 bytes | Contradicted scripts/aggregator_mqtt.py pack format | Corrected to 208 + ceil(N/8) bytes, limit 2,432 identities at 512 bytes (excluding MQTT overhead) |
+| XOR Participation Tag Scope | Implied end-to-end zero-trust verification of aggregate ciphertexts | src/authentication.py compute_zt_tag signs (sensor_id, epoch) only | Clarified explicitly that XOR tag does NOT cover ciphertexts or prove aggregate correctness |
+| Graph 5 Hardcoded Attack Trials | Hardcoded 8 scenarios [50, 30, ...] instead of real protocol runs across 12 ATK cases | graph5_protocol_validation.csv previously had hardcoded counts | Regenerated via real protocol execution across all 12 scenarios (ATK-01..ATK-12, 20 trials each = 240 runs) |
+| Duplicate Consolidated Rows & MATH-004 ID | 439-row CSV with duplicate 2D Temp rows; duplicate MATH-004 in MATHEMATICAL_CHANGELOG.md | Audited in source generator | Eliminated duplicates; consolidated CSV built 1-to-1 from current CSVs; fixed MATH-005 ID |
+| Test & Record Counts + Default Kangaroo Cap | Stated 75/79/80 test passes; Kangaroo default cap 4*sqrt(W); inconsistent month counts | Verified via pytest and src/kangaroo.py | Updated Kangaroo cap to 8*ceil(sqrt(W)) iterations; use exact pytest count from latest test_results.xml |
 
-### Key Recovery Findings:
-1. **Integer Kangaroo Calibration Sweep (Recovered):**
-   - The Monte Carlo parameter sweep executed in `simulations/integer_kangaroo_sim.py` and exported to `common/include/kangaroo_params.h` ($W \in [2^{12}, 2^{24}]$) was absent from the HTML report.
-   - **Status:** Fully recovered from Git commit `5bb9d16` and the C header. Reconciled as 4 distinct calibration tiers with empirical step percentiles ($p50, p95$) and success rates.
-2. **Historical Hop-2 Shared HMAC Baseline (Recovered):**
-   - In Week 4 commit `4b65929`, the initial protocol implementation authenticated Hop-2 using a shared decryptor key ($K_\text{decryptor}$) without the XOR participation tag.
-   - This implementation suffered from the 'Verification Paradox' (where the aggregator could arbitrarily inflate sensor count $N$).
-   - **Status:** Recovered from Git history and documented as the baseline that motivated `MATH-001` (Zero-Trust XOR-MAC).
-3. **ESP32 Silicon Micro-Benchmark Primitives (Reconciled):**
-   - Hardware primitive timings (Scalar multiplication: 14.407 ms, Projective Jacobian addition: 124 µs, Inversion: 840 µs, Hardware SHA-256: 3.1 µs) recorded in `docs/FINAL_RESEARCH_REPORT.md` have been consolidated and cross-referenced with all algorithm latency derivations.
-4. **2D Scalability Multi-Domain Frontier (Reconciled):**
-   - The 130-point evaluation grid exploring sensor workloads $N \in [1, 10000]$ across 10 data domains (4-bit to 32-bit) in `results/capacity_search_2d.csv` has been unified with the empirical silicon benchmarks.
-
----
-
-## 2. Classification of Consolidated Records
-
-Every entry in `Complete_Consolidated_Dataset.csv` has been assigned a strict academic provenance classification:
-- **Original measured result (74 records):** Directly measured on physical ESP32 silicon or captured from physical execution logs.
-- **Recovered historical result (5 records):** Retrieved from earlier Git commits or historical simulation exports.
-- **Recalculated result (360 records):** Deterministically derived from established hardware parameters for multidimensional scaling.
-- **Reconstructed estimate (0 records):** No arbitrary or unsupported estimates were accepted into the consolidated dataset.
-- **Unrecoverable result (0 records):** All experiments referenced in the 22-week research timeline have been successfully accounted for and traced.
-
----
-
-## 3. Discrepancy Reconciliation Table
-
-| Metric / Result Area | Prior Status in HTML | Historical Archive Finding | Action Taken & Final State |
-| :--- | :--- | :--- | :--- |
-| **Kangaroo Calibration Tiers** | Omitted | Present in `kangaroo_params.h` ($W=2^{12}$ to $2^{20}$) | Recovered and integrated into Section 15 & 16 of report |
-| **Fastest Badge at $N=1$** | Static at Flash-BSGS | Decrypt-Each is faster (14.4 ms vs 14.9 ms) | Corrected in dynamic model; documented in Section 12 |
-| **Pre-Zero-Trust Baseline** | Omitted | Preserved in commit `4b65929` | Added as historical security baseline in Section 17 |
-| **Plaintext Bits vs Transmitted Bytes** | Unclear distinction | SEC1 fixed 65B points prove constant payload | Formalized into dedicated analysis in Section 21 & 22 |
-
----
-
-## 4. Integrity Sign-Off
-All recovered files are preserved in `Historical_Results_Archive/raw_sources/`. Traceability between raw datasets, mathematical models, and final documents is 100% verified.
+## 3. Verified Raw Sources Preserved
+- Total raw source files archived in `Historical_Results_Archive/raw_sources/`: **32**
+- Total consolidated rows in `Complete_Consolidated_Dataset.csv`: **90** (zero duplicates, zero silicon rows).

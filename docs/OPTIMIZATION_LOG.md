@@ -1,57 +1,30 @@
 # Optimization Log
 
-This log records every performance, memory, and storage optimization investigated, along with baselines, hypotheses, measured results, and final acceptance/rejection decisions.
+This log documents architectural and algorithmic optimizations implemented in the **software** codebase and evaluated in the **separate ESP32 analytical model**, strictly distinguishing measured software timings from unmeasured hardware designs (in `future_work/`).
 
 ---
 
-## Template
-- **Optimization ID:** OPT-XXX
-- **Date:** YYYY-MM-DD
-- **Target Component:** e.g., Kangaroo Walk / BSGS Lookup / Elliptic Curve Arithmetic
-- **Motivation / Bottleneck:** Detailed profiling showing the source of latency or memory bloat.
-- **Proposed Optimization:** Technical description of the change.
-- **Correctness & Invariant Preservation:** Proof that mathematical correctness and security guarantees are maintained.
-- **Resource & Performance Baseline:**
-  - Runtime: [measured]
-  - Internal SRAM: [measured]
-  - Stack / Heap: [measured]
-  - Flash: [measured]
-- **Measured Post-Optimization Result:**
-  - Runtime: [measured]
-  - Internal SRAM: [measured]
-  - Stack / Heap: [measured]
-  - Flash: [measured]
-- **Trade-offs & Constraints:** Any trade-offs (e.g., code complexity, setup overhead).
-- **Decision:** [ACCEPTED / REJECTED] with justification.
+## Entry: OPT-001 — Untested Hardware Acceleration Plan (Moved to `future_work/`)
+- **Target Component:** Planned ESP32 Mbed TLS `CONFIG_MBEDTLS_HARDWARE_SHA` & `CONFIG_MBEDTLS_HARDWARE_MPI`
+- **Status:** **UNTESTED (Future Work).** No hardware SHA/MPI timing log exists in the repository; all previous hardware timing claims (`3.1 µs`, `12.4 µs`, etc.) were removed due to missing raw logs. See `src/esp32_model_config.py` for explicitly `ASSUMED` analytical parameters.
 
 ---
 
-## Entry: OPT-001 — Hardware Accelerated HMAC-SHA256 & Bignum (MPI)
-- **Date:** 2026-10-29
-- **Target Component:** ESP32 Mbed TLS Driver & Zero-Trust Verification
-- **Motivation:** Software HMAC-SHA256 requires significant CPU cycles on Xtensa LX6. Verifying $2N$ HMACs for large $N$ adds linear latency.
-- **Proposed Optimization:** Enable `CONFIG_MBEDTLS_HARDWARE_SHA` and `CONFIG_MBEDTLS_HARDWARE_MPI` in `sdkconfig`.
-- **Baseline:** Software SHA256 takes ~12 µs per block; Hardware engine takes ~3.1 µs.
-- **Decision:** PLANNED FOR MONTH 4 HARDWARE BRING-UP.
+## Entry: OPT-002 — Projective Jacobian Addition Plan & Montgomery Batch Inversion
+- **Software Implementation (`src/esp32_crossover_model.py`):**
+  - On the **Decrypt-Each** path, unmasked points $P_i = C_{2i} - x \cdot C_{1i}$ are computed in Jacobian projective coordinates $(X_i : Y_i : Z_i)$ and converted to affine $X$-coordinates simultaneously using **Montgomery's Batch Inversion** (`montgomery_batch_invert`), reducing $N$ modular inversions to **1 modular inversion** plus $5N - 3$ field multiplications/squarings ($N \ge 1$).
+- **Untested Firmware Draft (`future_work/esp32/esp32_decryptor/main/kangaroo.c`):** Retained under `future_work/` as untested C code.
 
 ---
 
-## Entry: OPT-002 — Jacobian-Coordinate Walk with Deferred Affine Inversion in Pollard's Kangaroo
-- **Date:** 2026-10-29
-- **Target Component:** `src/kangaroo.py` and ESP32 C firmware
-- **Motivation:** Every affine elliptic curve addition requires a modular inversion in $\mathbb{F}_p$ ($T_{\text{inv}} \approx 800\text{--}1200\text{ }\mu\text{s}$ on ESP32), which dominates step time.
-- **Proposed Optimization:** Maintain Kangaroo positions in Jacobian projective coordinates $(X:Y:Z)$ where point additions require zero inversions ($T_{\text{jac\_add}} \approx 120\text{ }\mu\text{s}$). Only normalize to affine coordinates when a candidate Distinguished Point (DP) is hit.
-- **Trade-offs:** Jacobian representation uses 96 bytes per point instead of 64 bytes in registers/working state.
-- **Decision:** PLANNED FOR MONTH 2 REFERENCE & MONTH 5 C PORT.
+## Entry: OPT-003 — Precomputed Memory-Mapped BSGS Table (`benchmarks/bsgs_table.bin`)
+- **Target Component:** `scripts/build_flash_table.py`, `src/bsgs.py` (`solve_bsgs_mmap`), `benchmark_software.py`
+- **Design:** Precomputes $M = 208,333$ sorted 12-byte `<QI` entries ($2,499,996$ bytes, sorted by little-endian `uint64` SHA-256 X-fingerprint) mapped read-only via `mmap` for $O(\log M)$ binary search in software.
+- **Note on Hardware Partitioning:** External ESP32 SPI flash mapping (`esp_partition_mmap` on `bsgs_data`) is moved to `future_work/` and remains **untested on hardware**.
 
 ---
 
-## Entry: OPT-003 — Zero-Copy Flash-Resident Memory Mapping (`esp_partition_mmap`)
-- **Date:** 2026-10-29
-- **Target Component:** BSGS Baby-Step Table Storage (`bsgs_table.bin`)
-- **Motivation:** A 208,333-entry BSGS table at 12 bytes/entry requires 2,499,996 bytes (~2.5 MB). The ESP32 has only ~320 KB of internal DRAM, making RAM-resident BSGS impossible.
-- **Proposed Optimization:** Store sorted binary table in dedicated flash partition `bsgs_data` at 0x110000, mapped into Xtensa D-bus address space via `esp_partition_mmap()`.
-- **Baseline:** Heap allocation crashes immediately with `out of memory`.
-- **Measured Flash Overhead:** 2.5 MB flash partition, 0 bytes heap for table storage.
-- **Decision:** ACCEPTED ARCHITECTURAL DESIGN.
-
+## Entry: OPT-004 — Equal Optimizations in ESP32 Analytical Crossover Model (`src/esp32_crossover_model.py`)
+- **Basis:** *"ESP32 analytical model, not measured"*. Both paths assume the same hardware-accelerated `scalar_mult` routine and execute real instrumented Python operations over P-256 to count exact primitives (`N = 1..20`):
+  1. **Decrypt-Each:** Sorted 1,201-entry X-coordinate lookup table + Montgomery Batch Inversion + Hop-1 HMAC verification.
+  2. **Aggregate + BSGS:** Cached `(100 * N) * G` baseline points (eliminating baseline scalar mult) + `y_parity` bit stored in BSGS table (eliminating candidate verification scalar mult) + binary lookup + Hop-2/ZT XOR-MAC verification.

@@ -1,0 +1,5 @@
+search_width,log2_w,k_jumps,d_bits,step_cap_iterations,step_cap,trials,successes,success_rate_pct,timeout_rate_pct,p50_steps,p95_steps,max_dp_table_occupancy
+4096,12,20,2,512,1024,50,50,100.0,0.0,212,248,77
+65536,16,20,4,2048,4096,50,50,100.0,0.0,1168,1346,95
+1048576,20,20,6,8192,16384,50,50,100.0,0.0,5094,5848,96
+16777216,24,20,8,32768,65536,50,50,100.0,0.0,21520,23872,104

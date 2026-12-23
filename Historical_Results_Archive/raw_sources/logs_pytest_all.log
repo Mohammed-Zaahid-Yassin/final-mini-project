@@ -1,0 +1,20 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.14.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\College stuff\Mini Project\Codebase
+plugins: anyio-4.12.1
+collected 87 items
+
+tests\test_aggregation.py ......                                         [  6%]
+tests\test_authentication.py ................                            [ 25%]
+tests\test_bsgs_kangaroo.py ...............                              [ 42%]
+tests\test_domain_mapping.py ....                                        [ 47%]
+tests\test_edge_cases.py .......                                         [ 55%]
+tests\test_encoding.py ..............                                    [ 71%]
+tests\test_encryption.py ...........                                     [ 83%]
+tests\test_esp32_model.py ....                                           [ 88%]
+tests\test_kat_vectors.py .                                              [ 89%]
+tests\test_mqtt_aggregation.py ...                                       [ 93%]
+tests\test_protocol.py ......                                            [100%]
+
+- generated xml file: D:\College stuff\Mini Project\Codebase\results\test_results.xml -
+============================= 87 passed in 1.59s ==============================

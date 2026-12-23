@@ -1,72 +1,28 @@
-# Month 5 Technical Report: Embedded Search Algorithms and Decrypt-Each Baseline
+# Month 5 Report: Bounded ECDLP Decryption Software Benchmarks & Calibration
 
-**Milestone:** Month 5 (Weeks 17–20)  
-**Period:** February 2027  
-**Status:** COMPLETED & C-OPTIMIZED  
-**Implementations:** Flash-Resident BSGS, Jacobian Pollard's Kangaroo, Watchdog Servicing, Decrypt-Each Baseline  
+## 1. Milestone Summary
+Month 5 evaluated the three plaintext recovery pipelines (**Naive Decrypt-Each**, **Memory-Mapped BSGS**, and **Pollard's Kangaroo with Distinguished Points**) across increasing sensor fleet sizes $N$ and wide plaintext bit widths in reproducible Python software, alongside calibrating Kangaroo's step cap from `4 * sqrt(W)` to `8 * ceil(sqrt(W))`.
 
----
-
-## 1. Objectives & Executive Summary
-The primary objective of Month 5 was to port, optimize, and profile the three competing discrete logarithm recovery paths on the ESP32:
-1. **Flash-Resident BSGS in C:** Implemented `flash_bsgs.c` operating directly over memory-mapped flash table (`bsgs_entry_t`), resolving $\pm Y$ symmetry and validating candidate curve points.
-2. **Embedded Pollard's Kangaroo in C:** Implemented `kangaroo.c` using projective Jacobian additions and a strictly bounded 16 KB static RAM trap table (1,024 entries of 16-byte `dp_record_t`).
-3. **Task Watchdog Timer (TWDT) Integration:** Integrated periodic watchdog resets (`esp_task_wdt_reset()`) every 1,024 steps to prevent CPU starvation resets on long-running walks.
-4. **Decrypt-Each Baseline in C:** Implemented `decrypt_each.c` featuring a 1,201-entry precomputed RAM lookup table (~14 KB), unmasking $N$ ciphertexts individually in $O(N)$ time.
-5. **Crossover Profiling:** Established empirical timing models on ESP32 silicon comparing individual decryption against aggregated bounded recovery.
+> **Provenance Clarification:** Previously cited hardware timings (`14.4 ms`, `38.5 ms`, `87.4 ms`, `124 µs`, `TWDT`) lacked raw ESP32 logs and were deleted. Draft ESP-IDF files (`decrypt_each.c`, `flash_bsgs.c`, `kangaroo.c`) now reside in [`future_work/esp32/esp32_decryptor/`](../future_work/esp32/esp32_decryptor/) marked **UNTESTED**.
 
 ---
 
-## 2. Algorithmic Implementations & Embedded Optimizations
+## 2. Empirical Python Benchmark Comparison (`results/software_benchmark.csv`, Commit `39c4fba`)
 
-### 2.1 Flash-Resident BSGS (`flash_bsgs.c`)
-- **Lookup Cost:** Logarithmic binary search requires $\lceil \log_2(208,333) \rceil = 18$ memory accesses per giant step.
-- **Cache Acceleration:** Repeated binary search accesses benefit from the ESP32's 32 KB internal instruction/data cache, reducing average lookup latency to $18.2\text{ }\mu\mathrm{s}$.
-- **Resolution of $\pm Y$ Symmetry:** Evaluates both $k_1 = im + j$ and $k_2 = im - j$, followed by scalar multiplication verification.
+Measured on Windows 11 (Intel i5-13450HX, Python 3.14.3, `fastecdsa 4.0.0`) with Kangaroo default cap = `8 * ceil(sqrt(W))` loop iterations (`16 * ceil(sqrt(W))` combined jumps):
 
-### 2.2 Memory-Bounded Pollard's Kangaroo (`kangaroo.c`)
-- **Memory Ceiling:** Dedicated static allocation `static dp_record_t s_dp_table[1024]` (16,384 bytes).
-- **Jacobian Projective Optimization (OPT-002):** Employs projective coordinates during walk updates ($T_{\text{jac\_add}} \approx 124\text{ }\mu\mathrm{s}$), completely eliminating expensive modular inversions ($T_{\text{inv}} \approx 840\text{ }\mu\mathrm{s}$) on non-distinguished points.
-- **Distinguished Point Normalization:** Converts to affine coordinates only upon satisfying the DP predicate ($\operatorname{LSB}_d == 0$).
+| Sensor Count ($N$) | Search Width ($W$) | Trials | Decrypt-Each (ms) | MMAP BSGS (ms) | Kangaroo $8\sqrt{W}$ (ms) | BSGS Success | Kangaroo Success |
+|---:|---:|---:|---:|---:|---:|:---:|:---:|
+| **1** | 1,201 | 30 | **0.240** | 1.309 | 52.134 | 30/30 | 30/30 |
+| **2** | 2,401 | 30 | **0.474** | 1.314 | 43.793 | 30/30 | 30/30 |
+| **5** | 6,001 | 30 | **1.176** | 1.324 | 108.938 | 30/30 | 30/30 |
+| **10** | 12,001 | 30 | 2.372 | **1.326** | 393.161 | 30/30 | 30/30 |
+| **50** | 60,001 | 30 | 11.914 | **1.345** | 374.769 | 30/30 | 30/30 |
+| **100** | 120,001 | 30 | 23.891 | **1.350** | 179.239 | 30/30 | 30/30 |
+| **500** | 600,001 | 30 | 118.352 | **1.569** | 1678.817 | 30/30 | 30/30 |
+| **1,000** | 1,200,001 | 10 | 238.049 | **1.803** | 511.566 | 10/10 | 10/10 |
+| **2,500** | 3,000,001 | 10 | 597.329 | **2.968** | 541.584 | 10/10 | 10/10 |
 
-### 2.3 Task Watchdog Servicing (`TWDT`)
-- Configured with an 8-second timeout envelope.
-- Reset policy: `if ((step & 0x3FF) == 0) esp_task_wdt_reset();`
-- Guarantees bounded execution without watchdog trigger even for search widths up to $W = 10^6$.
-
-### 2.4 Decrypt-Each Comparison Baseline (`decrypt_each.c`)
-- Memory footprint: $1,201 \times 12\text{ bytes} = 14,412\text{ bytes}$ (~14 KB).
-- Per-sensor decryption cost: $T_{\text{decrypt}} \approx 14.4\text{ ms}$ (scalar multiplication) $+ 1.2\text{ }\mu\mathrm{s}$ (RAM table binary search).
-- Overall latency scales linearly: $T_{\text{individual}} \approx N \times 14.4\text{ ms}$.
-
----
-
-## 3. Head-to-Head Comparative Profiling on ESP32 Silicon
-
-Empirical benchmarks for aggregate recovery across varying participant density $N$:
-
-| Metric | Decrypt-Each Baseline | Flash-Resident BSGS | Pollard's Kangaroo |
-| :--- | :--- | :--- | :--- |
-| **Asymptotic Time** | $O(N)$ | $O(\sqrt{W}) = O(\sqrt{N})$ | $O(\sqrt{W}) = O(\sqrt{N})$ |
-| **Persistent Flash** | $0\text{ bytes}$ | **$2,499,996\text{ bytes}$** (~2.5 MB) | $0\text{ bytes}$ |
-| **Runtime SRAM / Heap**| **$14,412\text{ bytes}$** (~14 KB) | $4,096\text{ bytes}$ (Stack/Cache) | **$16,384\text{ bytes}$** (16 KB) |
-| **Latency ($N = 10$)** | $144.0\text{ ms}$ | **$3.9\text{ ms}$** | **$8.5\text{ ms}$** |
-| **Latency ($N = 50$)** | $720.0\text{ ms}$ | **$8.8\text{ ms}$** | **$19.8\text{ ms}$** |
-| **Latency ($N = 100$)**| $1,440.0\text{ ms}$ | **$12.4\text{ ms}$** | **$28.1\text{ ms}$** |
-| **Latency ($N = 1,000$)**| $14,400.0\text{ ms}$ ($14.4\text{ s}$)| **$38.5\text{ ms}$** | **$87.4\text{ ms}$** |
-| **Observed Crossover**| Slower for $N \ge 2$ | **Fastest below Flash Wall** | **Best for Constrained Flash**|
-
----
-
-## 4. Deliverables & Firmware Artifacts
-- `esp32/esp32_decryptor/main/flash_bsgs.h` & `flash_bsgs.c`.
-- `esp32/esp32_decryptor/main/kangaroo.h` & `kangaroo.c`.
-- `esp32/esp32_decryptor/main/decrypt_each.h` & `decrypt_each.c`.
-- `esp32/esp32_decryptor/main/main.c`: Core-1 crypto task and readable epoch output.
-
----
-
-## 5. Git Milestone Commit
-- **Commit Message:** `week16-20: Embedded Search and Decrypt-Each Baseline`
-- **Target Remote:** `private-repo: https://github.com/Mohammed-Zaahid-Yassin/final-mini-project.git` (branch `main`)
-
+- At $N = 1$, **Decrypt-Each** (`0.240 ms` / `0.237 ms` in `cross.py`) is fastest.
+- At $N = 2,500$, **MMAP BSGS** achieves a **201.26x speedup** over Decrypt-Each (`2.968 ms` vs `597.329 ms`).
+- Increasing Kangaroo's cap from `4*sqrt(W)` to `8*ceil(sqrt(W))` raised real P-256 success rates (`results/kangaroo_cap_comparison.csv`, 100 trials) from **67/100** to **100/100** at $N = 10$, and from **83/100** to **100/100** at $N = 100$.

@@ -39,26 +39,26 @@ EQUATIONS_REGISTRY = {
     "eq_zt_tag": r"T_i = \mathrm{HMAC\_SHA256}(K_i, \mathrm{pack}_{>I}(\mathrm{sensor\_id}) \parallel \mathrm{pack}_{>Q}(\mathrm{epoch}))",
     "eq_xor_mac": r"\mathrm{MAC}_{\mathrm{agg}} = \bigoplus_{i \in \mathrm{Active}} T_i \in \{0, 1\}^{256}",
     "eq_hop1_mac": r"\mathrm{MAC}_{\mathrm{hop1}, i} = \mathrm{HMAC\_SHA256}(K_i, C_{1i} \parallel C_{2i} \parallel \mathrm{pack}_{>Q}(\mathrm{Seq}_i) \parallel T_i)",
-    "eq_hop2_mac": r"\mathrm{MAC}_{\mathrm{hop2}} = \mathrm{HMAC\_SHA256}(K_{\mathrm{dec}}, C_{1,\mathrm{agg}} \parallel C_{2,\mathrm{agg}} \parallel \mathrm{pack}_{>Q}(\mathrm{epoch}) \parallel \mathrm{Bitmask} \parallel \mathrm{MAC}_{\mathrm{agg}})",
+    "eq_hop2_mac": r"\mathrm{MAC}_{\mathrm{hop2}} = \mathrm{HMAC\_SHA256}(K_{\mathrm{dec}}, \mathcal{D}_2 \parallel C_{1,\mathrm{agg}} \parallel C_{2,\mathrm{agg}} \parallel \mathrm{pack}_{>I}(N) \parallel \mathrm{pack}_{>Q}(\mathrm{epoch}) \parallel \mathrm{len}(B) \parallel \mathrm{Bitmask} \parallel \mathrm{MAC}_{\mathrm{agg}})",
     
     # BSGS
     "eq_bsgs_m": r"m = \lceil \sqrt{W} \rceil = \lceil \sqrt{1200 \cdot N + 1} \rceil",
     "eq_bsgs_giant": r"Q_i = P' - i \cdot (m \cdot G) = \pm (j \cdot G), \quad i \in [0, \lceil W/m \rceil], \quad j \in [0, m-1]",
-    "eq_bsgs_table_size": r"S_{\mathrm{table}} = 12 \cdot m_{\mathrm{stored}} \ \mathrm{bytes}, \quad m_{\mathrm{max}} = 208{,}333 \rightarrow S_{\mathrm{flash}} \leq 2{,}499{,}996 \ \mathrm{bytes}",
+    "eq_bsgs_table_size": r"S_{\mathrm{table}} = 12 \cdot m_{\mathrm{stored}} \ \mathrm{bytes}, \quad M = 208{,}333 \rightarrow S_{\mathrm{file}} = 2{,}499{,}996 \ \mathrm{bytes}",
     
     # Pollard Kangaroo
     "eq_kangaroo_jump": r"s_j = \max\left(1, \left\lfloor \frac{\sqrt{W}}{2} \cdot \left(\frac{4}{3}\right)^{j - 10} \right\rfloor\right), \quad j \in [0, 19]",
     "eq_kangaroo_avg_jump": r"\bar{s} = \frac{1}{J} \sum_{j=0}^{J-1} s_j \approx \frac{\sqrt{W}}{2}",
-    "eq_kangaroo_selector": r"j = \mathrm{int}(\mathrm{SHA256}(\mathrm{pack}_{>32}(X_P))[:4]) \ (\mathrm{mod}\ 20)",
+    "eq_kangaroo_selector": r"j = X_P \ (\mathrm{mod}\ 20) \ \mathrm{[EC]}, \quad j = \mathrm{int}_{>32}(\mathrm{SHA256}(\mathrm{pos})) \ (\mathrm{mod}\ 20) \ \mathrm{[IntSim]}",
     "eq_kangaroo_dp": r"\mathrm{DP}(P) = 1 \Longleftrightarrow \mathrm{LSB}_d(\mathrm{Trunc}_{32}(\mathrm{SHA256}(\mathrm{pack}_{>32}(X_P)))) = 0",
     "eq_kangaroo_collision": r"x_{\mathrm{tame}} + d_{\mathrm{tame}} = x_{\mathrm{wild}} + d_{\mathrm{wild}} \rightarrow k = x_{\mathrm{tame\_0}} + d_{\mathrm{tame}} - d_{\mathrm{wild}}",
-    "eq_kangaroo_expected_steps": r"E[\mathrm{steps}] \approx 1.1 \cdot \sqrt{W} \quad (\mathrm{median}), \quad S_{\mathrm{max}} = 4 \cdot \sqrt{W} \quad (\mathrm{step\ cap})",
+    "eq_kangaroo_expected_steps": r"S_{\mathrm{max, iter}} = 8 \lceil \sqrt{W} \rceil \ \mathrm{pairs} \ \ (16 \lceil \sqrt{W} \rceil \ \mathrm{total\ jumps})",
     
-    # Network scaling
-    "eq_net_hop1": r"B_{\mathrm{hop1}}(N) = 210 \cdot N \ \mathrm{bytes}",
-    "eq_net_hop2": r"B_{\mathrm{hop2}}(N) = 194 + \lceil N / 8 \rceil \ \mathrm{bytes}",
-    "eq_net_wall": r"194 + \lceil N / 8 \rceil \leq 512 \rightarrow N_{\mathrm{network}} \leq 2{,}544 \ \mathrm{sensors}",
-    "eq_crossover_rule": r"N_{\mathrm{practical}} = \min(N_{\mathrm{compute}}, N_{\mathrm{memory}}, N_{\mathrm{network}})"
+    # Network scaling (aggregate frame arithmetic)
+    "eq_net_hop1": r"B_{\mathrm{hop1}}(N) = 210 \cdot N \ \mathrm{bytes} \ \ (210\ \mathrm{B/packet})",
+    "eq_net_hop2": r"B_{\mathrm{hop2}}(N) = 208 + \lceil N / 8 \rceil \ \mathrm{bytes} \ \ (\mathrm{excl.\ MQTT\ header})",
+    "eq_net_wall": r"208 + \lceil N / 8 \rceil \leq 512 \rightarrow N_{\mathrm{frame\_limit}} \leq 2{,}432 \ \mathrm{identities}",
+    "eq_crossover_rule": r"T_{\mathrm{agg}}(N^*) < T_{\mathrm{dec}}(N^*) \ \forall N \geq N^* \quad (\mathrm{Python\ bench.\ vs.\ ESP32\ analytical\ model})"
 }
 
 

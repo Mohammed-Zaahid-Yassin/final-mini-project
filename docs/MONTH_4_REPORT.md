@@ -1,65 +1,22 @@
-# Month 4 Technical Report: ESP32 Cryptographic Primitives and Flash Architecture
+# Month 4 Report: Architecture & Draft C Port (Untested Future Work)
 
-**Milestone:** Month 4 (Weeks 13–16)  
-**Period:** January 2027  
-**Status:** COMPLETED & C-ALIGNED  
-**Target:** ESP-IDF v5.1 / Xtensa Dual-Core LX6 @ 240 MHz with Mbed TLS Hardware Acceleration  
+## 1. Milestone Summary
+Month 4 translated the core cryptographic primitives (`P-256` Lifted ElGamal helpers, binary protocol packet definitions, and HMAC Zero-Trust participation tag routines) into draft ESP-IDF v5.1 C modules and partition definitions.
 
----
-
-## 1. Objectives & Executive Summary
-The primary objective of Month 4 was to establish the embedded ESP32 C firmware architecture, custom flash partitioning, and hardware-accelerated cryptographic primitives:
-1. **ESP-IDF v5.1 Project Setup:** Configured dual-target firmware layout (`esp32/esp32_sensor` and `esp32/esp32_decryptor`).
-2. **Dedicated Core-1 Cryptographic Task:** Established 16 KB dedicated execution stack on Core 1 pinned via `xTaskCreatePinnedToCore`, isolating cryptographic workloads from Core-0 Wi-Fi and network processing.
-3. **Hardware-Accelerated Primitive Benchmarking:** Measured microsecond latency baselines utilizing ESP32 hardware accelerators (`CONFIG_MBEDTLS_HARDWARE_SHA` and `CONFIG_MBEDTLS_HARDWARE_MPI`).
-4. **C Zero-Trust XOR-MAC:** Implemented `zt_derive_sensor_key`, `zt_compute_tag`, and `zt_verify_aggregate_mac` in C matching Python test vectors.
-5. **Flash Memory-Mapping (`esp_partition_mmap`):** Engineered custom partition table allocating 2.5 MB (`0x280000` bytes) at offset `0x110000` for `bsgs_data`, enabling zero-copy binary search over external SPI Flash.
+> **Software-Only Audit Status:** Neither physical ESP32 silicon hardware execution nor an ESP-IDF emulator benchmark was executed in this repository. All C files and partition plans from Month 4 have been relocated under [`future_work/esp32/`](../future_work/esp32/) and [`future_work/docs/`](../future_work/docs/) and are classified strictly as **UNTESTED FUTURE WORK**. All unlogged per-primitive millisecond/microsecond claims previously listed in earlier drafts (`14.4 ms`, `124 µs`, `840 µs`, heap watermarks) were deleted due to zero raw hardware logs.
 
 ---
 
-## 2. Microsecond Primitive Benchmark Baselines
+## 2. Draft Hardware Artifacts Relocated (`future_work/esp32/`)
 
-Monotonically timed via `esp_timer_get_time()` on physical Xtensa LX6 @ 240 MHz:
-
-| Cryptographic Operation | Target Primitive / Function | Execution Time (Measured) | Architectural Role |
-| :--- | :--- | :--- | :--- |
-| **Point Scalar Multiplication** | `mbedtls_ecp_mul` (P-256) | $14.4\text{ ms}$ | Decrypt-Each individual unmasking |
-| **Projective Point Addition** | `mbedtls_ecp_muladd` (Jacobian) | $124\text{ }\mu\mathrm{s}$ | Fast Kangaroo pseudo-random walk |
-| **Affine Modular Inversion** | `mbedtls_mpi_inv_mod` ($\mathbb{F}_p$) | $840\text{ }\mu\mathrm{s}$ | Normalization upon Distinguished Point |
-| **Hardware SHA-256 (32B block)** | Hardware Engine (`esp_sha`) | $3.1\text{ }\mu\mathrm{s}$ | Zero-Trust tag and DP predicate |
-| **Software SHA-256 (32B block)** | Pure Software Baseline | $12.4\text{ }\mu\mathrm{s}$ | Hardware vs. Software comparison |
-| **Zero-Trust Key Derivation** | `zt_derive_sensor_key` | $6.2\text{ }\mu\mathrm{s}$ | On-the-fly key derivation in $O(1)$ RAM |
-| **32-Byte Bitwise XOR** | `zt_xor_accumulate` | $0.08\text{ }\mu\mathrm{s}$ | XOR-MAC accumulation |
-| **Flash Table Binary Lookup** | Mapped Flash Binary Search | $18.2\text{ }\mu\mathrm{s}$ | Giant-Step lookup in 2.5 MB partition |
+- `future_work/esp32/partitions.csv`: Draft 4 MB SPI flash layout reserving 2.5 MB (`0x280000`) for `bsgs_data` (**untested**).
+- `future_work/esp32/common/include/crypto_types.h`: Draft packed struct definitions setting `MAX_SENSORS_SUPPORTED = 2432` to align with the `208 + ceil(N/8)` Hop-2 frame limit under a 512-byte application frame budget (excluding MQTT transport headers).
+- `future_work/esp32/common/src/zt_mac.c`: Draft C implementation of per-sensor HKDF/HMAC and XOR participation tag accumulation (**untested**).
+- `future_work/esp32/esp32_sensor/`: Draft sensor node firmware (**untested**).
+- `future_work/esp32/esp32_decryptor/`: Draft decryptor firmware (**untested**; note `flash_bsgs.c` loops `i <= m` instead of `ceil(W/m)` when `W > m^2` and must be corrected prior to any future hardware build).
 
 ---
 
-## 3. Flash Partition Layout & Memory Mapping
+## 3. Separate Analytical Modeling Path
 
-From `esp32/partitions.csv`:
-```text
-nvs,          data, nvs,     0x9000,   0x6000,
-phy_init,     data, phy,     0xf000,   0x1000,
-factory,      app,  factory, 0x10000,  0x100000,
-bsgs_data,    data, 0x99,    0x110000, 0x280000, readonly
-storage,      data, spiffs,  0x390000, 0x60000,
-```
-
-- **MMU Page Mapping:** ESP32 hardware MMU maps flash in 64 KB pages into Xtensa D-bus address space (`0x3F400000`).
-- **Zero-Copy Guarantee:** The 2,499,996-byte table is accessed directly via memory pointers without allocating any dynamic RAM on the heap.
-
----
-
-## 4. Deliverables & Firmware Artifacts
-- `esp32/partitions.csv`: Custom 4 MB partition table with 2.5 MB BSGS partition.
-- `esp32/common/include/crypto_types.h`: C structs with `_Static_assert` validations.
-- `esp32/common/include/zt_mac.h` & `src/zt_mac.c`: C Zero-Trust PRF and XOR engine.
-- `esp32/esp32_sensor/`: Complete sensor node firmware with DHT22 driver.
-- `esp32/esp32_decryptor/`: Core-1 crypto task setup.
-
----
-
-## 5. Git Milestone Commit
-- **Commit Message:** `week12-16: ESP32 Cryptographic Primitives and Flash`
-- **Target Remote:** `private-repo: https://github.com/Mohammed-Zaahid-Yassin/final-mini-project.git` (branch `main`)
-
+In place of unmeasured firmware claims, ESP32 timing behavior is evaluated analytically using real P-256 operation counts instrumented in [`src/esp32_crossover_model.py`](../src/esp32_crossover_model.py) combined with explicitly `ASSUMED` primitive costs in [`src/esp32_model_config.py`](../src/esp32_model_config.py) (**"ESP32 analytical model, not measured"**).

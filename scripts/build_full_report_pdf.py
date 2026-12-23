@@ -340,7 +340,7 @@ def build_pdf_report() -> str:
     ))
     story.append(Spacer(1, 6))
     story.append(Paragraph(
-        f"Baseline Analytical Crossover (N = 1..20): Aggregate + BSGS becomes faster and stays faster starting at <b>N = {ctx['model_baseline_n']}</b> (NOT N = 2, because dynamic BSGS incurs an m*G scalar_mult plus ~24 affine giant-step inversions at N = 2 whereas Montgomery batch inversion gives Decrypt-Each only 1 inversion and 2 scalar_mults). Across all 16 sensitivity profiles (0.5x, 2.0x one-at-a-time perturbations, and worst_overhead_vs_best_smul), the crossover N range is <b>{ctx['model_range_str']}</b>.",
+        f"Baseline Analytical Crossover (N = 1..20): Precomputing m*G as a constant and applying the same Jacobian arithmetic plus single Montgomery batch inversion rule (1 inversion total) to both paths removes the prior runtime m*G and per-step affine inversion penalties (previously 17.7 to 81.8 inversions). For precomputed M = 208,333 (1 giant step for N = 1..20), Aggregate + BSGS crosses over at <b>N = {ctx['model_baseline_n']}</b> (sensitivity range: <b>{ctx['model_range_str']}</b>). For the dynamic m = ceil(sqrt(W)) Jacobian-batch variant, baseline crossover is N = 3 (range N = 2..10 across all 16 profiles).",
         st["body"],
     ))
     story.append(_styled_table(

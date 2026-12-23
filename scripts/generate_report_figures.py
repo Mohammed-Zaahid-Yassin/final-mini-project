@@ -362,64 +362,77 @@ def generate_fig9_esp32_analytical_crossover():
     """
     model_rows = _read_csv("esp32_crossover_model.csv")
     sens_rows = _read_csv("esp32_crossover_sensitivity.csv")
+    dyn_rows = _read_csv("esp32_crossover_dynamic_model.csv")
+    dyn_sens_rows = _read_csv("esp32_crossover_dynamic_sensitivity.csv")
 
     ns = [int(r["n_sensors"]) for r in model_rows]
     dec_ms = [float(r["dec_baseline_ms"]) for r in model_rows]
     agg_ms = [float(r["agg_baseline_ms"]) for r in model_rows]
+    dyn_ms = [float(r["agg_baseline_ms"]) for r in dyn_rows] if dyn_rows else []
 
     baseline_cross = next(
         (int(r["smallest_n_stays_faster"]) for r in sens_rows if r["profile"] == "baseline"),
         None,
     )
+    dyn_cross = next(
+        (int(r["smallest_n_stays_faster"]) for r in dyn_sens_rows if r["profile"] == "baseline"),
+        None,
+    )
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.6), dpi=300)
 
-    ax1.plot(ns, dec_ms, "o-", color="#d32f2f", lw=2.2, label="Optimized Decrypt-Each (Batch Inv + Sorted LUT)")
-    ax1.plot(ns, agg_ms, "s-", color="#1976d2", lw=2.2, label="Optimized Agg+BSGS (Cached 100N*G + y-parity)")
+    ax1.plot(ns, dec_ms, "o-", color="#d32f2f", lw=2.2, label="Opt. Decrypt-Each (Batch Inv + Sorted LUT)")
+    ax1.plot(ns, agg_ms, "s-", color="#1976d2", lw=2.2, label="Opt. Agg+BSGS M=208,333 (1 GS, Precomp m*G)")
+    if dyn_ms:
+        ax1.plot(ns, dyn_ms, "^--", color="#2e7d32", lw=1.9, label="Opt. Agg+BSGS Dynamic m (Jac. Batch + 1 Inv)")
     if baseline_cross is not None and baseline_cross in ns:
         idx = ns.index(baseline_cross)
-        ax1.axvline(baseline_cross, color="#0d47a1", ls="--", lw=1.6)
+        ax1.axvline(baseline_cross, color="#1976d2", ls=":", lw=1.5)
         ax1.annotate(
-            f"Model Crossover: N = {baseline_cross}\n(Dec={dec_ms[idx]:.1f} vs Agg={agg_ms[idx]:.1f} ms)",
+            f"Precomp M=208,333: N={baseline_cross}\n(Dec={dec_ms[idx]:.1f} vs Agg={agg_ms[idx]:.1f} ms)",
             xy=(baseline_cross, agg_ms[idx]),
-            xytext=(baseline_cross + 1.5, max(dec_ms) * 0.72),
-            arrowprops=dict(arrowstyle="->", color="#0d47a1", lw=1.4),
-            fontsize=9,
-            fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.3", fc="#fff8e1", ec="#ff8f00"),
+            xytext=(baseline_cross + 2.0, 12),
+            arrowprops=dict(arrowstyle="->", color="#1976d2", lw=1.3),
+            fontsize=8.3, fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.3", fc="#e3f2fd", ec="#1976d2"),
         )
-    ax1.set_title("A. ESP32 Analytical Model, Not Measured (Baseline, N=1..20)\n[Assumed OP Timings + Exact Code OP Counts]", fontweight="bold", color="#b71c1c")
+    if dyn_cross is not None and dyn_cross in ns and dyn_ms:
+        idx = ns.index(dyn_cross)
+        ax1.axvline(dyn_cross, color="#2e7d32", ls=":", lw=1.5)
+        ax1.annotate(
+            f"Dynamic m (Jac.): N={dyn_cross}\n(Dec={dec_ms[idx]:.1f} vs Dyn={dyn_ms[idx]:.1f} ms)",
+            xy=(dyn_cross, dyn_ms[idx]),
+            xytext=(dyn_cross + 2.6, 58),
+            arrowprops=dict(arrowstyle="->", color="#2e7d32", lw=1.3),
+            fontsize=8.3, fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.3", fc="#e8f5e9", ec="#2e7d32"),
+        )
+    ax1.set_title("A. Audited ESP32 Analytical Model, Not Measured (N=1..20)\n[Precomputed m*G + Jacobian Batch + 1 Mod Inv Both Paths]", fontweight="bold", color="#b71c1c")
     ax1.set_xlabel("Participating Sensors (N)")
     ax1.set_ylabel("Modeled Analytical Latency (ms, ASSUMED primitives)")
     ax1.set_xticks(range(1, 21, 2))
     ax1.grid(True, ls="--", alpha=0.6)
-    ax1.legend(loc="upper left")
+    ax1.legend(loc="upper left", fontsize=8.0)
 
-    profiles = [r["profile"] for r in sens_rows]
+    profiles = [r["profile"] for r in (dyn_sens_rows or sens_rows)]
     y_pos = np.arange(len(profiles))
-    cross_vals = []
-    bar_colors = []
-    for r in sens_rows:
-        raw = r["smallest_n_stays_faster"]
-        if raw.startswith(">"):
-            cross_vals.append(21)
-            bar_colors.append("#c62828")
-        else:
-            val = int(raw)
-            cross_vals.append(val)
-            bar_colors.append("#ff8f00" if r["profile"] == "baseline" else "#1976d2")
+    pre_map = {r["profile"]: int(r["smallest_n_stays_faster"]) for r in sens_rows}
+    dyn_vals = [int(r["smallest_n_stays_faster"]) for r in (dyn_sens_rows or sens_rows)]
+    pre_vals = [pre_map.get(p, 0) for p in profiles]
 
-    ax2.barh(y_pos, cross_vals, color=bar_colors, height=0.65)
+    h = 0.38
+    ax2.barh(y_pos - h / 2, pre_vals, color="#1976d2", height=h, label="Precomp M=208,333 (all 16 profiles N=2)")
+    ax2.barh(y_pos + h / 2, dyn_vals, color="#2e7d32", height=h, label="Dynamic m Jac. batch (range N=2..10)")
     ax2.set_yticks(y_pos)
-    ax2.set_yticklabels(profiles, fontsize=8)
+    ax2.set_yticklabels(profiles, fontsize=7.8)
     ax2.invert_yaxis()
-    ax2.set_xlim(0, 24.5)
-    ax2.axvline(20, color="#616161", ls=":", lw=1.2)
-    for idx, (val, r) in enumerate(zip(cross_vals, sens_rows)):
-        lbl = r["smallest_n_stays_faster"]
-        ax2.text(val + 0.35, idx, f"N={lbl}", va="center", fontsize=8, fontweight="bold")
-    ax2.set_title("B. Sensitivity Across 0.5x / 2x & Worst-Case Profiles\n[ESP32 Analytical Model, Not Measured]", fontweight="bold", color="#b71c1c")
-    ax2.set_xlabel("Smallest N Where Agg+BSGS Stays Faster (Capped at Eval Limit N=20)")
+    ax2.set_xlim(0, 13.0)
+    for idx, (pv, dv) in enumerate(zip(pre_vals, dyn_vals)):
+        ax2.text(pv + 0.2, idx - h / 2, f"N={pv}", va="center", fontsize=6.8, color="#0d47a1", fontweight="bold")
+        ax2.text(dv + 0.2, idx + h / 2, f"N={dv}", va="center", fontsize=6.8, color="#1b5e20", fontweight="bold")
+    ax2.set_title("B. Sensitivity Across 0.5x / 2x & Worst-Case Profiles\n[Audited ESP32 Analytical Model, Not Measured]", fontweight="bold", color="#b71c1c")
+    ax2.set_xlabel("Smallest N Where Agg+BSGS Stays Faster (all <= 10)")
+    ax2.legend(loc="upper right", fontsize=8.0)
 
     plt.tight_layout()
     out = os.path.join(OUT_DIR, "fig9_esp32_analytical_crossover.png")

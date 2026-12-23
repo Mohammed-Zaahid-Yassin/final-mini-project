@@ -1,0 +1,17 @@
+model_label,mode,profile,smallest_n_stays_faster,dec_ms_at_crossover,agg_ms_at_crossover,dec_ms_n1,agg_ms_n1,dec_ms_n2,agg_ms_n2,dec_ms_n20,agg_ms_n20
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,baseline,3,31.577,23.9394,11.1095,18.553,21.3431,21.584,205.5483,45.074
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,scalar_mult@0.5x,4,21.8103,20.9527,6.1095,13.553,11.3431,16.584,105.5483,40.074
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,scalar_mult@2.0x,2,41.3431,31.584,21.1095,28.553,41.3431,31.584,405.5483,55.074
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,point_add@0.5x,2,21.1931,17.834,11.0345,15.853,21.1931,17.834,204.0483,33.374
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,point_add@2.0x,4,42.4103,36.4527,11.2595,23.953,21.6431,29.084,208.5483,68.474
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,mod_inv@0.5x,3,31.127,23.4894,10.6595,18.103,20.8931,21.134,205.0983,44.624
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,mod_inv@2.0x,3,32.477,24.8394,12.0095,19.453,22.2431,22.484,206.4483,45.974
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,field_mul@0.5x,2,21.3151,20.224,11.1015,17.585,21.3151,20.224,205.1603,40.746
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,field_mul@2.0x,3,31.673,27.2754,11.1255,20.489,21.3991,24.304,206.3243,53.73
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,sha256_compress@0.5x,3,31.5455,23.8519,11.099,18.5039,21.3221,21.5131,205.3383,44.7008
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,sha256_compress@2.0x,3,31.64,24.1143,11.1305,18.6512,21.3851,21.7258,205.9683,45.8205
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,xor_32b@0.5x,3,31.577,23.9393,11.1095,18.553,21.3431,21.5839,205.5483,45.073
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,xor_32b@2.0x,3,31.577,23.9397,11.1095,18.5531,21.3431,21.5842,205.5483,45.076
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,lookup_cmp@0.5x,3,31.543,23.7503,11.0983,18.4437,21.3205,21.423,205.3221,44.3893
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,lookup_cmp@2.0x,3,31.645,24.3176,11.1321,18.7718,21.3881,21.906,206.0005,46.4436
+"ESP32 analytical model, not measured",dynamic_m_sqrtW_jacobian_batch,worst_overhead_vs_best_smul,10,56.4225,54.9471,7.2191,22.1061,12.6861,28.168,111.0965,75.1481

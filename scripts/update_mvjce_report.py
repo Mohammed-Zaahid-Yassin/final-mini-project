@@ -73,6 +73,8 @@ def _load_data() -> Dict:
     cap2d = _read_csv("capacity_search_2d.csv")
     emodel = _read_csv("esp32_crossover_model.csv")
     esens = _read_csv("esp32_crossover_sensitivity.csv")
+    edyn = _read_csv("esp32_crossover_dynamic_model.csv")
+    edynsens = _read_csv("esp32_crossover_dynamic_sensitivity.csv")
 
     xml_path = os.path.join(RESULTS_DIR, "test_results.xml")
     root = ET.parse(xml_path).getroot()
@@ -87,11 +89,17 @@ def _load_data() -> Dict:
             break
 
     base_model_n = next((r["smallest_n_stays_faster"] for r in esens if r["profile"] == "baseline"), "?")
+    dyn_model_n = next((r["smallest_n_stays_faster"] for r in edynsens if r["profile"] == "baseline"), "?")
+    dyn_sens_vals = [int(r["smallest_n_stays_faster"]) for r in edynsens if not r["smallest_n_stays_faster"].startswith(">")]
     return {
         "sw": sw, "cross": cross, "dom": dom, "kcap": kcap, "isim": isim,
-        "syn": syn, "sec": sec, "cap2d": cap2d, "emodel": emodel, "esens": esens,
+        "syn": syn, "sec": sec, "cap2d": cap2d,
+        "emodel": emodel, "esens": esens, "edyn": edyn, "edynsens": edynsens,
         "passed_tests": passed_tests, "total_tests": total_tests,
         "cross_n": cross_n, "base_model_n": base_model_n,
+        "dyn_model_n": dyn_model_n,
+        "dyn_min": min(dyn_sens_vals) if dyn_sens_vals else "?",
+        "dyn_max": max(dyn_sens_vals) if dyn_sens_vals else "?",
     }
 
 
@@ -138,42 +146,56 @@ def _generate_mvjce_figures(data: Dict) -> Dict[str, str]:
     plt.close(fig)
     paths["fig61"] = p61
 
-    # Fig 6.1b: Separate ESP32 Analytical Model (not measured)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.2, 3.6), dpi=300)
+    # Fig 6.1b: Separate ESP32 Analytical Model (not measured) — Audited Precomputed M=208,333 & Dynamic m=ceil(sqrt(W))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.4, 3.7), dpi=300)
     mn = [int(r["n_sensors"]) for r in data["emodel"]]
     mdec = [float(r["dec_baseline_ms"]) for r in data["emodel"]]
-    magg = [float(r["agg_baseline_ms"]) for r in data["emodel"]]
-    ax1.plot(mn, mdec, "o-", color="#b91c1c", lw=1.8, markersize=4, label="Opt. Decrypt-Each")
-    ax1.plot(mn, magg, "s-", color="#1d4ed8", lw=1.8, markersize=4, label="Opt. Agg+BSGS")
+    magg_pre = [float(r["agg_baseline_ms"]) for r in data["emodel"]]
+    magg_dyn = [float(r["agg_baseline_ms"]) for r in data["edyn"]]
+    ax1.plot(mn, mdec, "o-", color="#b91c1c", lw=1.8, markersize=3.8, label="Opt. Decrypt-Each (batch inv)")
+    ax1.plot(mn, magg_pre, "s-", color="#1d4ed8", lw=1.8, markersize=3.8, label="Agg+BSGS M=208,333 (1 GS)")
+    ax1.plot(mn, magg_dyn, "^--", color="#15803d", lw=1.6, markersize=3.5, label="Agg+BSGS dynamic m (Jac. batch)")
     bn = int(data["base_model_n"])
+    dn = int(data["dyn_model_n"])
     if bn in mn:
         idx = mn.index(bn)
-        ax1.axvline(bn, color="#b45309", ls="--", lw=1.2)
-        ax1.annotate(f"Model crossover N={bn}", xy=(bn, magg[idx]), xytext=(bn+1.8, 35),
-                     arrowprops=dict(arrowstyle="->", color="#b45309"), fontsize=8)
-    ax1.set_title("ESP32 analytical model, not measured", fontweight="bold", fontsize=9.5)
+        ax1.axvline(bn, color="#1d4ed8", ls=":", lw=1.1)
+        ax1.annotate(f"Precomp N={bn}", xy=(bn, magg_pre[idx]), xytext=(bn + 3.0, 26),
+                     arrowprops=dict(arrowstyle="->", color="#1d4ed8"), fontsize=7.2)
+    if dn in mn:
+        idx = mn.index(dn)
+        ax1.axvline(dn, color="#15803d", ls=":", lw=1.1)
+        ax1.annotate(f"Dynamic N={dn}", xy=(dn, magg_dyn[idx]), xytext=(dn + 3.0, 62),
+                     arrowprops=dict(arrowstyle="->", color="#15803d"), fontsize=7.2)
+    ax1.set_title("Audited ESP32 model, not measured", fontweight="bold", fontsize=9.2)
     ax1.set_xlabel("Sensors (N)")
     ax1.set_ylabel("Assumed latency (ms)")
     ax1.grid(True, ls="--", alpha=0.45)
-    ax1.legend(loc="upper left", fontsize=8)
+    ax1.legend(loc="upper left", fontsize=6.9)
 
-    key_profs = [r for r in data["esens"] if r["profile"] in (
+    key_names = [
         "baseline", "scalar_mult@0.5x", "scalar_mult@2.0x",
-        "mod_inv@0.5x", "mod_inv@2.0x", "point_add@2.0x", "worst_overhead_vs_best_smul"
-    )]
+        "point_add@0.5x", "point_add@2.0x", "field_mul@0.5x", "worst_overhead_vs_best_smul"
+    ]
+    key_profs = [r for r in data["edynsens"] if r["profile"] in key_names]
+    pre_map = {r["profile"]: int(r["smallest_n_stays_faster"]) for r in data["esens"]}
     y_p = np.arange(len(key_profs))
-    vals = [21 if r["smallest_n_stays_faster"].startswith(">") else int(r["smallest_n_stays_faster"]) for r in key_profs]
-    cols = ["#b91c1c" if r["smallest_n_stays_faster"].startswith(">") else ("#d97706" if r["profile"]=="baseline" else "#1d4ed8") for r in key_profs]
-    ax2.barh(y_p, vals, color=cols, height=0.6)
+    h = 0.36
+    dyn_vals = [int(r["smallest_n_stays_faster"]) for r in key_profs]
+    pre_vals = [pre_map[r["profile"]] for r in key_profs]
+    ax2.barh(y_p - h/2, pre_vals, color="#1d4ed8", height=h, label="Precomp M=208,333 (all N=2)")
+    ax2.barh(y_p + h/2, dyn_vals, color="#15803d", height=h, label="Dynamic m Jac. batch")
     ax2.set_yticks(y_p)
-    ax2.set_yticklabels([r["profile"] for r in key_profs], fontsize=7.5)
+    ax2.set_yticklabels([r["profile"] for r in key_profs], fontsize=7.0)
     ax2.invert_yaxis()
-    ax2.set_xlim(0, 24.5)
-    for i, (v, r) in enumerate(zip(vals, key_profs)):
-        ax2.text(v + 0.3, i, f"N={r['smallest_n_stays_faster']}", va="center", fontsize=7.5)
-    ax2.set_title("Model sensitivity (0.5x / 2x / worst-case)", fontweight="bold", fontsize=9.5)
-    ax2.set_xlabel("Smallest N staying faster (cap=20)")
+    ax2.set_xlim(0, 13.0)
+    for i, (pv, dv) in enumerate(zip(pre_vals, dyn_vals)):
+        ax2.text(pv + 0.2, i - h/2, f"N={pv}", va="center", fontsize=6.6, color="#1e3a8a")
+        ax2.text(dv + 0.2, i + h/2, f"N={dv}", va="center", fontsize=6.6, color="#14532d")
+    ax2.set_title("Sensitivity (0.5x / 2x / worst-case)", fontweight="bold", fontsize=9.2)
+    ax2.set_xlabel("Smallest N staying faster (all <= 10)")
     ax2.grid(True, axis="x", ls=":", alpha=0.45)
+    ax2.legend(loc="upper right", fontsize=6.8)
     plt.tight_layout()
     p61b = os.path.join(FIGS_OUT_DIR, "fig61b_esp32_model.png")
     plt.savefig(p61b, dpi=300)
@@ -622,7 +644,7 @@ def build_updated_mvjce_report():
     # 1. Abstract (P052)
     _replace_paragraph_text(
         pars[52],
-        f"The evaluation uses {data['passed_tests']} passing automated tests in Python, real Python software benchmarks up to N = 2,500 sensors and 32-bit plaintext intervals, an integer-space Kangaroo simulation, and a separate ESP32 analytical crossover model (not measured on silicon) with assumed operation timings. In Python, Decrypt-Each is faster for N = 1 to 5, whereas memory-mapped BSGS crosses over at N = {data['cross_n']} and reaches a 201.26x speedup at N = 2,500. Calibrating Kangaroo from 4*sqrt(W) to 8*ceil(sqrt(W)) eliminated timeouts on tested P-256 walks (100/100 at N = 10 and N = 100). Separately, the ESP32 analytical model estimates baseline crossover at N = {data['base_model_n']} (range N = 4 to >20 across sensitivity perturbations).",
+        f"The evaluation uses {data['passed_tests']} passing automated tests in Python, real Python software benchmarks up to N = 2,500 sensors and 32-bit plaintext intervals, an integer-space Kangaroo simulation, and a separate ESP32 analytical crossover model (not measured on silicon) with assumed operation timings. In Python, Decrypt-Each is faster for N = 1 to 5, whereas memory-mapped BSGS crosses over at N = {data['cross_n']} and reaches a 201.26x speedup at N = 2,500. Calibrating Kangaroo from 4*sqrt(W) to 8*ceil(sqrt(W)) eliminated timeouts on tested P-256 walks (100/100 at N = 10 and N = 100). Separately, after auditing the ESP32 analytical model to precompute m*G and apply the same Jacobian plus single Montgomery batch inversion rule to both paths, the precomputed M = 208,333 single-giant-step model crosses over at N = {data['base_model_n']} (all 16 sensitivity profiles N = 2), while the dynamic m = ceil(sqrt(W)) Jacobian-batch variant crosses over at N = {data['dyn_model_n']} (sensitivity range N = {data['dyn_min']} to {data['dyn_max']}).",
     )
 
     # 2. Chapter 1 updates (P069-P071, P073)
@@ -656,9 +678,9 @@ def build_updated_mvjce_report():
     _replace_paragraph_text(pars[176], "Limitation: the tag Ti covers only sensor_id and epoch and does not cover the ciphertexts (C1, C2). It detects fabricated offline sensor identities against an aggregator lacking sensor keys, but it does not prove aggregate ciphertext correctness.")
     _replace_paragraph_text(pars[180], "The BSGS module precomputes M = 208,333 baby steps in benchmarks/bsgs_table.bin (2,499,996 B), packing 12-byte records (<QI: uint64 X-fingerprint and uint32 index j) sorted ascending by little-endian uint64 order matching every binary search.")
     _replace_paragraph_text(pars[182], "Pollard's Kangaroo alternates tame and wild walks across 20 geometric jumps around 0.5*sqrt(W), checking distinguished points via LSB_d(Trunc32(SHA256(X_P))) == 0 (max 1,024 records = 16,384 B). The default step cap was calibrated to 8*ceil(sqrt(W)) iterations (16*ceil(sqrt(W)) total jumps).")
-    _replace_paragraph_text(pars[184], "Python runtimes are measured directly via benchmark_software.py, sweep.py, and cross.py (commit 39c4fba). Separately, src/esp32_crossover_model.py models hardware using ASSUMED primitive timings (Montgomery batch inversion for Decrypt-Each; cached (100*N)*G and y_parity for Agg+BSGS).")
+    _replace_paragraph_text(pars[184], "Python runtimes are measured directly via benchmark_software.py, sweep.py, and cross.py (commit 39c4fba). Separately, src/esp32_crossover_model.py models hardware using ASSUMED primitive timings with identical optimization rules on both paths: precomputed constants ((100*N)*G, m*G), Jacobian arithmetic, and a single Montgomery batch inversion per epoch (plus y_parity for Agg+BSGS and sorted LUT for Decrypt-Each).")
     _replace_paragraph_text(pars[186], "Python 3.14 with fastecdsa 4.0.0 for NIST P-256 elliptic-curve arithmetic.")
-    _replace_paragraph_text(pars[187], "pytest (87 passing tests) and matplotlib / reportlab / python-docx for automated verification and reporting.")
+    _replace_paragraph_text(pars[187], f"pytest ({data['passed_tests']} passing tests) and matplotlib / reportlab / python-docx for automated verification and reporting.")
     _replace_paragraph_text(pars[188], "Binary Hop-1/Hop-2 framing serializer (scripts/aggregator_mqtt.py) and paho-mqtt client compatibility.")
 
     # 5. Chapter 5 Table 5.1 (tbls[7]) & P197, P205
@@ -670,7 +692,7 @@ def build_updated_mvjce_report():
         ["esp32_model_config.py, esp32_crossover_model.py", "Separate ASSUMED ESP32 analytical model (not measured)"],
         ["aggregator_mqtt.py, integer_kangaroo_sim.py", "208 + ceil(N/8) framing and SHA-256 integer simulator"],
     ])
-    _replace_paragraph_text(pars[197], f"The updated verification suite (results/test_results.xml and results/logs/pytest_all.log) passes {data['passed_tests']} out of {data['total_tests']} automated pytest tests in 1.59 seconds, with zero failures and zero skipped tests.")
+    _replace_paragraph_text(pars[197], f"The updated verification suite (results/test_results.xml and results/logs/pytest_all.log) passes {data['passed_tests']} out of {data['total_tests']} automated pytest tests (including operation-count unit tests for both paths of the ESP32 analytical model), with zero failures and zero skipped tests.")
     _replace_paragraph_text(pars[205], "Unlogged ESP32 claims and draft C files were relocated to future_work/esp32/ (untested); analytical estimates are reported separately.")
 
     # 6. Chapter 6: Comprehensive Results Updates + New Tables + Rich Unbold Explanations
@@ -698,20 +720,22 @@ def build_updated_mvjce_report():
     # Insert Separate ESP32 Analytical Crossover Model right after Fig 6.1 caption (pars[218])
     p_mod_intro = _add_body_paragraph_after(
         pars[218],
-        f"Separate ESP32 Analytical Crossover Model (ESP32 analytical model, not measured): Unlike software execution, hardware estimation requires transparent per-primitive operation assumptions because no ESP32 silicon timings exist in this project. In src/esp32_crossover_model.py, both recovery paths are equally optimized and instrumented over real NIST P-256 operations: Decrypt-Each applies Montgomery batch inversion (one modular inversion total per N) and binary search on a sorted 1,201-entry table, whereas Aggregate+BSGS uses cached (100*N)*G points and stores y_parity inside the BSGS table to avoid a second verification scalar multiplication. Multiplying exact instrumented operation counts by ASSUMED primitive timings in src/esp32_model_config.py yields a baseline analytical crossover at N = {data['base_model_n']} (Decrypt-Each 72.511 ms vs Aggregate+BSGS 70.764 ms), rather than N = 2, because dynamic BSGS incurs an m*G scalar multiplication and multiple affine giant-step inversions at small N. Across all 16 sensitivity profiles (0.5x, 2.0x perturbations, and worst_overhead_vs_best_smul), the modeled crossover ranges from N = 4 to >20 (4 to 18 across single-parameter perturbations).",
+        f"Separate ESP32 Analytical Crossover Model (ESP32 analytical model, not measured): Unlike software execution, hardware estimation requires transparent per-primitive assumptions because no ESP32 silicon timings exist in this project. Auditing src/esp32_crossover_model.py removed two asymmetries that previously biased the baseline to N = 7 (17.7 to 81.8 inversions): first, m*G is now precomputed as a constant rather than charged as a runtime scalar multiplication; second, both paths apply the exact same Jacobian arithmetic and single Montgomery batch inversion rule (1 modular inversion total per epoch, instead of one affine inversion per giant step). For the project's precomputed flash table (M = 208,333), N = 1..20 requires only 1 giant step (i = 0, 1 scalar_mult, 2 point_adds, 1 inversion), yielding baseline crossover at N = {data['base_model_n']} (Decrypt-Each 21.343 ms vs Agg+BSGS 11.342 ms; all 16 sensitivity profiles N = 2). For the secondary dynamic m = ceil(sqrt(W)) table (precomputed m*G, Jacobian giant-step batching, 1 batch inversion total), baseline crossover shifts to N = {data['dyn_model_n']} (Decrypt-Each 31.577 ms vs Agg+BSGS 23.939 ms; range N = {data['dyn_min']} to {data['dyn_max']} across all 16 profiles).",
         style_from_par=pars[216],
     )
-    p_t61b_cap = _add_caption_after(p_mod_intro, "Table 6.1b ESP32 analytical crossover model, not measured (selected N and sensitivity summary)")
-    emodel_pick = [r for r in data["emodel"] if int(r["n_sensors"]) in (1, 2, 4, 6, 7, 10, 15, 20)]
+    p_t61b_cap = _add_caption_after(p_mod_intro, "Table 6.1b Audited ESP32 analytical crossover model, not measured (precomputed M=208,333 primary & dynamic m comparison)")
+    emodel_pick = [r for r in data["emodel"] if int(r["n_sensors"]) in (1, 2, 3, 4, 6, 7, 10, 15, 20)]
+    edyn_map = {int(r["n_sensors"]): r for r in data["edyn"]}
     t61b_rows = [
         [r["n_sensors"], r["dec_scalar_mults"], r["dec_inversions"], r["dec_baseline_ms"],
          r["agg_scalar_mults"], r["agg_inversions"], r["agg_baseline_ms"],
+         f"{edyn_map[int(r['n_sensors'])]['agg_baseline_ms']} ({edyn_map[int(r['n_sensors'])]['agg_point_adds']} add)",
          "Agg+BSGS" if r["agg_faster_than_dec"] == "True" else "Decrypt-Each"]
         for r in emodel_pick
     ]
     tbl61b = _clone_table_after(
         p_t61b_cap, tbls[8],
-        ["N", "Dec smul", "Dec inv", "Dec (ms)", "Agg smul", "Agg inv", "Agg (ms)", "Faster (Model)"],
+        ["N", "Dec smul", "Dec inv", "Dec (ms)", "Agg smul", "Agg inv", "Precomp (ms)", "Dyn m (ms)", "Faster (Precomp)"],
         t61b_rows,
     )
     # Put Figure 6.1b immediately after Table 6.1b using paragraph XML insertion after tbl61b
@@ -796,7 +820,7 @@ def build_updated_mvjce_report():
     _replace_paragraph_text(pars[243], "Fig 6.6 Executed protocol security enforcement across all 12 scenarios (240 runs)", bold=True)
     _add_body_paragraph_after(
         pars[243],
-        "Protocol enforcement was measured dynamically across all 12 documented cases (ATK-01 through ATK-12), executing 20 real protocol invocations per scenario (240 total runs in results/graph5_protocol_validation.csv) rather than static counts. Valid Hop-1 and Hop-2 packets (ATK-01) achieved 20/20 acceptance, while ciphertext modifications, forged HMAC tags, packet replays, out-of-order sequences, stale epochs, unregistered sensor injections, aggregate count/bitmask tampering, decryptor epoch rollbacks, and cross-sensor key confusion attacks (ATK-02 through ATK-12) achieved 100% rejection. As established in Section 4.3, the XOR participation tag validates enrolled participation against an untrusted aggregator lacking sensor keys, while aggregate ciphertext arithmetic integrity remains outside the XOR tag's cryptographic coverage.",
+        "Protocol enforcement was measured dynamically across all 12 documented cases (ATK-01 through ATK-12), executing 20 real protocol invocations per scenario (240 total runs saved per-trial in results/logs/protocol_validation_240.log and summarized in results/graph5_protocol_validation.csv). Split into valid versus attack cases, the valid baseline scenario (ATK-01) achieved 20/20 accepted (100.0%), and the 11 attack scenarios (ATK-02 through ATK-12) achieved 220/220 rejected (100.0%) across ciphertext modifications, forged HMAC tags, packet replays, out-of-order sequences, stale epochs, unregistered sensor injections, aggregate count/bitmask tampering, decryptor epoch rollbacks, and cross-sensor key confusion attacks. As established in Section 4.3, the XOR participation tag validates enrolled participation against an untrusted aggregator lacking sensor keys, while aggregate ciphertext arithmetic integrity remains outside the XOR tag's cryptographic coverage.",
         style_from_par=pars[216],
     )
 
@@ -812,7 +836,7 @@ def build_updated_mvjce_report():
     # 7. Chapter 7 Conclusion & Future Scope
     _replace_paragraph_text(
         pars[255],
-        f"The mini project delivered a software-verified Python reference implementation of privacy-preserving three-tier IoT telemetry aggregation over NIST P-256 Lifted ElGamal, backed by {data['passed_tests']}/{data['total_tests']} passing pytest tests, 240 executed protocol attack runs, and reproducible CSV benchmarks. Across empirical Python runs, Decrypt-Each leads up to N = 5, while MMAP BSGS crosses over at N = {data['cross_n']} and achieves a 201.26x speedup at N = 2,500 alongside 100% wide-domain recovery up to 32-bit search intervals. Updating Pollard's Kangaroo to an 8*ceil(sqrt(W)) cap restored 100/100 observed P-256 recovery, and binary serialization analysis corrected Hop-2 capacity strictly to 2,432 identities under a 512-byte budget. Separately, the ESP32 analytical model (not measured) indicates a baseline crossover at N = {data['base_model_n']} (range 4 to >20) under explicit assumed timings."
+        f"The mini project delivered a software-verified Python reference implementation of privacy-preserving three-tier IoT telemetry aggregation over NIST P-256 Lifted ElGamal, backed by {data['passed_tests']}/{data['total_tests']} passing pytest tests, 240 executed protocol validation runs (20/20 valid accepted and 220/220 attack rejected), and reproducible CSV benchmarks. Across empirical Python runs, Decrypt-Each leads up to N = 5, while MMAP BSGS crosses over at N = {data['cross_n']} and achieves a 201.26x speedup at N = 2,500 alongside 100% wide-domain recovery up to 32-bit search intervals. Updating Pollard's Kangaroo to an 8*ceil(sqrt(W)) cap restored 100/100 observed P-256 recovery, and binary serialization analysis corrected Hop-2 capacity strictly to 2,432 identities under a 512-byte budget. Separately, the audited ESP32 analytical model (not measured; m*G precomputed, Jacobian arithmetic and one Montgomery batch inversion on both paths) indicates crossover at N = {data['base_model_n']} (all 16 profiles N = 2) for precomputed M = 208,333 single-giant-step search, and N = {data['dyn_model_n']} (range N = {data['dyn_min']} to {data['dyn_max']}) for the dynamic m = ceil(sqrt(W)) Jacobian-batch variant."
     )
     _replace_paragraph_text(pars[257], "Compile, flash, and measure the untested ESP-IDF C prototypes located in future_work/esp32/ on physical ESP32 hardware after fixing the BSGS loop ceiling in flash_bsgs.c.")
     _replace_paragraph_text(pars[258], "Profile real MQTT broker transport framing, TLS overhead, and end-to-end Wi-Fi latency beyond the 208 + ceil(N/8)-byte application payload.")
@@ -905,12 +929,12 @@ def build_updated_mvjce_report():
     # Final Save & Export to both Codebase and Results paths
     doc.save(OUT_CODEBASE_DOCX)
     _export_pdf_via_word(OUT_CODEBASE_DOCX, OUT_CODEBASE_PDF)
-    shutil.copy2(OUT_CODEBASE_DOCX, OUT_RESULTS_DOCX)
-    shutil.copy2(OUT_CODEBASE_PDF, OUT_RESULTS_PDF)
-
-    print(f"Updated DOCX saved: {OUT_CODEBASE_DOCX} ({os.path.getsize(OUT_CODEBASE_DOCX):,} B)")
-    print(f"Updated PDF saved:  {OUT_CODEBASE_PDF} ({os.path.getsize(OUT_CODEBASE_PDF):,} B)")
-    print(f"Copied DOCX/PDF to Results/: {OUT_RESULTS_DOCX}")
+    for src_p, dst_p in ((OUT_CODEBASE_DOCX, OUT_RESULTS_DOCX), (OUT_CODEBASE_PDF, OUT_RESULTS_PDF)):
+        try:
+            shutil.copy2(src_p, dst_p)
+            print(f"Copied to Results/: {dst_p}")
+        except PermissionError:
+            print(f"WARNING: {dst_p} is currently open/locked in another app; updated file saved at {src_p}")
 
 
 if __name__ == "__main__":

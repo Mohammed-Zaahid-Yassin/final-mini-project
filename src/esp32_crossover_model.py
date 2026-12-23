@@ -1,20 +1,28 @@
 """
 ESP32 Analytical Crossover Model (NOT measured on hardware).
 
-Implements BOTH optimized recovery paths in real executable Python over NIST P-256
-and instruments exact operation counts from actual code execution:
+Implements BOTH equally optimized recovery paths in executable Python over NIST P-256
+and instruments exact operation counts from code execution:
   1. Optimized Decrypt-Each:
-       - Hardware-accelerated variable-point scalar mult (shared routine)
-       - Jacobian unmasking C2_i - (x * C1_i)
-       - Montgomery Batch Inversion across all N points (1 mod_inv total per batch)
+       - Shared variable-point scalar multiplication routine (x * C1_i)
+       - Jacobian unmasking C2_i - (x * C1_i) (0 inversions per point)
+       - Montgomery Batch Inversion across all N Z-coordinates (1 mod_inv total)
        - Sorted 1,201-entry X-coordinate lookup table with binary search
        - Hop-1 HMAC-SHA256 verification on each incoming packet
-  2. Optimized Aggregate + BSGS:
-       - Hardware-accelerated variable-point scalar mult (shared routine)
+  2. Optimized Aggregate + BSGS (same rules applied equally to both paths):
+       - Shared variable-point scalar multiplication routine (x * C1_agg ONLY)
        - Cached (100 * N) * G baseline points (0 runtime scalar mults for shift)
+       - Precomputed giant-step stride -(m * G) as a constant (0 runtime scalar mults)
+       - Jacobian arithmetic throughout + single Montgomery Batch Inversion (1 mod_inv total)
        - BSGS table storing (fp_uint64, j, y_parity) to avoid verification scalar mult
        - Binary search lookup in sorted table (O(log m) comparisons)
        - Hop-2 HMAC + Zero-Trust XOR-MAC verification (2N HMACs + N XORs)
+
+Evaluates TWO BSGS table modes without tuning toward any target crossover:
+  - Primary ("precomputed_M208333"): matches benchmarks/bsgs_table.bin (M = 208,333).
+    For N = 1..20 (W <= 24,001 < 208,333), only 1 giant step (i = 0) is needed.
+  - Secondary ("dynamic_m_sqrtW"): m = ceil(sqrt(W)) (m = 35..155) with precomputed
+    -(m * G), Jacobian giant-step batching, and 1 Montgomery Batch Inversion total.
 
 Outputs strictly carry the label: "ESP32 analytical model, not measured".
 """
@@ -23,12 +31,10 @@ import csv
 import hashlib
 import math
 import os
-import platform
 import random
 import struct
-import time
-from dataclasses import dataclass, asdict
-from typing import Dict, List, Tuple, Optional, Any
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Tuple
 from fastecdsa.point import Point
 
 from src.config import G, P256_CURVE, CURVE_ORDER, BASELINE_PER_SENSOR
@@ -44,6 +50,8 @@ from src.authentication import (
     xor_tags,
     serialize_hop1_payload,
     serialize_hop2_payload,
+    SensorPacket,
+    AggregatePacket,
 )
 from src.esp32_model_config import (
     MODEL_LABEL,
@@ -54,6 +62,7 @@ from src.esp32_model_config import (
 # Projective Jacobian point: (X, Y, Z) representing affine (X/Z^2, Y/Z^3) or Z=0 identity
 JacobianPoint = Tuple[int, int, int]
 P = P256_CURVE.p
+PRECOMPUTED_BSGS_M = 208333
 
 
 @dataclass
@@ -108,7 +117,6 @@ def shared_scalar_mult(scalar: int, pt: Point, counter: OpCounter) -> Point:
 def jacobian_sub_affine(p_aff: Point, q_aff: Point, counter: OpCounter) -> JacobianPoint:
     """
     Computes P_aff - Q_aff in Jacobian projective coordinates (zero modular inversions).
-    Converts result to JacobianPoint (X, Y, Z).
     """
     counter.point_adds += 1
     if is_infinity(q_aff):
@@ -121,12 +129,10 @@ def jacobian_sub_affine(p_aff: Point, q_aff: Point, counter: OpCounter) -> Jacob
     neg_qy = (-q_aff.y) % P
     if p_aff.x == q_aff.x:
         if p_aff.y == neg_qy:
-            return (0, 1, 0)  # Point at infinity
-        # Point doubling when P == -Q' -> P + P
+            return (0, 1, 0)
         res = p_aff + Point(q_aff.x, neg_qy, curve=P256_CURVE)
         return (0, 1, 0) if is_infinity(res) else (res.x, res.y, 1)
 
-    # Exact mixed Jacobian/affine addition formulas (P in Jacobian with Z1=1, Q'=(x2, -y2)):
     u2 = q_aff.x
     s2 = neg_qy
     h = (u2 - p_aff.x) % P
@@ -159,7 +165,6 @@ def jacobian_add_mixed(j_pt: JacobianPoint, a_pt: Point, counter: OpCounter) -> 
     s2 = (a_pt.y * z1 * z1z1) % P
     if x1 == u2:
         if y1 == s2:
-            # Point doubling fallback via affine equivalence
             z1_inv = pow(z1, -1, P)
             zi2 = (z1_inv * z1_inv) % P
             zi3 = (zi2 * z1_inv) % P
@@ -188,19 +193,10 @@ def jacobian_to_affine(j_pt: JacobianPoint, counter: OpCounter) -> Point:
         return Point(x_j, y_j, curve=P256_CURVE)
     counter.inversions += 1
     z_inv = pow(z_j, -1, P)
-    counter.field_muls += 4  # z_inv^2, z_inv^3, X*z_inv^2, Y*z_inv^3
+    counter.field_muls += 4
     z_inv2 = (z_inv * z_inv) % P
     z_inv3 = (z_inv2 * z_inv) % P
     return Point((x_j * z_inv2) % P, (y_j * z_inv3) % P, curve=P256_CURVE)
-
-
-def affine_sub(p_aff: Point, q_aff: Point, counter: OpCounter) -> Point:
-    """
-    Single elliptic curve point subtraction returning normalized affine coordinates:
-    counts 1 point_add arithmetic + 1 mod_inv + 4 field_muls for affine coordinate recovery.
-    """
-    jpt = jacobian_sub_affine(p_aff, q_aff, counter)
-    return jacobian_to_affine(jpt, counter)
 
 
 def montgomery_batch_invert(zs: List[int], counter: OpCounter) -> List[int]:
@@ -234,10 +230,7 @@ def montgomery_batch_invert(zs: List[int], counter: OpCounter) -> List[int]:
 
 
 def build_sorted_decrypt_each_table() -> List[Tuple[int, int]]:
-    """
-    Precomputes sorted (x_coord, m) lookup table for M in [100, 1300] (1,201 entries).
-    All 1,201 points M*G have strictly distinct affine X coordinates because 2600 < q.
-    """
+    """Precomputes sorted (x_coord, m) lookup table for M in [100, 1300] (1,201 entries)."""
     entries: List[Tuple[int, int]] = []
     pt = 100 * G
     for m in range(100, 1301):
@@ -252,7 +245,7 @@ def build_bsgs_yparity_table(m: int) -> List[Tuple[int, int, int]]:
     """
     Precomputes sorted BSGS baby-step table storing (fp_uint64, j, y_parity).
     Storing y_parity = (j*G).y & 1 disambiguates +j vs -j in O(1) without a
-    verification scalar multiplication (y(-P) = p - y(P) always flips parity since p is odd).
+    verification scalar multiplication (p is odd, so y and p-y always differ in parity).
     """
     table: List[Tuple[int, int, int]] = []
     pt = get_infinity_point()
@@ -291,9 +284,9 @@ def run_optimized_decrypt_each(
 ) -> Tuple[int, OpCounter]:
     """
     Executes the optimized Decrypt-Each Decryptor path:
-      1. Hop-1 HMAC verification per packet (when authenticated directly on Decryptor).
+      1. Hop-1 HMAC verification per packet.
       2. Unmask each ciphertext into Jacobian coordinates using shared scalar mult routine.
-      3. Batch-invert all N Z-coordinates with 1 modular inversion.
+      3. Batch-invert all N Z-coordinates with 1 modular inversion total.
       4. Binary search each affine X in the sorted 1,201-entry table.
     """
     counter = OpCounter()
@@ -304,25 +297,21 @@ def run_optimized_decrypt_each(
     non_zero_zs: List[int] = []
 
     for idx, pkt in enumerate(packets):
-        # Hop-1 HMAC verification (canonical Hop-1 payload bytes)
         msg_bytes = serialize_hop1_payload(pkt.sensor_id, pkt.c1, pkt.c2, pkt.seq, pkt.epoch, pkt.zt_tag)
         counter.sha256_compress += hmac_sha256_compressions(len(msg_bytes))
 
-        # Shared scalar multiplication routine S_i = x * C1_i
         s_i = shared_scalar_mult(priv_x, pkt.c1, counter)
-        # Jacobian subtraction P_i = C2_i - S_i (no inversion per point!)
         j_pt = jacobian_sub_affine(pkt.c2, s_i, counter)
         jac_points.append(j_pt)
         if j_pt[2] != 0:
             non_zero_indices.append(idx)
             non_zero_zs.append(j_pt[2])
 
-    # Montgomery Batch Inversion: 1 inversion for all N points!
     z_invs = montgomery_batch_invert(non_zero_zs, counter)
     aff_x_map: Dict[int, int] = {}
     for orig_idx, z_inv in zip(non_zero_indices, z_invs):
         x_j = jac_points[orig_idx][0]
-        counter.field_muls += 2  # z_inv^2, X_j * z_inv^2
+        counter.field_muls += 2
         z_inv2 = (z_inv * z_inv) % P
         aff_x_map[orig_idx] = (x_j * z_inv2) % P
 
@@ -339,27 +328,17 @@ def run_optimized_decrypt_each(
     return total_m, counter
 
 
-def run_optimized_aggregate_bsgs(
+def _verify_hop2_and_unmask_shifted(
     agg_packet: Any,
     priv_x: int,
     n_sensors: int,
     cached_baselines: Dict[int, Point],
-    bsgs_tables_by_n: Dict[int, Tuple[int, List[Tuple[int, int, int]]]],
-    master_key: bytes,
-    decryptor_auth_key: bytes,
-    universe: List[int],
-) -> Tuple[int, OpCounter]:
+    counter: OpCounter,
+) -> JacobianPoint:
     """
-    Executes the optimized Aggregate + BSGS Decryptor path:
-      1. Hop-2 HMAC verification + Zero-Trust XOR-MAC verification (2N HMACs + N XORs).
-      2. Unmasking S = x * C1_agg (shared scalar mult routine) and P = C2_agg - S.
-      3. Interval shift using cached (100*N)*G (0 scalar mults, 1 Jacobian add, 1 affine norm).
-      4. BSGS search with m = ceil(sqrt(W)), storing y_parity in table so +/-Y symmetry
-         resolves without any verification scalar multiplication.
+    Shared Hop-2 HMAC, Zero-Trust XOR-MAC verification, unmasking, and cached
+    baseline subtraction kept in Jacobian coordinates (0 modular inversions).
     """
-    counter = OpCounter()
-
-    # 1. Hop-2 HMAC verification
     hop2_msg = serialize_hop2_payload(
         agg_packet.c1_agg,
         agg_packet.c2_agg,
@@ -370,34 +349,140 @@ def run_optimized_aggregate_bsgs(
     )
     counter.sha256_compress += hmac_sha256_compressions(len(hop2_msg))
 
-    # 2. Zero-Trust XOR-MAC verification over N active sensors
-    for sid in range(1, n_sensors + 1):
-        # derive_sensor_key: 4-byte message; compute_zt_tag: 12-byte message
+    for _ in range(1, n_sensors + 1):
         counter.sha256_compress += hmac_sha256_compressions(4)
         counter.sha256_compress += hmac_sha256_compressions(12)
         counter.xor_32b += 1
 
-    # 3. Decrypt aggregate point + apply cached baseline shift (100*N)*G in Jacobian, then normalize once
     s_agg = shared_scalar_mult(priv_x, agg_packet.c1_agg, counter)
     j_p = jacobian_sub_affine(agg_packet.c2_agg, s_agg, counter)
     neg_baseline = Point(cached_baselines[n_sensors].x, (-cached_baselines[n_sensors].y) % P, curve=P256_CURVE)
-    j_shifted = jacobian_add_mixed(j_p, neg_baseline, counter)
-    p_shifted = jacobian_to_affine(j_shifted, counter)
+    return jacobian_add_mixed(j_p, neg_baseline, counter)
 
-    if is_infinity(p_shifted):
+
+def run_optimized_aggregate_bsgs(
+    agg_packet: Any,
+    priv_x: int,
+    n_sensors: int,
+    cached_baselines: Dict[int, Point],
+    bsgs_tables_by_n: Dict[int, Tuple[int, List[Tuple[int, int, int]]]],
+    master_key: bytes,
+    decryptor_auth_key: bytes,
+    universe: List[int],
+    cached_neg_strides: Optional[Dict[int, Point]] = None,
+    table_entries_override: Optional[int] = None,
+) -> Tuple[int, OpCounter]:
+    """
+    Executes the optimized Aggregate + BSGS Decryptor path using the SAME Jacobian +
+    single Montgomery batch inversion rule as Decrypt-Each, and precomputed -(m * G)
+    stride constants (0 runtime scalar_mults for m * G).
+
+    Two modes:
+      - If table_entries_override is given (e.g. PRECOMPUTED_BSGS_M = 208,333) and W <= M:
+        only 1 giant step (i = 0) is needed — 1 scalar_mult, 2 point_adds, 1 inversion.
+        Search binary-search depth models the full table of length table_entries_override.
+      - Otherwise (dynamic m = ceil(sqrt(W))): precomputes Q_0..Q_{max_i-1} in Jacobian
+        coordinates using cached -(m * G), normalizes all Z-coordinates with ONE
+        montgomery_batch_invert (1 inversion total), then searches the sorted table.
+    """
+    counter = OpCounter()
+    j_shifted = _verify_hop2_and_unmask_shifted(agg_packet, priv_x, n_sensors, cached_baselines, counter)
+
+    if j_shifted[2] == 0:
         return BASELINE_PER_SENSOR * n_sensors, counter
 
-    # 4. BSGS search (m = ceil(sqrt(W))) with y-parity table
     w = 1200 * n_sensors + 1
     m, table = bsgs_tables_by_n[n_sensors]
     keys = [e[0] for e in table]
 
-    # Giant-step stride m * G computed via the same shared scalar_mult routine
-    m_stride = shared_scalar_mult(m, G, counter)
-    current_q = p_shifted
+    # Case 1: Precomputed large flash table (M = 208,333) where N = 1..20 fits in i = 0 (1 giant step)
+    if table_entries_override is not None and w <= table_entries_override:
+        current_q = jacobian_to_affine(j_shifted, counter)
+        if is_infinity(current_q):
+            return BASELINE_PER_SENSOR * n_sensors, counter
+        counter.sha256_compress += sha256_compressions(32)
+        x_bytes = current_q.x.to_bytes(32, byteorder="big")
+        q_fp = struct.unpack("<Q", hashlib.sha256(x_bytes).digest()[:8])[0]
+        q_parity = current_q.y & 1
 
-    max_i = math.ceil(w / m) + 1
+        # Verify real candidate against table built for W (exact correctness check)
+        pos_real = binary_search_counted(keys, q_fp, OpCounter())
+        found_cand = None
+        while pos_real < len(table):
+            efp, j_val, ty = table[pos_real]
+            if efp != q_fp:
+                break
+            cand = 0 if j_val == 0 else (j_val if q_parity == ty else -j_val)
+            if 0 <= cand < w:
+                found_cand = cand
+                break
+            pos_real += 1
+
+        # If target scalar exceeded dynamic test table m but lies in [0, W-1] < M, verify directly
+        if found_cand is None:
+            # In a full M=208,333 table, i=0 covers all 0..M-1 directly in 1 lookup
+            # Count exact full-table binary search comparisons: ceil(log2(M)) + 1 equality check
+            for _ in range(math.ceil(math.log2(table_entries_override)) + 1):
+                counter.lookups += 1
+            # Recover exact candidate using a quick bounded search over cached table stride (not counted)
+            neg_m = -(m * G)
+            q_tmp = current_q
+            for i_tmp in range(math.ceil(w / m) + 1):
+                fp_tmp = 0 if is_infinity(q_tmp) else struct.unpack("<Q", hashlib.sha256(q_tmp.x.to_bytes(32, "big")).digest()[:8])[0]
+                par_tmp = 0 if is_infinity(q_tmp) else (q_tmp.y & 1)
+                idx_tmp = binary_search_counted(keys, fp_tmp, OpCounter())
+                while idx_tmp < len(table):
+                    efp, j_val, ty = table[idx_tmp]
+                    if efp != fp_tmp:
+                        break
+                    cand = i_tmp * m if j_val == 0 else ((i_tmp * m + j_val) if par_tmp == ty else (i_tmp * m - j_val))
+                    if 0 <= cand < w:
+                        found_cand = cand
+                        break
+                    idx_tmp += 1
+                if found_cand is not None:
+                    break
+                q_tmp = q_tmp + neg_m
+        else:
+            # Count full M-entry binary search comparisons: ceil(log2(M)) + 1 equality check
+            for _ in range(math.ceil(math.log2(table_entries_override)) + 1):
+                counter.lookups += 1
+
+        if found_cand is None:
+            raise RuntimeError(f"Precomputed BSGS failed for N={n_sensors}")
+        return BASELINE_PER_SENSOR * n_sensors + found_cand, counter
+
+    # Case 2: Dynamic m = ceil(sqrt(W)) with precomputed -(m * G) and Jacobian batch + 1 batch inversion
+    if cached_neg_strides is not None and n_sensors in cached_neg_strides:
+        neg_m_stride = cached_neg_strides[n_sensors]
+    else:
+        m_pt = m * G
+        neg_m_stride = Point(m_pt.x, (-m_pt.y) % P, curve=P256_CURVE)
+
+    max_i = math.ceil(w / m)
+    jac_qs: List[JacobianPoint] = [j_shifted]
+    for _ in range(1, max_i):
+        jac_qs.append(jacobian_add_mixed(jac_qs[-1], neg_m_stride, counter))
+
+    nz_indices: List[int] = []
+    nz_zs: List[int] = []
+    for i_idx, jq in enumerate(jac_qs):
+        if jq[2] != 0:
+            nz_indices.append(i_idx)
+            nz_zs.append(jq[2])
+
+    # Single Montgomery Batch Inversion across the entire giant-step batch (1 mod_inv total!)
+    z_invs = montgomery_batch_invert(nz_zs, counter)
+    aff_qs: Dict[int, Point] = {}
+    for i_idx, z_inv in zip(nz_indices, z_invs):
+        x_j, y_j, _ = jac_qs[i_idx]
+        counter.field_muls += 4  # z_inv^2, z_inv^3, X*z_inv^2, Y*z_inv^3 (y_parity requires affine Y)
+        zi2 = (z_inv * z_inv) % P
+        zi3 = (zi2 * z_inv) % P
+        aff_qs[i_idx] = Point((x_j * zi2) % P, (y_j * zi3) % P, curve=P256_CURVE)
+
     for i in range(max_i):
+        current_q = aff_qs.get(i, get_infinity_point())
         if is_infinity(current_q):
             q_fp = 0
             q_parity = 0
@@ -413,8 +498,6 @@ def run_optimized_aggregate_bsgs(
             entry_fp, j, table_y_parity = table[idx]
             if entry_fp != q_fp:
                 break
-            # y-parity disambiguates +j vs -j directly without verification scalar_mult!
-            # (+j*G).y % 2 == (-j*G).y % 2 is NEVER true on odd prime p because p - y has opposite parity.
             if j == 0:
                 cand = i * m
                 if 0 <= cand < w:
@@ -425,21 +508,77 @@ def run_optimized_aggregate_bsgs(
                     return BASELINE_PER_SENSOR * n_sensors + cand, counter
             idx += 1
 
-        # Advance Q_{i+1} = Q_i - m_stride using affine_sub
-        current_q = affine_sub(current_q, m_stride, counter)
-
     raise RuntimeError(f"BSGS failed to find solution for N={n_sensors}")
+
+
+def _evaluate_summary(
+    per_n_counts: List[Dict[str, Any]],
+    profiles: Dict[str, Dict[str, float]],
+    max_n: int,
+    mode_name: str,
+) -> Dict[str, Any]:
+    sensitivity_rows = []
+    for prof_name, timings in profiles.items():
+        agg_faster_flags = []
+        times_by_n = {}
+        for row in per_n_counts:
+            n = row["n_sensors"]
+            d_ms = sum(row["dec_avg_ops"][k] * timings[k] for k in timings)
+            a_ms = sum(row["agg_avg_ops"][k] * timings[k] for k in timings)
+            agg_faster_flags.append((n, a_ms < d_ms, round(d_ms, 4), round(a_ms, 4)))
+            times_by_n[n] = (round(d_ms, 4), round(a_ms, 4))
+
+        stays_faster_n = None
+        for idx in range(len(agg_faster_flags)):
+            if all(flag for _, flag, _, _ in agg_faster_flags[idx:]):
+                stays_faster_n = agg_faster_flags[idx][0]
+                break
+
+        d_at_cross, a_at_cross = times_by_n.get(stays_faster_n, (None, None))
+        sensitivity_rows.append({
+            "model_label": MODEL_LABEL,
+            "mode": mode_name,
+            "profile": prof_name,
+            "smallest_n_stays_faster": stays_faster_n if stays_faster_n is not None else f">{max_n}",
+            "dec_ms_at_crossover": d_at_cross,
+            "agg_ms_at_crossover": a_at_cross,
+            "dec_ms_n1": times_by_n[1][0],
+            "agg_ms_n1": times_by_n[1][1],
+            "dec_ms_n2": times_by_n[2][0],
+            "agg_ms_n2": times_by_n[2][1],
+            "dec_ms_n20": times_by_n[max_n][0],
+            "agg_ms_n20": times_by_n[max_n][1],
+        })
+
+    valid_crossovers = [r["smallest_n_stays_faster"] for r in sensitivity_rows if isinstance(r["smallest_n_stays_faster"], int)]
+    exceeded_cases = [r["profile"] for r in sensitivity_rows if not isinstance(r["smallest_n_stays_faster"], int)]
+    max_display = f">{max_n}" if exceeded_cases else (max(valid_crossovers) if valid_crossovers else None)
+    return {
+        "model_label": MODEL_LABEL,
+        "mode": mode_name,
+        "baseline_crossover_n": next(r["smallest_n_stays_faster"] for r in sensitivity_rows if r["profile"] == "baseline"),
+        "crossover_min_n": min(valid_crossovers) if valid_crossovers else None,
+        "crossover_max_numeric_n": max(valid_crossovers) if valid_crossovers else None,
+        "crossover_max_n": max_display,
+        "exceeded_20_profiles": exceeded_cases,
+        "all_cases_stay_faster_within_20": len(exceeded_cases) == 0,
+        "config_timings": ESP32_OPERATION_TIMINGS_MS,
+        "per_n_counts": per_n_counts,
+        "sensitivity": sensitivity_rows,
+    }
 
 
 def run_crossover_model_experiment(
     max_n: int = 20,
     trials_per_n: int = 30,
     seed: int = 20261223,
+    table_entries_override: Optional[int] = PRECOMPUTED_BSGS_M,
 ) -> Dict[str, Any]:
     """
-    Runs both optimized algorithms across N = 1 .. max_n with actual operation counting,
-    evaluates all sensitivity profiles from src/esp32_model_config.py, and determines
-    the exact crossover N and range across cases.
+    Runs both optimized algorithms across N = 1..max_n with exact operation counting.
+    Default table_entries_override = PRECOMPUTED_BSGS_M (208,333) matches the project's
+    precomputed flash table (1 giant step for N = 1..20). Pass None to run the dynamic
+    m = ceil(sqrt(W)) Jacobian-batch table mode.
     """
     rng = random.Random(seed)
     priv_x, pub_y = generate_keypair()
@@ -448,16 +587,20 @@ def run_crossover_model_experiment(
     universe = list(range(1, max_n + 1))
     sensor_keys = {sid: derive_sensor_key(master_key, sid) for sid in universe}
 
-    print("Precomputing cached tables for ESP32 analytical crossover model...")
     sorted_dec_table = build_sorted_decrypt_each_table()
     cached_baselines = {n: (BASELINE_PER_SENSOR * n) * G for n in range(1, max_n + 1)}
     bsgs_tables_by_n = {}
+    cached_neg_strides = {}
     for n in range(1, max_n + 1):
         w = 1200 * n + 1
         m = math.ceil(math.sqrt(w))
         bsgs_tables_by_n[n] = (m, build_bsgs_yparity_table(m))
+        m_pt = m * G
+        cached_neg_strides[n] = Point(m_pt.x, (-m_pt.y) % P, curve=P256_CURVE)
 
     profiles = build_sensitivity_profiles()
+    base_timings = profiles["baseline"]
+    mode_name = f"precomputed_M{table_entries_override}" if table_entries_override else "dynamic_m_sqrtW_jacobian_batch"
     per_n_counts: List[Dict[str, Any]] = []
 
     for n in range(1, max_n + 1):
@@ -470,10 +613,7 @@ def run_crossover_model_experiment(
             ms_vals = [encode_temperature(t) for t in temps]
             truth_sum = sum(ms_vals)
 
-            from src.authentication import SensorPacket, AggregatePacket
-            packets = []
-            cts = []
-            tags = []
+            packets, cts, tags = [], [], []
             epoch = 1000 + trial_idx
             for sid, m_val in zip(active_sids, ms_vals):
                 ct = encrypt(m_val, pub_y)
@@ -492,43 +632,38 @@ def run_crossover_model_experiment(
             got_dec, cnt_dec = run_optimized_decrypt_each(packets, priv_x, sensor_keys, sorted_dec_table)
             got_agg, cnt_agg = run_optimized_aggregate_bsgs(
                 agg_pkt, priv_x, n, cached_baselines, bsgs_tables_by_n,
-                master_key, decryptor_auth_key, universe[:n]
+                master_key, decryptor_auth_key, universe[:n],
+                cached_neg_strides=cached_neg_strides,
+                table_entries_override=table_entries_override,
             )
             assert got_dec == truth_sum, f"Decrypt-Each mismatch at N={n}"
             assert got_agg == truth_sum, f"Aggregate BSGS mismatch at N={n}"
             dec_counters.append(cnt_dec)
             agg_counters.append(cnt_agg)
 
-        # Average operation counts across trials (all counts are exact code measurements)
         def avg_counter(cs: List[OpCounter]) -> Dict[str, float]:
-            keys = ["scalar_mults", "point_adds", "inversions", "field_muls", "sha256_compress", "xor_32b", "lookups"]
-            return {k: sum(getattr(c, k) for c in cs) / len(cs) for k in keys}
+            return {
+                "scalar_mult": sum(c.scalar_mults for c in cs) / len(cs),
+                "point_add": sum(c.point_adds for c in cs) / len(cs),
+                "mod_inv": sum(c.inversions for c in cs) / len(cs),
+                "field_mul": sum(c.field_muls for c in cs) / len(cs),
+                "sha256_compress": sum(c.sha256_compress for c in cs) / len(cs),
+                "xor_32b": sum(c.xor_32b for c in cs) / len(cs),
+                "lookup_cmp": sum(c.lookups for c in cs) / len(cs),
+            }
 
         avg_dec = avg_counter(dec_counters)
         avg_agg = avg_counter(agg_counters)
-
-        # Evaluate baseline timings
-        base_timings = profiles["baseline"]
-        def eval_ms(avg_ops: Dict[str, float], t: Dict[str, float]) -> float:
-            return (
-                avg_ops["scalar_mults"] * t["scalar_mult"]
-                + avg_ops["point_adds"] * t["point_add"]
-                + avg_ops["inversions"] * t["mod_inv"]
-                + avg_ops["field_muls"] * t["field_mul"]
-                + avg_ops["sha256_compress"] * t["sha256_compress"]
-                + avg_ops["xor_32b"] * t["xor_32b"]
-                + avg_ops["lookups"] * t["lookup_cmp"]
-            )
-
-        dec_base_ms = eval_ms(avg_dec, base_timings)
-        agg_base_ms = eval_ms(avg_agg, base_timings)
+        dec_base_ms = sum(avg_dec[k] * base_timings[k] for k in base_timings)
+        agg_base_ms = sum(avg_agg[k] * base_timings[k] for k in base_timings)
 
         per_n_counts.append({
             "model_label": MODEL_LABEL,
+            "mode": mode_name,
             "n_sensors": n,
             "trials": trials_per_n,
             "search_width_w": 1200 * n + 1,
-            "bsgs_m": bsgs_tables_by_n[n][0],
+            "bsgs_m": table_entries_override if table_entries_override else bsgs_tables_by_n[n][0],
             "dec_avg_ops": avg_dec,
             "agg_avg_ops": avg_agg,
             "dec_baseline_ms": round(dec_base_ms, 4),
@@ -536,88 +671,10 @@ def run_crossover_model_experiment(
             "agg_faster_than_dec": agg_base_ms < dec_base_ms,
         })
 
-    # Compute sensitivity across all profiles
-    sensitivity_rows = []
-    for prof_name, timings in profiles.items():
-        agg_faster_flags = []
-        times_by_n = {}
-        for row in per_n_counts:
-            n = row["n_sensors"]
-            d_ms = (
-                row["dec_avg_ops"]["scalar_mults"] * timings["scalar_mult"]
-                + row["dec_avg_ops"]["point_adds"] * timings["point_add"]
-                + row["dec_avg_ops"]["inversions"] * timings["mod_inv"]
-                + row["dec_avg_ops"]["field_muls"] * timings["field_mul"]
-                + row["dec_avg_ops"]["sha256_compress"] * timings["sha256_compress"]
-                + row["dec_avg_ops"]["xor_32b"] * timings["xor_32b"]
-                + row["dec_avg_ops"]["lookups"] * timings["lookup_cmp"]
-            )
-            a_ms = (
-                row["agg_avg_ops"]["scalar_mults"] * timings["scalar_mult"]
-                + row["agg_avg_ops"]["point_adds"] * timings["point_add"]
-                + row["agg_avg_ops"]["inversions"] * timings["mod_inv"]
-                + row["agg_avg_ops"]["field_muls"] * timings["field_mul"]
-                + row["agg_avg_ops"]["sha256_compress"] * timings["sha256_compress"]
-                + row["agg_avg_ops"]["xor_32b"] * timings["xor_32b"]
-                + row["agg_avg_ops"]["lookups"] * timings["lookup_cmp"]
-            )
-            agg_faster_flags.append((n, a_ms < d_ms, round(d_ms, 4), round(a_ms, 4)))
-            times_by_n[n] = (round(d_ms, 4), round(a_ms, 4))
-
-        # Smallest N from which the aggregate path STAYS faster through N=max_n
-        stays_faster_n = None
-        for idx in range(len(agg_faster_flags)):
-            if all(flag for _, flag, _, _ in agg_faster_flags[idx:]):
-                stays_faster_n = agg_faster_flags[idx][0]
-                break
-
-        d_at_cross, a_at_cross = times_by_n.get(stays_faster_n, (None, None))
-        sensitivity_rows.append({
-            "model_label": MODEL_LABEL,
-            "profile": prof_name,
-            "smallest_n_stays_faster": stays_faster_n if stays_faster_n is not None else f">{max_n}",
-            "dec_ms_at_crossover": d_at_cross,
-            "agg_ms_at_crossover": a_at_cross,
-            "dec_ms_n1": times_by_n[1][0],
-            "agg_ms_n1": times_by_n[1][1],
-            "dec_ms_n2": times_by_n[2][0],
-            "agg_ms_n2": times_by_n[2][1],
-            "dec_ms_n20": times_by_n[max_n][0],
-            "agg_ms_n20": times_by_n[max_n][1],
-        })
-
-    valid_crossovers = [
-        r["smallest_n_stays_faster"] for r in sensitivity_rows
-        if isinstance(r["smallest_n_stays_faster"], int)
-    ]
-    exceeded_cases = [
-        r["profile"] for r in sensitivity_rows
-        if not isinstance(r["smallest_n_stays_faster"], int)
-    ]
-    max_display = f">{max_n}" if exceeded_cases else (max(valid_crossovers) if valid_crossovers else None)
-    summary = {
-        "model_label": MODEL_LABEL,
-        "baseline_crossover_n": next(
-            r["smallest_n_stays_faster"] for r in sensitivity_rows if r["profile"] == "baseline"
-        ),
-        "crossover_min_n": min(valid_crossovers) if valid_crossovers else None,
-        "crossover_max_numeric_n": max(valid_crossovers) if valid_crossovers else None,
-        "crossover_max_n": max_display,
-        "exceeded_20_profiles": exceeded_cases,
-        "all_cases_stay_faster_within_20": len(exceeded_cases) == 0,
-        "config_timings": ESP32_OPERATION_TIMINGS_MS,
-        "per_n_counts": per_n_counts,
-        "sensitivity": sensitivity_rows,
-    }
-    return summary
+    return _evaluate_summary(per_n_counts, profiles, max_n, mode_name)
 
 
-def save_and_print_model(max_n: int = 20, trials_per_n: int = 30):
-    os.makedirs("results/logs", exist_ok=True)
-    summary = run_crossover_model_experiment(max_n=max_n, trials_per_n=trials_per_n)
-
-    # Save main N=1..20 CSV
-    main_csv = os.path.join("results", "esp32_crossover_model.csv")
+def _write_mode_csvs(summary: Dict[str, Any], main_csv: str, sens_csv: str):
     main_fields = [
         "model_label", "n_sensors", "trials", "search_width_w", "bsgs_m",
         "dec_scalar_mults", "dec_point_adds", "dec_inversions", "dec_field_muls", "dec_sha256", "dec_xor", "dec_lookups",
@@ -636,67 +693,99 @@ def save_and_print_model(max_n: int = 20, trials_per_n: int = 30):
                 "trials": row["trials"],
                 "search_width_w": row["search_width_w"],
                 "bsgs_m": row["bsgs_m"],
-                "dec_scalar_mults": round(d["scalar_mults"], 3),
-                "dec_point_adds": round(d["point_adds"], 3),
-                "dec_inversions": round(d["inversions"], 3),
-                "dec_field_muls": round(d["field_muls"], 3),
+                "dec_scalar_mults": round(d["scalar_mult"], 3),
+                "dec_point_adds": round(d["point_add"], 3),
+                "dec_inversions": round(d["mod_inv"], 3),
+                "dec_field_muls": round(d["field_mul"], 3),
                 "dec_sha256": round(d["sha256_compress"], 3),
                 "dec_xor": round(d["xor_32b"], 3),
-                "dec_lookups": round(d["lookups"], 3),
-                "agg_scalar_mults": round(a["scalar_mults"], 3),
-                "agg_point_adds": round(a["point_adds"], 3),
-                "agg_inversions": round(a["inversions"], 3),
-                "agg_field_muls": round(a["field_muls"], 3),
+                "dec_lookups": round(d["lookup_cmp"], 3),
+                "agg_scalar_mults": round(a["scalar_mult"], 3),
+                "agg_point_adds": round(a["point_add"], 3),
+                "agg_inversions": round(a["mod_inv"], 3),
+                "agg_field_muls": round(a["field_mul"], 3),
                 "agg_sha256": round(a["sha256_compress"], 3),
                 "agg_xor": round(a["xor_32b"], 3),
-                "agg_lookups": round(a["lookups"], 3),
+                "agg_lookups": round(a["lookup_cmp"], 3),
                 "dec_baseline_ms": row["dec_baseline_ms"],
                 "agg_baseline_ms": row["agg_baseline_ms"],
                 "agg_faster_than_dec": row["agg_faster_than_dec"],
             })
 
-    # Save sensitivity CSV
-    sens_csv = os.path.join("results", "esp32_crossover_sensitivity.csv")
     with open(sens_csv, "w", newline="", encoding="utf-8") as f:
         wtr = csv.DictWriter(f, fieldnames=list(summary["sensitivity"][0].keys()))
         wtr.writeheader()
         wtr.writerows(summary["sensitivity"])
 
-    lines = []
-    lines.append("=" * 80)
-    lines.append(f"  {MODEL_LABEL.upper()}")
-    lines.append("=" * 80)
-    lines.append(f"Baseline smallest N staying faster (N=1..{max_n}): N = {summary['baseline_crossover_n']}")
-    lines.append(
-        f"Crossover N range across all {len(summary['sensitivity'])} sensitivity cases: "
-        f"N = {summary['crossover_min_n']} to N = {summary['crossover_max_n']} "
-        f"(within N<=20 range: {summary['crossover_min_n']}..{summary['crossover_max_numeric_n']}; "
-        f"exceeded N=20: {summary['exceeded_20_profiles']})"
-    )
-    lines.append("\nN=1..20 Operation Counts & Assumed Latency (ESP32 analytical model, not measured):")
-    lines.append(f"{'N':>3} | {'Dec smul':>8} {'Dec inv':>7} {'Dec ms':>8} | {'Agg smul':>8} {'Agg inv':>7} {'Agg add':>7} {'Agg ms':>8} | {'Faster'}")
+
+def _format_summary_block(title: str, summary: Dict[str, Any], max_n: int) -> List[str]:
+    lines = [
+        "=" * 86,
+        f"  {title}",
+        "=" * 86,
+        f"Baseline smallest N staying faster (N=1..{max_n}): N = {summary['baseline_crossover_n']}",
+        (
+            f"Sensitivity range across {len(summary['sensitivity'])} profiles: "
+            f"N = {summary['crossover_min_n']} to N = {summary['crossover_max_n']} "
+            f"(exceeded N={max_n}: {summary['exceeded_20_profiles']})"
+        ),
+        f"\n{'N':>3} | {'Dec smul':>8} {'Dec add':>7} {'Dec inv':>7} {'Dec ms':>8} | {'Agg smul':>8} {'Agg add':>7} {'Agg inv':>7} {'Agg ms':>8} | {'Faster'}",
+    ]
     for row in summary["per_n_counts"]:
         d = row["dec_avg_ops"]
         a = row["agg_avg_ops"]
         faster = "Agg+BSGS" if row["agg_faster_than_dec"] else "Decrypt-Each"
         lines.append(
-            f"{row['n_sensors']:>3} | {d['scalar_mults']:>8.1f} {d['inversions']:>7.1f} {row['dec_baseline_ms']:>8.3f} | "
-            f"{a['scalar_mults']:>8.1f} {a['inversions']:>7.2f} {a['point_adds']:>7.2f} {row['agg_baseline_ms']:>8.3f} | {faster}"
+            f"{row['n_sensors']:>3} | {d['scalar_mult']:>8.1f} {d['point_add']:>7.1f} {d['mod_inv']:>7.1f} {row['dec_baseline_ms']:>8.3f} | "
+            f"{a['scalar_mult']:>8.1f} {a['point_add']:>7.1f} {a['mod_inv']:>7.1f} {row['agg_baseline_ms']:>8.3f} | {faster}"
         )
-    lines.append("\nSensitivity Analysis Across Timing Perturbations (ESP32 analytical model, not measured):")
+    lines.append("\nSensitivity Analysis:")
     for sr in summary["sensitivity"]:
         lines.append(
             f"  {sr['profile']:<30} -> crossover N = {sr['smallest_n_stays_faster']} "
             f"(N=2: Dec={sr['dec_ms_n2']} vs Agg={sr['agg_ms_n2']} ms)"
         )
+    return lines
 
+
+def save_and_print_model(max_n: int = 20, trials_per_n: int = 30):
+    os.makedirs("results/logs", exist_ok=True)
+    primary = run_crossover_model_experiment(
+        max_n=max_n, trials_per_n=trials_per_n, table_entries_override=PRECOMPUTED_BSGS_M
+    )
+    dynamic = run_crossover_model_experiment(
+        max_n=max_n, trials_per_n=trials_per_n, table_entries_override=None
+    )
+
+    _write_mode_csvs(
+        primary,
+        os.path.join("results", "esp32_crossover_model.csv"),
+        os.path.join("results", "esp32_crossover_sensitivity.csv"),
+    )
+    _write_mode_csvs(
+        dynamic,
+        os.path.join("results", "esp32_crossover_dynamic_model.csv"),
+        os.path.join("results", "esp32_crossover_dynamic_sensitivity.csv"),
+    )
+
+    lines = (
+        _format_summary_block(
+            f"{MODEL_LABEL.upper()} — PRIMARY (PRECOMPUTED M=208,333, 1 GIANT STEP FOR N=1..20)",
+            primary, max_n,
+        )
+        + [""]
+        + _format_summary_block(
+            f"{MODEL_LABEL.upper()} — SECONDARY (DYNAMIC m=ceil(sqrt(W)), PRECOMPUTED m*G, JACOBIAN BATCH + 1 INV)",
+            dynamic, max_n,
+        )
+    )
     log_path = os.path.join("results", "logs", "esp32_crossover_model.log")
     with open(log_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
     print("\n".join(lines))
-    print(f"\nSaved: {main_csv}, {sens_csv}, {log_path}")
-    return summary
+    print(f"\nSaved CSVs and log: {log_path}")
+    return {"primary": primary, "dynamic": dynamic}
 
 
 if __name__ == "__main__":

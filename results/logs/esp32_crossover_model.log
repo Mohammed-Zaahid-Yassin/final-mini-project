@@ -1,46 +1,91 @@
-================================================================================
-  ESP32 ANALYTICAL MODEL, NOT MEASURED
-================================================================================
-Baseline smallest N staying faster (N=1..20): N = 7
-Crossover N range across all 16 sensitivity cases: N = 4 to N = >20 (within N<=20 range: 4..18; exceeded N=20: ['worst_overhead_vs_best_smul'])
+======================================================================================
+  ESP32 ANALYTICAL MODEL, NOT MEASURED — PRIMARY (PRECOMPUTED M=208,333, 1 GIANT STEP FOR N=1..20)
+======================================================================================
+Baseline smallest N staying faster (N=1..20): N = 2
+Sensitivity range across 16 profiles: N = 2 to N = 2 (exceeded N=20: [])
 
-N=1..20 Operation Counts & Assumed Latency (ESP32 analytical model, not measured):
-  N | Dec smul Dec inv   Dec ms | Agg smul Agg inv Agg add   Agg ms | Faster
-  1 |      1.0     1.0   11.110 |      2.0   17.73   18.73   39.654 | Decrypt-Each
-  2 |      2.0     1.0   21.343 |      2.0   24.27   25.27   46.870 | Decrypt-Each
-  3 |      3.0     1.0   31.577 |      2.0   27.30   28.30   50.242 | Decrypt-Each
-  4 |      4.0     1.0   41.810 |      2.0   34.17   35.20   57.838 | Decrypt-Each
-  5 |      5.0     1.0   52.044 |      2.0   40.93   41.93   65.300 | Decrypt-Each
-  6 |      6.0     1.0   62.278 |      2.0   45.60   46.60   70.474 | Decrypt-Each
-  7 |      7.0     1.0   72.511 |      2.0   45.83   46.83   70.764 | Agg+BSGS
-  8 |      8.0     1.0   82.745 |      2.0   48.00   49.00   73.184 | Agg+BSGS
-  9 |      9.0     1.0   92.978 |      2.0   50.13   51.13   75.564 | Agg+BSGS
- 10 |     10.0     1.0  103.211 |      2.0   54.73   55.73   80.659 | Agg+BSGS
- 11 |     11.0     1.0  113.445 |      2.0   61.70   62.70   88.358 | Agg+BSGS
- 12 |     12.0     1.0  123.680 |      2.0   58.87   59.87   85.268 | Agg+BSGS
- 13 |     13.0     1.0  133.913 |      2.0   63.40   64.40   90.287 | Agg+BSGS
- 14 |     14.0     1.0  144.145 |      2.0   66.20   67.20   93.399 | Agg+BSGS
- 15 |     15.0     1.0  154.379 |      2.0   69.33   70.33   96.883 | Agg+BSGS
- 16 |     16.0     1.0  164.615 |      2.0   69.30   70.30   96.873 | Agg+BSGS
- 17 |     17.0     1.0  174.847 |      2.0   73.47   74.47  101.491 | Agg+BSGS
- 18 |     18.0     1.0  185.081 |      2.0   73.03   74.03  101.047 | Agg+BSGS
- 19 |     19.0     1.0  195.313 |      2.0   75.83   76.83  104.163 | Agg+BSGS
- 20 |     20.0     1.0  205.548 |      2.0   81.83   82.83  110.812 | Agg+BSGS
+  N | Dec smul Dec add Dec inv   Dec ms | Agg smul Agg add Agg inv   Agg ms | Faster
+  1 |      1.0     1.0     1.0   11.110 |      1.0     2.0     1.0   11.318 | Decrypt-Each
+  2 |      2.0     2.0     1.0   21.343 |      1.0     2.0     1.0   11.342 | Agg+BSGS
+  3 |      3.0     3.0     1.0   31.577 |      1.0     2.0     1.0   11.366 | Agg+BSGS
+  4 |      4.0     4.0     1.0   41.810 |      1.0     2.0     1.0   11.390 | Agg+BSGS
+  5 |      5.0     5.0     1.0   52.044 |      1.0     2.0     1.0   11.415 | Agg+BSGS
+  6 |      6.0     6.0     1.0   62.278 |      1.0     2.0     1.0   11.439 | Agg+BSGS
+  7 |      7.0     7.0     1.0   72.511 |      1.0     2.0     1.0   11.463 | Agg+BSGS
+  8 |      8.0     8.0     1.0   82.745 |      1.0     2.0     1.0   11.487 | Agg+BSGS
+  9 |      9.0     9.0     1.0   92.978 |      1.0     2.0     1.0   11.511 | Agg+BSGS
+ 10 |     10.0    10.0     1.0  103.211 |      1.0     2.0     1.0   11.535 | Agg+BSGS
+ 11 |     11.0    11.0     1.0  113.445 |      1.0     2.0     1.0   11.559 | Agg+BSGS
+ 12 |     12.0    12.0     1.0  123.680 |      1.0     2.0     1.0   11.583 | Agg+BSGS
+ 13 |     13.0    13.0     1.0  133.913 |      1.0     2.0     1.0   11.607 | Agg+BSGS
+ 14 |     14.0    14.0     1.0  144.145 |      1.0     2.0     1.0   11.631 | Agg+BSGS
+ 15 |     15.0    15.0     1.0  154.379 |      1.0     2.0     1.0   11.655 | Agg+BSGS
+ 16 |     16.0    16.0     1.0  164.615 |      1.0     2.0     1.0   11.680 | Agg+BSGS
+ 17 |     17.0    17.0     1.0  174.847 |      1.0     2.0     1.0   11.704 | Agg+BSGS
+ 18 |     18.0    18.0     1.0  185.081 |      1.0     2.0     1.0   11.728 | Agg+BSGS
+ 19 |     19.0    19.0     1.0  195.313 |      1.0     2.0     1.0   11.752 | Agg+BSGS
+ 20 |     20.0    20.0     1.0  205.548 |      1.0     2.0     1.0   11.776 | Agg+BSGS
 
-Sensitivity Analysis Across Timing Perturbations (ESP32 analytical model, not measured):
-  baseline                       -> crossover N = 7 (N=2: Dec=21.3431 vs Agg=46.8705 ms)
-  scalar_mult@0.5x               -> crossover N = 18 (N=2: Dec=11.3431 vs Agg=36.8705 ms)
-  scalar_mult@2.0x               -> crossover N = 4 (N=2: Dec=41.3431 vs Agg=66.8705 ms)
-  point_add@0.5x                 -> crossover N = 7 (N=2: Dec=21.1931 vs Agg=44.9755 ms)
-  point_add@2.0x                 -> crossover N = 8 (N=2: Dec=21.6431 vs Agg=50.6605 ms)
-  mod_inv@0.5x                   -> crossover N = 5 (N=2: Dec=20.8931 vs Agg=35.9505 ms)
-  mod_inv@2.0x                   -> crossover N = 16 (N=2: Dec=22.2431 vs Agg=68.7105 ms)
-  field_mul@0.5x                 -> crossover N = 7 (N=2: Dec=21.3151 vs Agg=46.4823 ms)
-  field_mul@2.0x                 -> crossover N = 7 (N=2: Dec=21.3991 vs Agg=47.6471 ms)
-  sha256_compress@0.5x           -> crossover N = 7 (N=2: Dec=21.3221 vs Agg=46.7996 ms)
-  sha256_compress@2.0x           -> crossover N = 7 (N=2: Dec=21.3851 vs Agg=47.0123 ms)
-  xor_32b@0.5x                   -> crossover N = 7 (N=2: Dec=21.3431 vs Agg=46.8704 ms)
-  xor_32b@2.0x                   -> crossover N = 7 (N=2: Dec=21.3431 vs Agg=46.8707 ms)
-  lookup_cmp@0.5x                -> crossover N = 7 (N=2: Dec=21.3205 vs Agg=46.7095 ms)
-  lookup_cmp@2.0x                -> crossover N = 7 (N=2: Dec=21.3881 vs Agg=47.1925 ms)
-  worst_overhead_vs_best_smul    -> crossover N = >20 (N=2: Dec=12.6861 vs Agg=63.7411 ms)
+Sensitivity Analysis:
+  baseline                       -> crossover N = 2 (N=2: Dec=21.3431 vs Agg=11.3422 ms)
+  scalar_mult@0.5x               -> crossover N = 2 (N=2: Dec=11.3431 vs Agg=6.3422 ms)
+  scalar_mult@2.0x               -> crossover N = 2 (N=2: Dec=41.3431 vs Agg=21.3422 ms)
+  point_add@0.5x                 -> crossover N = 2 (N=2: Dec=21.1931 vs Agg=11.1922 ms)
+  point_add@2.0x                 -> crossover N = 2 (N=2: Dec=21.6431 vs Agg=11.6422 ms)
+  mod_inv@0.5x                   -> crossover N = 2 (N=2: Dec=20.8931 vs Agg=10.8922 ms)
+  mod_inv@2.0x                   -> crossover N = 2 (N=2: Dec=22.2431 vs Agg=12.2422 ms)
+  field_mul@0.5x                 -> crossover N = 2 (N=2: Dec=21.3151 vs Agg=11.3262 ms)
+  field_mul@2.0x                 -> crossover N = 2 (N=2: Dec=21.3991 vs Agg=11.3742 ms)
+  sha256_compress@0.5x           -> crossover N = 2 (N=2: Dec=21.3221 vs Agg=11.3062 ms)
+  sha256_compress@2.0x           -> crossover N = 2 (N=2: Dec=21.3851 vs Agg=11.4142 ms)
+  xor_32b@0.5x                   -> crossover N = 2 (N=2: Dec=21.3431 vs Agg=11.3421 ms)
+  xor_32b@2.0x                   -> crossover N = 2 (N=2: Dec=21.3431 vs Agg=11.3424 ms)
+  lookup_cmp@0.5x                -> crossover N = 2 (N=2: Dec=21.3205 vs Agg=11.3232 ms)
+  lookup_cmp@2.0x                -> crossover N = 2 (N=2: Dec=21.3881 vs Agg=11.3802 ms)
+  worst_overhead_vs_best_smul    -> crossover N = 2 (N=2: Dec=12.6861 vs Agg=7.6844 ms)
+
+======================================================================================
+  ESP32 ANALYTICAL MODEL, NOT MEASURED — SECONDARY (DYNAMIC m=ceil(sqrt(W)), PRECOMPUTED m*G, JACOBIAN BATCH + 1 INV)
+======================================================================================
+Baseline smallest N staying faster (N=1..20): N = 3
+Sensitivity range across 16 profiles: N = 2 to N = 10 (exceeded N=20: [])
+
+  N | Dec smul Dec add Dec inv   Dec ms | Agg smul Agg add Agg inv   Agg ms | Faster
+  1 |      1.0     1.0     1.0   11.110 |      1.0    36.0     1.0   18.553 | Decrypt-Each
+  2 |      2.0     2.0     1.0   21.343 |      1.0    50.0     1.0   21.584 | Decrypt-Each
+  3 |      3.0     3.0     1.0   31.577 |      1.0    61.0     1.0   23.939 | Agg+BSGS
+  4 |      4.0     4.0     1.0   41.810 |      1.0    70.0     1.0   25.953 | Agg+BSGS
+  5 |      5.0     5.0     1.0   52.044 |      1.0    78.0     1.0   27.749 | Agg+BSGS
+  6 |      6.0     6.0     1.0   62.278 |      1.0    86.0     1.0   29.520 | Agg+BSGS
+  7 |      7.0     7.0     1.0   72.511 |      1.0    93.0     1.0   31.000 | Agg+BSGS
+  8 |      8.0     8.0     1.0   82.745 |      1.0    99.0     1.0   32.312 | Agg+BSGS
+  9 |      9.0     9.0     1.0   92.978 |      1.0   105.0     1.0   33.620 | Agg+BSGS
+ 10 |     10.0    10.0     1.0  103.211 |      1.0   111.0     1.0   34.974 | Agg+BSGS
+ 11 |     11.0    11.0     1.0  113.445 |      1.0   116.0     1.0   36.165 | Agg+BSGS
+ 12 |     12.0    12.0     1.0  123.680 |      1.0   121.0     1.0   37.170 | Agg+BSGS
+ 13 |     13.0    13.0     1.0  133.913 |      1.0   126.0     1.0   38.314 | Agg+BSGS
+ 14 |     14.0    14.0     1.0  144.145 |      1.0   131.0     1.0   39.427 | Agg+BSGS
+ 15 |     15.0    15.0     1.0  154.379 |      1.0   135.0     1.0   40.344 | Agg+BSGS
+ 16 |     16.0    16.0     1.0  164.615 |      1.0   140.0     1.0   41.401 | Agg+BSGS
+ 17 |     17.0    17.0     1.0  174.847 |      1.0   144.0     1.0   42.334 | Agg+BSGS
+ 18 |     18.0    18.0     1.0  185.081 |      1.0   148.0     1.0   43.182 | Agg+BSGS
+ 19 |     19.0    19.0     1.0  195.313 |      1.0   152.0     1.0   44.093 | Agg+BSGS
+ 20 |     20.0    20.0     1.0  205.548 |      1.0   156.0     1.0   45.074 | Agg+BSGS
+
+Sensitivity Analysis:
+  baseline                       -> crossover N = 3 (N=2: Dec=21.3431 vs Agg=21.584 ms)
+  scalar_mult@0.5x               -> crossover N = 4 (N=2: Dec=11.3431 vs Agg=16.584 ms)
+  scalar_mult@2.0x               -> crossover N = 2 (N=2: Dec=41.3431 vs Agg=31.584 ms)
+  point_add@0.5x                 -> crossover N = 2 (N=2: Dec=21.1931 vs Agg=17.834 ms)
+  point_add@2.0x                 -> crossover N = 4 (N=2: Dec=21.6431 vs Agg=29.084 ms)
+  mod_inv@0.5x                   -> crossover N = 3 (N=2: Dec=20.8931 vs Agg=21.134 ms)
+  mod_inv@2.0x                   -> crossover N = 3 (N=2: Dec=22.2431 vs Agg=22.484 ms)
+  field_mul@0.5x                 -> crossover N = 2 (N=2: Dec=21.3151 vs Agg=20.224 ms)
+  field_mul@2.0x                 -> crossover N = 3 (N=2: Dec=21.3991 vs Agg=24.304 ms)
+  sha256_compress@0.5x           -> crossover N = 3 (N=2: Dec=21.3221 vs Agg=21.5131 ms)
+  sha256_compress@2.0x           -> crossover N = 3 (N=2: Dec=21.3851 vs Agg=21.7258 ms)
+  xor_32b@0.5x                   -> crossover N = 3 (N=2: Dec=21.3431 vs Agg=21.5839 ms)
+  xor_32b@2.0x                   -> crossover N = 3 (N=2: Dec=21.3431 vs Agg=21.5842 ms)
+  lookup_cmp@0.5x                -> crossover N = 3 (N=2: Dec=21.3205 vs Agg=21.423 ms)
+  lookup_cmp@2.0x                -> crossover N = 3 (N=2: Dec=21.3881 vs Agg=21.906 ms)
+  worst_overhead_vs_best_smul    -> crossover N = 10 (N=2: Dec=12.6861 vs Agg=28.168 ms)

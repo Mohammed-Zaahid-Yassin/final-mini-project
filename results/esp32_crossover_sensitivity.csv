@@ -1,17 +1,17 @@
-model_label,profile,smallest_n_stays_faster,dec_ms_at_crossover,agg_ms_at_crossover,dec_ms_n1,agg_ms_n1,dec_ms_n2,agg_ms_n2,dec_ms_n20,agg_ms_n20
-"ESP32 analytical model, not measured",baseline,7,72.5113,70.7642,11.1095,39.6545,21.3431,46.8705,205.5483,110.8117
-"ESP32 analytical model, not measured",scalar_mult@0.5x,18,95.0811,91.0466,6.1095,29.6545,11.3431,36.8705,105.5483,100.8117
-"ESP32 analytical model, not measured",scalar_mult@2.0x,4,81.8103,77.8379,21.1095,59.6545,41.3431,66.8705,405.5483,130.8117
-"ESP32 analytical model, not measured",point_add@0.5x,7,71.9863,67.2517,11.0345,38.2495,21.1931,44.9755,204.0483,104.5992
-"ESP32 analytical model, not measured",point_add@2.0x,8,83.9445,80.5338,11.2595,42.4645,21.6431,50.6605,208.5483,123.2367
-"ESP32 analytical model, not measured",mod_inv@0.5x,5,51.5942,46.8805,10.6595,31.6745,20.8931,35.9505,205.0983,73.9867
-"ESP32 analytical model, not measured",mod_inv@2.0x,16,165.5149,159.2433,12.0095,55.6145,22.2431,68.7105,206.4483,184.4617
-"ESP32 analytical model, not measured",field_mul@0.5x,7,72.3833,70.0309,11.1015,39.3708,21.3151,46.4823,205.1603,109.5024
-"ESP32 analytical model, not measured",field_mul@2.0x,7,72.7673,72.2309,11.1255,40.222,21.3991,47.6471,206.3243,113.4304
-"ESP32 analytical model, not measured",sha256_compress@0.5x,7,72.4378,70.601,11.099,39.6054,21.3221,46.7996,205.3383,110.4384
-"ESP32 analytical model, not measured",sha256_compress@2.0x,7,72.6583,71.0907,11.1305,39.7527,21.3851,47.0123,205.9683,111.5582
-"ESP32 analytical model, not measured",xor_32b@0.5x,7,72.5113,70.7639,11.1095,39.6544,21.3431,46.8704,205.5483,110.8107
-"ESP32 analytical model, not measured",xor_32b@2.0x,7,72.5113,70.7649,11.1095,39.6546,21.3431,46.8707,205.5483,110.8137
-"ESP32 analytical model, not measured",lookup_cmp@0.5x,7,72.4322,70.4165,11.0983,39.5451,21.3205,46.7095,205.3221,110.1269
-"ESP32 analytical model, not measured",lookup_cmp@2.0x,7,72.6697,71.4595,11.1321,39.8732,21.3881,47.1925,206.0005,112.1812
-"ESP32 analytical model, not measured",worst_overhead_vs_best_smul,>20,,,7.2191,49.309,12.6861,63.7411,111.0965,191.6234
+model_label,mode,profile,smallest_n_stays_faster,dec_ms_at_crossover,agg_ms_at_crossover,dec_ms_n1,agg_ms_n1,dec_ms_n2,agg_ms_n2,dec_ms_n20,agg_ms_n20
+"ESP32 analytical model, not measured",precomputed_M208333,baseline,2,21.3431,11.3422,11.1095,11.3181,21.3431,11.3422,205.5483,11.776
+"ESP32 analytical model, not measured",precomputed_M208333,scalar_mult@0.5x,2,11.3431,6.3422,6.1095,6.3181,11.3431,6.3422,105.5483,6.776
+"ESP32 analytical model, not measured",precomputed_M208333,scalar_mult@2.0x,2,41.3431,21.3422,21.1095,21.3181,41.3431,21.3422,405.5483,21.776
+"ESP32 analytical model, not measured",precomputed_M208333,point_add@0.5x,2,21.1931,11.1922,11.0345,11.1681,21.1931,11.1922,204.0483,11.626
+"ESP32 analytical model, not measured",precomputed_M208333,point_add@2.0x,2,21.6431,11.6422,11.2595,11.6181,21.6431,11.6422,208.5483,12.076
+"ESP32 analytical model, not measured",precomputed_M208333,mod_inv@0.5x,2,20.8931,10.8922,10.6595,10.8681,20.8931,10.8922,205.0983,11.326
+"ESP32 analytical model, not measured",precomputed_M208333,mod_inv@2.0x,2,22.2431,12.2422,12.0095,12.2181,22.2431,12.2422,206.4483,12.676
+"ESP32 analytical model, not measured",precomputed_M208333,field_mul@0.5x,2,21.3151,11.3262,11.1015,11.3021,21.3151,11.3262,205.1603,11.76
+"ESP32 analytical model, not measured",precomputed_M208333,field_mul@2.0x,2,21.3991,11.3742,11.1255,11.3501,21.3991,11.3742,206.3243,11.808
+"ESP32 analytical model, not measured",precomputed_M208333,sha256_compress@0.5x,2,21.3221,11.3062,11.099,11.2941,21.3221,11.3062,205.3383,11.524
+"ESP32 analytical model, not measured",precomputed_M208333,sha256_compress@2.0x,2,21.3851,11.4142,11.1305,11.3661,21.3851,11.4142,205.9683,12.28
+"ESP32 analytical model, not measured",precomputed_M208333,xor_32b@0.5x,2,21.3431,11.3421,11.1095,11.318,21.3431,11.3421,205.5483,11.775
+"ESP32 analytical model, not measured",precomputed_M208333,xor_32b@2.0x,2,21.3431,11.3424,11.1095,11.3182,21.3431,11.3424,205.5483,11.778
+"ESP32 analytical model, not measured",precomputed_M208333,lookup_cmp@0.5x,2,21.3205,11.3232,11.0983,11.2991,21.3205,11.3232,205.3221,11.757
+"ESP32 analytical model, not measured",precomputed_M208333,lookup_cmp@2.0x,2,21.3881,11.3802,11.1321,11.3561,21.3881,11.3802,206.0005,11.814
+"ESP32 analytical model, not measured",precomputed_M208333,worst_overhead_vs_best_smul,2,12.6861,7.6844,7.2191,7.6362,12.6861,7.6844,111.0965,8.552

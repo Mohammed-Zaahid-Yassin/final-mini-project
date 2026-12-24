@@ -1,4 +1,4 @@
-# Bounded ECDLP Recovery for Privacy-Preserving IoT Aggregation (Software-Only Verification)
+# Bounded ECDLP Recovery for Privacy-Preserving IoT Aggregation (Currently a Software-Only Verification)
 
 [![Python: 3.14+](https://img.shields.io/badge/Python-3.14+-blue.svg)](https://www.python.org/)
 [![Tests: 87 Passed](https://img.shields.io/badge/Tests-87%20Passed-brightgreen.svg)](tests/)
